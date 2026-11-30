@@ -123,8 +123,8 @@ export default function ReviewQueue({ isAdmin = false }) {
                     <td data-label="Reason">{cleanReason(event.decision_reason)}</td>
                     <td data-label="Type"><DecisionTag decision={event.decision} /></td>
                     <td className="cell-right cell-nowrap">
-                      <button type="button" className="secondary-button small-button" onClick={() => navigate('reviews', review.id)}>Open</button>
-                      {isAdmin && <button type="button" className="danger-button small-button row-delete" disabled={deleting} onClick={() => remove([event])}>Delete</button>}
+                      <button type="button" className="secondary-button small-button" onClick={() => navigate('reviews', review.id)} aria-label={`Open review for ${event.plate_number}`}>Open</button>
+                      {isAdmin && <button type="button" className="danger-button small-button row-delete" disabled={deleting} onClick={() => remove([event])} aria-label={`Delete gate check for ${event.plate_number}`}>Delete</button>}
                     </td>
                   </tr>
                 )

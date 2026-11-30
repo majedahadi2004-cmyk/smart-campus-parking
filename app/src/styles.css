@@ -367,3 +367,4 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 .field-error::before{content:"⚠ ";speak:never}
 .field-invalid .text-input,.field-invalid .select-input{border-color:#b4232a;background:#fff8f8}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.tabs .tab:focus-visible{outline-offset:-3px}

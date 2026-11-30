@@ -93,7 +93,7 @@ export default function ReviewDecision({ reviewId, user, isAdmin = false }) {
 
   useEffect(() => {
     if (!toast) return
-    const timer = setTimeout(() => navigate('reviews'), 1500)
+    const timer = setTimeout(() => navigate('reviews'), 2500)
     return () => clearTimeout(timer)
   }, [toast])
 
