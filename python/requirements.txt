@@ -1,0 +1,13 @@
+# Phase 1: service, permit rules, saving gate events.
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+python-multipart==0.0.20
+pydantic-settings==2.9.1
+httpx==0.28.1
+
+# Tests
+pytest==8.4.0
+
+# Phase 2 (plate reading) adds: opencv-python-headless, ultralytics, easyocr.
+# They pull in PyTorch (about 1 GB), so they are installed separately:
+#   .venv\Scripts\python -m pip install -r requirements-vision.txt

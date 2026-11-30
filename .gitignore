@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Wi-Fi credentials for the gate camera
+hardware/gate_camera/wifi_secrets.h
+# local logs
+tools/*.log

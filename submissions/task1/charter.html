@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Project Charter</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Project Charter · PMI-aligned</p>
+  <h1 class="cover-title">Project<br><span>Charter</span></h1>
+  <p class="cover-sub">Smart Campus Parking System. This charter formally authorizes the project and sets its objectives, scope, schedule, budget, risks and acceptance criteria.</p>
+  <div class="plate"><div class="flag"></div><div class="num">v 2.0</div></div>
+  <p class="plate-cap">Approved by the sponsor · Dr. Haydar Moussalem</p>
+  <div class="cover-points">
+    <div><b>6</b>measurable objectives</div>
+    <div><b>14</b>weeks, 12 milestones</div>
+    <div><b>≈ $50</b>hardware budget</div>
+    <div><b>6</b>risks with responses</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Sponsor</small>Dr. Haydar Moussalem</div>
+    <div><small>Project manager</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course period</small>Fall 2026 · Weeks 1–14</div>
+    <div><small>Date</small>30 November 2026</div>
+  </div>
+</section>
+
+<h2 class="first"><span class="n">01</span>Project information</h2>
+<table>
+  <tbody>
+    <tr><th style="width:28%">Project title</th><td>Smart Campus Parking System</td></tr>
+    <tr><th>Version</th><td><strong>2.0</strong> · 30 November 2026: updated to the current design (Supabase PostgreSQL, 50 spaces per lot, four gate decisions, review photos).<br><strong>1.0</strong> · October 2026: initial proposal (MySQL + React, allow or deny only).</td></tr>
+    <tr><th>Sponsor</th><td>Dr. Haydar Moussalem, CSCI490 Information System Development</td></tr>
+    <tr><th>Project manager</th><td>Majed Abdelhadi (12234947)</td></tr>
+    <tr><th>Team</th><td>Majed Abdelhadi: project manager, analyst, developer and tester (sole member)</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">02</span>Business case</h2>
+<p class="lead">At peak class times it takes about <strong>10 minutes</strong> to find a parking space on campus, and security checks every permit sticker by eye.</p>
+<p>This wastes drivers' time, slows entry, lets expired or cancelled permits pass and leaves no record of gate decisions. Commercial platforms solve parts of this but are costly and split across vendors. A low-cost information system linking the gate, permit records and lot counts gives the campus a pilot it can measure before buying a commercial product, and gives drivers and security one shared, live picture of parking.</p>
+
+<h2><span class="n">03</span>Measurable objectives</h2>
+<div class="stats">
+  <div class="stat"><b>&lt; 3 s</b><span>gate decision, photo to answer</span></div>
+  <div class="stat"><b>≥ 100</b><span>test photos, day and low light reported apart</span></div>
+  <div class="stat"><b>± 2</b><span>spaces vs. a manual count over 50 movements</span></div>
+  <div class="stat"><b>100%</b><span>of access rules tested allowed and refused</span></div>
+</div>
+<table>
+  <thead><tr><th style="width:7%">#</th><th style="width:33%">Objective</th><th>Success measure</th></tr></thead>
+  <tbody>
+    <tr><td><strong>O1</strong></td><td>Fast gate decision</td><td>Median time from photo to decision under 3 s over 20 checks (now about 2.5 s on a laptop CPU).</td></tr>
+    <tr><td><strong>O2</strong></td><td>Reliable plate reading</td><td>At least 100 test photos; accuracy reported separately for daylight and low light; unreadable plates go to review, never denied automatically.</td></tr>
+    <tr><td><strong>O3</strong></td><td>Every rule applied correctly</td><td>One allowed and one refused test for each rule (valid, expired, suspended, revoked, unknown, visitor pass in and out of window, unclear read); automated tests pass (39 today).</td></tr>
+    <tr><td><strong>O4</strong></td><td>Accurate occupancy</td><td>Over 50 entries and exits, system count within 2 spaces of a manual count.</td></tr>
+    <tr><td><strong>O5</strong></td><td>Personal data protected</td><td>Photos kept only for review and inspect cases; staff screens need sign-in; tests show security officers cannot change permits or staff accounts.</td></tr>
+    <tr><td><strong>O6</strong></td><td>Hourly forecast <span class="small">(should-have)</span></td><td>On held-out days, error lower than a same-hour-last-week baseline.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">04</span>High-level requirements</h2>
+<div class="cards two">
+  <div class="card"><h4>People and records</h4><ol>
+    <li>Staff sign in; screens and data depend on role (administrator, security, staff).</li>
+    <li>Administrators register vehicles and issue, suspend, renew and revoke permits.</li>
+    <li>Hosts and security create time-limited visitor passes.</li>
+    <li>Administrators search gate activity and delete test records.</li>
+  </ol></div>
+  <div class="card"><h4>Gate and lots</h4><ol start="5">
+    <li>The camera sends a photo; the service returns allow, deny, review or inspect with a reason and saves the event.</li>
+    <li>Security sees a review queue with the photo, can correct the plate, and allow or deny; name and note are saved.</li>
+    <li>Entry and exit events update occupancy; drivers see free spaces and a recommended lot without signing in.</li>
+    <li>Photos are private, stripped of metadata and visible only to administrators and security.</li>
+  </ol></div>
+</div>
+
+<h2><span class="n">05</span>Scope</h2>
+<div class="cards two">
+  <div class="card"><h4>In scope</h4><ul>
+    <li>One model gate: ESP32-CAM and servo barrier</li>
+    <li>Two model lots, 50 spaces each, entry and exit sensors</li>
+    <li>Web app: overview, gate, review, activity, passes, permits, staff, driver view</li>
+    <li>Python gate service: plate detection, OCR, rules</li>
+    <li>Supabase database, sign-in, role security, private photo storage</li>
+    <li>Testing, demo and technical report</li>
+  </ul></div>
+  <div class="card" style="border-top-color:#c0392b"><h4>Out of scope</h4><ul>
+    <li>Payments, fines and citations</li>
+    <li>Links to the university's real student or HR systems</li>
+    <li>Installation at a real gate or on public roads</li>
+    <li>Per-space sensors and indoor navigation</li>
+    <li>Native mobile apps (the web app works on phones)</li>
+    <li>Tracking individual drivers over time</li>
+  </ul></div>
+</div>
+
+<h2><span class="n">06</span>Deliverables</h2>
+<table>
+  <thead><tr><th style="width:32%">Deliverable</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Proposal, charter, slide</strong></td><td>This charter, the proposal with references and a one-slide summary</td></tr>
+    <tr><td><strong>Storyboard</strong></td><td>Eight screens showing the main user journeys</td></tr>
+    <tr><td><strong>Use cases</strong></td><td>UC-01 to UC-12 with actors, flows and exceptions</td></tr>
+    <tr><td><strong>ERD and data dictionary</strong></td><td>Users, vehicles, permits, lots, passes, gate events, reviews and occupancy</td></tr>
+    <tr><td><strong>Working system</strong></td><td>Web app, gate service, database and hardware prototype</td></tr>
+    <tr><td><strong>Test records</strong></td><td>Accuracy, speed, rule and occupancy results; traceability matrix</td></tr>
+    <tr><td><strong>Demo and technical report</strong></td><td>Live demonstration; written report with DFD and lessons learned</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">07</span>Milestones</h2>
+<table>
+  <thead><tr><th style="width:15%">Week</th><th>Milestone</th><th style="width:18%" class="c">Status</th></tr></thead>
+  <tbody>
+    <tr><td>W1–2</td><td>Proposal presented (5%)</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W3–4</td><td>Storyboard (10%)</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W4–6</td><td>Use cases (10%)</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W6</td><td>Ethics quiz (5%)</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W7–8</td><td>ERD and data dictionary (10%)</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W9</td><td>Repository, database and sign-in</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W10</td><td>Add, edit and delete vehicles, permits and passes</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W11</td><td>All screens connected to the database</td><td class="c"><span class="pill done">Done</span></td></tr>
+    <tr><td>W12</td><td>All use cases working, incl. gate camera and review photos</td><td class="c"><span class="pill prog">In progress</span></td></tr>
+    <tr><td>W13</td><td>Testing and demo rehearsal</td><td class="c"><span class="pill prog">In progress</span></td></tr>
+    <tr><td>W14</td><td>Final demo (10%)</td><td class="c"><span class="pill plan">Planned</span></td></tr>
+    <tr><td>End of term</td><td>Technical report (10%)</td><td class="c"><span class="pill plan">Planned</span></td></tr>
+  </tbody>
+</table>
+<p class="small">Implementation (Weeks 9–13) is 40% of the course grade.</p>
+
+<h2><span class="n">08</span>Budget and resources</h2>
+<table>
+  <thead><tr><th style="width:46%">Item</th><th style="width:18%">USD</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>ESP32-CAM with programmer board</td><td>10–15</td><td>Bought and working</td></tr>
+    <tr><td>ESP32, servo, 4 sensors, small display</td><td>20–35</td><td>Barrier, counters, sign</td></tr>
+    <tr><td>Model gate and lots</td><td>10</td><td>Foam board, wires</td></tr>
+    <tr class="hi"><td>Total hardware</td><td>≈ 40–60</td><td>Raspberry Pi option ≈ 120–180, not chosen</td></tr>
+    <tr><td>Software and hosting</td><td>0</td><td>Open-source; Supabase free tier</td></tr>
+    <tr><td>People</td><td>—</td><td>One student, 10–12 hours a week</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">09</span>Stakeholders</h2>
+<table>
+  <thead><tr><th style="width:26%">Stakeholder</th><th style="width:34%">Interest</th><th>Involvement</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Dr. Haydar Moussalem</strong> (sponsor)</td><td>Project meets course outcomes and is feasible</td><td>Approves charter, reviews milestones, grades</td></tr>
+    <tr><td><strong>Drivers</strong></td><td>Find a space fast; fair access</td><td>Use the driver view; usability feedback</td></tr>
+    <tr><td><strong>Security officers</strong></td><td>Faster gate, clear records</td><td>Use gate and review screens</td></tr>
+    <tr><td><strong>Parking administration</strong></td><td>Accurate permits and occupancy</td><td>Manage permits and staff; reports</td></tr>
+    <tr><td><strong>Visitors and hosts</strong></td><td>Simple pre-approved entry</td><td>Hosts create visitor passes</td></tr>
+    <tr><td><strong>University IT</strong></td><td>Privacy of plate photos</td><td>Review privacy before real use</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">10</span>Assumptions, constraints and dependencies</h2>
+<div class="cards">
+  <div class="card"><h4>Assumptions</h4><ul>
+    <li>Printed test plates are readable at model scale</li>
+    <li>Wi-Fi or a phone hotspot at the demo</li>
+    <li>Only test data, no real people's data</li>
+  </ul></div>
+  <div class="card"><h4>Constraints</h4><ul>
+    <li>One semester, one team member</li>
+    <li>Hardware budget about USD 60</li>
+    <li>ESP32-CAM needs 2.4 GHz Wi-Fi</li>
+    <li>Plate reading on a laptop CPU</li>
+  </ul></div>
+  <div class="card"><h4>Dependencies</h4><ul>
+    <li>Supabase availability (a scheduled ping stops it pausing)</li>
+    <li>Open-source YOLO and EasyOCR</li>
+    <li>Sponsor approval of scope changes</li>
+  </ul></div>
+</div>
+
+<h2><span class="n">11</span>Risks</h2>
+<table>
+  <thead><tr><th style="width:30%">Risk</th><th style="width:16%">Likelihood / impact</th><th>Response</th></tr></thead>
+  <tbody>
+    <tr><td>Plate reading less accurate than expected</td><td>Medium / High</td><td>Unclear reads go to human review; add gate lighting; report day and low light apart</td></tr>
+    <tr><td>Demo Wi-Fi blocks the devices</td><td>Medium / High</td><td>Phone hotspot; laptop camera as backup; rehearse on the demo network</td></tr>
+    <tr><td>Hardware fails (camera overheats)</td><td>Low / Medium</td><td>Spare ESP32-CAM; mock camera mode for the software demo</td></tr>
+    <tr><td>Forecast not finished</td><td>Medium / Low</td><td>Should-have item; core system does not depend on it</td></tr>
+    <tr><td>Plate photos leaked</td><td>Low / High</td><td>Private storage, role-based access, keys kept out of the code repository</td></tr>
+    <tr><td>Team member unavailable</td><td>Low / High</td><td>Weekly milestones and written setup notes so work can resume</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">12</span>Acceptance criteria</h2>
+<ol>
+  <li>Objectives O1 to O5 are met and shown in the test records.</li>
+  <li>All 12 use cases can be demonstrated, including: a permitted car enters and the count updates; a car without a valid permit is refused or sent to review; a visitor pass works only in its time window; security decides a review using the photo.</li>
+  <li>Every requirement in Section 04 traces to at least one passing test.</li>
+  <li>The system installs from the written instructions on a clean computer.</li>
+  <li>The sponsor accepts the final demo and technical report.</li>
+</ol>
+
+<h2><span class="n">13</span>Change control and authority</h2>
+<div class="cards two">
+  <div class="card"><h4>Change control</h4><p>Changes to scope, objectives or milestones get a new charter version. Removing a must-have requirement or changing a graded deliverable needs the sponsor's approval. Version 2.0 records the move from MySQL to Supabase, the review and inspect decisions, and 50 spaces per lot.</p></div>
+  <div class="card"><h4>Project manager authority</h4><p>The project manager chooses tools, technologies and the order of work, spends within the hardware budget and makes design decisions within scope. Adding or removing scope, raising the budget or moving milestone dates needs the sponsor's approval.</p></div>
+</div>
+
+<div class="keep">
+<h2><span class="n">14</span>Approval and sign-off</h2>
+<div class="callout keep"><strong>Status: Approved.</strong> The project idea was reviewed and approved by the sponsor, Dr. Haydar Moussalem, in discussion with the project manager. The sponsor's approval authorizes the project to proceed as described in this charter.</div>
+<div class="sign-box"><small>Sponsor feedback</small></div>
+<table class="sign">
+  <thead><tr><th style="width:26%">Role</th><th style="width:28%">Name</th><th style="width:28%">Signature</th><th>Date</th></tr></thead>
+  <tbody>
+    <tr><td>Sponsor</td><td>Dr. Haydar Moussalem</td><td></td><td></td></tr>
+    <tr><td>Project manager</td><td>Majed Abdelhadi</td><td></td><td></td></tr>
+  </tbody>
+</table></div>
+
+</body>
+</html>

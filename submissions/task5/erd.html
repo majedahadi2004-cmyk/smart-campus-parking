@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – ERD and Data Dictionary</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  .dd { font-size: 8.4pt; break-inside: auto; margin-bottom: 4mm; }
+  .dd th, .dd td { padding: 1.5mm 2.2mm; }
+  .dd td:first-child { font-family: Consolas, monospace; font-weight: 700; color: var(--deep); white-space: nowrap; }
+  .dd td:nth-child(2) { font-family: Consolas, monospace; white-space: nowrap; }
+  .dd .tname th { background: var(--green); color: #fff; font-size: 9pt; }
+  .dd .tname th small { font-weight: 400; color: #d7efe1; margin-left: 2mm; }
+  .k { display: inline-block; font-size: 7pt; font-weight: 800; padding: 0 1.4mm; border-radius: 1mm; margin-right: .8mm; }
+  .k-pk { background: #fff0c9; color: #8a5b10; } .k-fk { background: #dcf2e5; color: #17734f; } .k-app { background: #eceff1; color: #55626a; } .k-db { background: #e3ecf8; color: #2a5a8c; }
+  .schema p { font-family: Consolas, monospace; font-size: 8.6pt; margin: 0 0 2mm; padding: 2mm 3mm; background: var(--soft); border-left: 3px solid var(--green); border-radius: 1.5mm; }
+  .schema u { text-decoration-thickness: 1.5px; }
+  .schema i { color: var(--green); font-style: normal; }
+  pre { font-family: Consolas, monospace; font-size: 7.9pt; line-height: 1.35; background: #0f2a1f; color: #e3f1e8; padding: 3.5mm 4mm; border-radius: 2.5mm; white-space: pre-wrap; margin: 2mm 0 4mm; break-inside: avoid; }
+  pre .c { color: #8fc5a6; }
+  .erd { border: 1px solid var(--line); border-radius: 3mm; padding: 2mm; }
+  .erd img { width: 100%; display: block; }
+  .legend-erd { display: flex; gap: 6mm; flex-wrap: wrap; font-size: 8.4pt; margin: 2mm 0 0; color: var(--muted); }
+  .legend-erd b { color: var(--deep); font-family: Consolas, monospace; }
+  .rel td:nth-child(2), .rel td:nth-child(3) { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 5 · Week 7 · CLO 3</p>
+  <h1 class="cover-title">Database<br><span>Design</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: fully attributed ERD, normalization, data dictionary, relational schema and SQL DDL for the database the working prototype runs on.</p>
+  <div class="plate"><div class="flag"></div><div class="num">3NF</div></div>
+  <p class="plate-cap">PostgreSQL on Supabase · two documented, intentional exceptions</p>
+  <div class="cover-points">
+    <div><b>8</b>tables + Supabase Auth</div>
+    <div><b>11</b>relationships</div>
+    <div><b>45</b>columns documented</div>
+    <div><b>5</b>enumerated types</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>1 December 2026</div>
+  </div>
+</section>
+
+<!-- 01 ENTITIES -->
+<h2 class="first"><span class="n">01</span>Entities and business rules</h2>
+<p class="lead">Each entity comes from a noun in the approved use cases (Task 3). Every table and column below is read from the live database the prototype uses, not drawn from scratch.</p>
+<table>
+  <thead><tr><th style="width:21%">Entity (table)</th><th>What one row is</th><th style="width:20%">From use cases</th></tr></thead>
+  <tbody>
+    <tr><td><strong>profiles</strong></td><td>A staff member's role and access in this app (linked to their login)</td><td>UC-01, UC-03, UC-12</td></tr>
+    <tr><td><strong>vehicles</strong></td><td>A registered car, identified by its plate</td><td>UC-04, UC-08</td></tr>
+    <tr><td><strong>vehicle_permits</strong></td><td>One parking permit for one vehicle, with a type, dates and status</td><td>UC-05, UC-08</td></tr>
+    <tr><td><strong>visitor_passes</strong></td><td>Permission for a visitor's plate during a time window, created by a host</td><td>UC-06, UC-07, UC-08</td></tr>
+    <tr><td><strong>parking_lots</strong></td><td>A lot with its capacity and current number of occupied spaces</td><td>UC-02, UC-03</td></tr>
+    <tr><td><strong>sensor_events</strong></td><td>One car entering or leaving a lot</td><td>UC-02, UC-03 (FR-16)</td></tr>
+    <tr><td><strong>gate_events</strong></td><td>One gate check: the plate read, the decision and its reason</td><td>UC-08, UC-10, UC-11</td></tr>
+    <tr><td><strong>security_reviews</strong></td><td>A person's final decision on a gate check sent to review or inspect</td><td>UC-09, UC-11</td></tr>
+    <tr><td><em>auth.users</em></td><td>Login (email and hashed password), managed by Supabase Auth, not by this app</td><td>UC-01</td></tr>
+  </tbody>
+</table>
+
+<h3>Business rules</h3>
+<table>
+  <thead><tr><th style="width:9%">ID</th><th>Rule</th><th style="width:24%">Where it is enforced</th></tr></thead>
+  <tbody>
+    <tr><td>BR-01</td><td>A login has at most one staff profile; a profile belongs to exactly one login.</td><td>profiles.user_id is PK and FK</td></tr>
+    <tr><td>BR-02</td><td>Each staff member has exactly one role: admin, security or staff.</td><td>staff_role enum, NOT NULL</td></tr>
+    <tr><td>BR-03</td><td>A vehicle can hold many permits over time; every permit belongs to one vehicle.</td><td>vehicle_permits.vehicle_id NOT NULL FK</td></tr>
+    <tr><td>BR-04</td><td>A permit's end date is on or after its start date; status is active, suspended or revoked (shown as "Cancelled").</td><td>CHECK constraint; permit_status enum</td></tr>
+    <tr><td>BR-05</td><td>Every visitor pass has exactly one host; a host can create many passes.</td><td>visitor_passes.host_id NOT NULL FK</td></tr>
+    <tr><td>BR-06</td><td>A visitor's car does not need to be registered, so a pass stores the plate, not a vehicle.</td><td>No FK to vehicles (by design)</td></tr>
+    <tr><td>BR-07</td><td>Every gate check gets a decision (allow, deny, review, inspect) and a reason.</td><td>gate_decision enum; reason NOT NULL</td></tr>
+    <tr><td>BR-08</td><td>A gate check may match one vehicle, permit or pass, or none (unknown plate).</td><td>Three nullable FKs, on delete set null</td></tr>
+    <tr><td>BR-09</td><td>A review or inspect check gets exactly one review row, created in the same transaction.</td><td>record_gate_check() function</td></tr>
+    <tr><td>BR-10</td><td>A review stays open until a security officer or admin decides it; the decider and time are kept.</td><td>reviewer_id, final_decision, reviewed_at</td></tr>
+    <tr><td>BR-11</td><td>Photos are kept only for review/inspect checks, and deleted once decided or after 30 days.</td><td>Gate service retention sweep</td></tr>
+  </tbody>
+</table>
+
+<!-- 02 ERD -->
+<h2 class="page-break" style="margin-top:0"><span class="n">02</span>Entity-relationship diagram</h2>
+<div class="erd"><img src="erd.svg" alt="Entity-relationship diagram of the Smart Campus Parking database"></div>
+<div class="legend-erd">
+  <span><b>||</b> exactly one</span><span><b>o|</b> zero or one</span><span><b>o&lt;</b> zero or many</span>
+  <span><span class="k k-pk">PK</span>primary key</span><span><span class="k k-fk">FK</span>foreign key</span>
+  <span>Dashed box: managed by Supabase Auth</span>
+</div>
+<p class="small" style="margin-top:2mm">Unlabelled links all go into gate_events: from visitor_passes, vehicles and parking_lots (each zero-or-one to many). The link from gate_events to security_reviews is one to zero-or-one.</p>
+
+<h3>Relationships and cardinality</h3>
+<table class="rel">
+  <thead><tr><th>Relationship</th><th>Cardinality</th><th>Participation</th><th>Foreign key</th></tr></thead>
+  <tbody>
+    <tr><td>Login has a staff profile</td><td>1 : 0..1</td><td>Profile mandatory side</td><td>profiles.user_id → auth.users.id</td></tr>
+    <tr><td>Staff member owns vehicles</td><td>0..1 : 0..*</td><td>Optional both sides</td><td>vehicles.owner_id → profiles.user_id</td></tr>
+    <tr><td>Host creates visitor passes</td><td>1 : 0..*</td><td>Pass must have a host</td><td>visitor_passes.host_id → profiles.user_id</td></tr>
+    <tr><td>Vehicle holds permits</td><td>1 : 0..*</td><td>Permit must have a vehicle</td><td>vehicle_permits.vehicle_id → vehicles.id</td></tr>
+    <tr><td>Lot counts sensor events</td><td>1 : 0..*</td><td>Event must have a lot</td><td>sensor_events.lot_id → parking_lots.id</td></tr>
+    <tr><td>Lot records gate events</td><td>0..1 : 0..*</td><td>Lot optional (typed tests)</td><td>gate_events.lot_id → parking_lots.id</td></tr>
+    <tr><td>Vehicle matched in gate events</td><td>0..1 : 0..*</td><td>Optional</td><td>gate_events.vehicle_id → vehicles.id</td></tr>
+    <tr><td>Permit matched in gate events</td><td>0..1 : 0..*</td><td>Optional</td><td>gate_events.permit_id → vehicle_permits.id</td></tr>
+    <tr><td>Pass matched in gate events</td><td>0..1 : 0..*</td><td>Optional</td><td>gate_events.visitor_pass_id → visitor_passes.id</td></tr>
+    <tr><td>Gate event has a review</td><td>1 : 0..1</td><td>Only review/inspect events</td><td>security_reviews.gate_event_id → gate_events.id</td></tr>
+    <tr><td>Officer decides reviews</td><td>0..1 : 0..*</td><td>Empty until decided</td><td>security_reviews.reviewer_id → profiles.user_id</td></tr>
+  </tbody>
+</table>
+
+<!-- 03 SCHEMA + NORMALIZATION -->
+<h2 class="page-break" style="margin-top:0"><span class="n">03</span>Relational schema</h2>
+<p>Primary keys are <u>underlined</u>; foreign keys are marked <i>→ table</i>.</p>
+<div class="schema">
+<p>profiles(<u>user_id</u> <i>→ auth.users</i>, display_name, role, is_active)</p>
+<p>vehicles(<u>id</u>, plate_number, owner_id <i>→ profiles</i>, created_at)</p>
+<p>vehicle_permits(<u>id</u>, vehicle_id <i>→ vehicles</i>, permit_type, status, valid_from, valid_until)</p>
+<p>visitor_passes(<u>id</u>, plate_number, valid_from, valid_until, host_id <i>→ profiles</i>)</p>
+<p>parking_lots(<u>id</u>, name, capacity, occupied_count, is_active)</p>
+<p>sensor_events(<u>id</u>, lot_id <i>→ parking_lots</i>, event_type, created_at)</p>
+<p>gate_events(<u>id</u>, plate_number, lot_id <i>→ parking_lots</i>, decision, confidence, decision_reason, occurred_at, vehicle_id <i>→ vehicles</i>, permit_id <i>→ vehicle_permits</i>, visitor_pass_id <i>→ visitor_passes</i>, photo_path)</p>
+<p>security_reviews(<u>id</u>, gate_event_id <i>→ gate_events</i>, reviewer_id <i>→ profiles</i>, final_decision, notes, reviewed_at)</p>
+</div>
+
+<h2><span class="n">04</span>Normalization</h2>
+<table>
+  <thead><tr><th style="width:12%">Form</th><th>How the schema meets it</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1NF</strong></td><td>Every column holds one value; there are no lists or repeating groups. A vehicle's many permits are rows in vehicle_permits, not columns in vehicles.</td></tr>
+    <tr><td><strong>2NF</strong></td><td>Every table has a single-column surrogate key (uuid), so no column can depend on only part of a key.</td></tr>
+    <tr><td><strong>3NF</strong></td><td>Non-key columns describe only their own row. A permit's details are not copied into vehicles; a lot's name is not copied into gate_events or sensor_events; a reviewer's name is fetched from profiles, not stored in the review.</td></tr>
+  </tbody>
+</table>
+<h3>Intentional denormalization</h3>
+<table>
+  <thead><tr><th style="width:26%">Column</th><th>Why it is stored</th><th style="width:28%">How it is kept correct</th></tr></thead>
+  <tbody>
+    <tr><td><code>parking_lots.occupied_count</code></td><td>Derivable by counting entry and exit sensor_events, but the driver page and the Overview read it on every load. Storing the count keeps those reads instant.</td><td>Updated only from sensor events (and by the admin for the demo); never edited by drivers.</td></tr>
+    <tr><td><code>gate_events.vehicle_id</code> with <code>permit_id</code></td><td>A permit already implies its vehicle (permit_id → vehicle_id), a transitive dependency. Both are kept so history survives: if a permit is later deleted, permit_id becomes NULL but the event still shows which vehicle it was.</td><td>Both are written together by record_gate_check(); on delete set null.</td></tr>
+    <tr><td><code>gate_events.plate_number</code></td><td>Not redundant: it records what the camera read at that moment, which may be an unregistered plate, a misread, or a plate that changes later. It is a historical fact, not a copy of vehicles.plate_number.</td><td>Normalized (upper case, trimmed) when saved.</td></tr>
+  </tbody>
+</table>
+
+<!-- 05 DATA DICTIONARY -->
+<h2 class="page-break" style="margin-top:0"><span class="n">05</span>Data dictionary</h2>
+<p class="small">Key column: <span class="k k-pk">PK</span><span class="k k-fk">FK</span> are database constraints; <span class="k k-db">CHECK</span> is a database CHECK or UNIQUE constraint (the hardening block in Section 08, applied 30 November 2026); <span class="k k-app">APP</span> means the rule is checked only by the app or gate service. Types are PostgreSQL types.</p>
+
+<table class="dd">
+  <thead><tr><th style="width:21%">Field</th><th style="width:16%">Type</th><th style="width:9%">Null</th><th style="width:25%">Key / constraint</th><th>Business meaning</th></tr></thead>
+  <tbody>
+    <tr class="tname"><th colspan="5">profiles<small>one row per staff member who may use the app</small></th></tr>
+    <tr><td>user_id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span><span class="k k-fk">FK</span> → auth.users.id</td><td>The person's login; one profile per login.</td></tr>
+    <tr><td>display_name</td><td>text</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> ≤ 120 characters</td><td>Name shown in the top bar and on decided reviews.</td></tr>
+    <tr><td>role</td><td>staff_role</td><td>NOT NULL</td><td>enum admin, security, staff</td><td>Decides which screens and actions the person gets.</td></tr>
+    <tr><td>is_active</td><td>boolean</td><td>NOT NULL</td><td>default true</td><td>False turns access off without deleting history.</td></tr>
+
+    <tr class="tname"><th colspan="5">vehicles<small>registered cars</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span> default gen_random_uuid()</td><td>Internal identifier.</td></tr>
+    <tr><td>plate_number</td><td>text</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> unique; <span class="k k-app">APP</span> upper case, ≤ 32</td><td>The plate as printed, normalized (e.g. "B1234").</td></tr>
+    <tr><td>owner_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → profiles.user_id</td><td>Staff owner if any; students are not stored as people (minimal data).</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td>NOT NULL</td><td>default now()</td><td>When the vehicle was registered.</td></tr>
+
+    <tr class="tname"><th colspan="5">vehicle_permits<small>permits held by a vehicle</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier.</td></tr>
+    <tr><td>vehicle_id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-fk">FK</span> → vehicles.id</td><td>The car the permit belongs to.</td></tr>
+    <tr><td>permit_type</td><td>text</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> student, faculty, staff</td><td>Kind of permit.</td></tr>
+    <tr><td>status</td><td>permit_status</td><td>NOT NULL</td><td>enum active, suspended, revoked; default active</td><td>Revoked is shown as "Cancelled". Drives allow / inspect / deny.</td></tr>
+    <tr><td>valid_from</td><td>date</td><td>NOT NULL</td><td>CHECK valid_until ≥ valid_from</td><td>First day the permit is valid.</td></tr>
+    <tr><td>valid_until</td><td>date</td><td>NOT NULL</td><td>(same CHECK)</td><td>Last day; after it the permit is treated as expired (inspect).</td></tr>
+
+    <tr class="tname"><th colspan="5">visitor_passes<small>time-limited entry for a visitor's plate</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier.</td></tr>
+    <tr><td>plate_number</td><td>text</td><td>NOT NULL</td><td><span class="k k-app">APP</span> upper case, ≤ 32</td><td>Visitor's plate; no vehicle record needed.</td></tr>
+    <tr><td>valid_from</td><td>timestamptz</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> before valid_until</td><td>Start of the window (default: now).</td></tr>
+    <tr><td>valid_until</td><td>timestamptz</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> after valid_from</td><td>End of the window (default: +4 hours); Extend moves it later.</td></tr>
+    <tr><td>host_id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-fk">FK</span> → profiles.user_id</td><td>Staff member responsible for the visitor.</td></tr>
+  </tbody>
+</table>
+
+<table class="dd">
+  <thead><tr><th style="width:21%">Field</th><th style="width:16%">Type</th><th style="width:9%">Null</th><th style="width:25%">Key / constraint</th><th>Business meaning</th></tr></thead>
+  <tbody>
+    <tr class="tname"><th colspan="5">parking_lots<small>lots shown to drivers and staff</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier.</td></tr>
+    <tr><td>name</td><td>text</td><td>NOT NULL</td><td>—</td><td>Name drivers see ("Lot A").</td></tr>
+    <tr><td>capacity</td><td>integer</td><td>NOT NULL</td><td><span class="k k-db">CHECK</span> ≥ 0</td><td>Total spaces (50 in the model lots).</td></tr>
+    <tr><td>occupied_count</td><td>integer</td><td>NOT NULL</td><td>default 0; <span class="k k-db">CHECK</span> 0 to capacity</td><td>Cars currently inside (stored count, Section 04).</td></tr>
+    <tr><td>is_active</td><td>boolean</td><td>NOT NULL</td><td>default true</td><td>Closed lots are hidden from drivers.</td></tr>
+
+    <tr class="tname"><th colspan="5">sensor_events<small>entries and exits counted at a lot</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier.</td></tr>
+    <tr><td>lot_id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-fk">FK</span> → parking_lots.id</td><td>Lot where the sensor fired.</td></tr>
+    <tr><td>event_type</td><td>sensor_direction</td><td>NOT NULL</td><td>enum entry, exit</td><td>Whether a car came in or went out.</td></tr>
+    <tr><td>created_at</td><td>timestamptz</td><td>NOT NULL</td><td>default now()</td><td>When it happened. No plate or person is stored.</td></tr>
+
+    <tr class="tname"><th colspan="5">gate_events<small>every gate check and its decision</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier; also names the review photo.</td></tr>
+    <tr><td>plate_number</td><td>text</td><td>NOT NULL</td><td>upper-cased and trimmed on save</td><td>Plate as read; "UNREADABLE" when nothing was read.</td></tr>
+    <tr><td>lot_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → parking_lots.id</td><td>Lot whose gate took the photo.</td></tr>
+    <tr><td>decision</td><td>gate_decision</td><td>NOT NULL</td><td>enum allow, deny, review, inspect</td><td>What the system decided.</td></tr>
+    <tr><td>confidence</td><td>numeric</td><td>NULL</td><td><span class="k k-db">CHECK</span> 0 to 1</td><td>Plate-reading confidence; below 0.70 goes to review.</td></tr>
+    <tr><td>decision_reason</td><td>text</td><td>NOT NULL</td><td>—</td><td>Plain reason, e.g. "Permit is suspended - security check required".</td></tr>
+    <tr><td>occurred_at</td><td>timestamptz</td><td>NOT NULL</td><td>default now()</td><td>When the check happened; used by Activity filters.</td></tr>
+    <tr><td>vehicle_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → vehicles.id, on delete set null</td><td>Matched vehicle, if any.</td></tr>
+    <tr><td>permit_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → vehicle_permits.id, set null</td><td>Permit that decided the check, if any.</td></tr>
+    <tr><td>visitor_pass_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → visitor_passes.id, set null</td><td>Visitor pass that allowed the car, if any.</td></tr>
+    <tr><td>photo_path</td><td>text</td><td>NULL</td><td>file in private bucket gate-photos</td><td>Review photo; NULL for allow/deny and after retention deletes it.</td></tr>
+
+    <tr class="tname"><th colspan="5">security_reviews<small>human decision on a review or inspect check</small></th></tr>
+    <tr><td>id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-pk">PK</span></td><td>Internal identifier.</td></tr>
+    <tr><td>gate_event_id</td><td>uuid</td><td>NOT NULL</td><td><span class="k k-fk">FK</span> → gate_events.id; <span class="k k-db">CHECK</span> unique</td><td>The check being reviewed (one review per check).</td></tr>
+    <tr><td>reviewer_id</td><td>uuid</td><td>NULL</td><td><span class="k k-fk">FK</span> → profiles.user_id; must be the signed-in user</td><td>Who decided; NULL while open.</td></tr>
+    <tr><td>final_decision</td><td>review_outcome</td><td>NULL</td><td>enum allow, deny</td><td>The person's decision; NULL while open.</td></tr>
+    <tr><td>notes</td><td>text</td><td>NULL</td><td><span class="k k-db">CHECK</span> ≤ 2,000 characters</td><td>Why, or what was checked on the car.</td></tr>
+    <tr><td>reviewed_at</td><td>timestamptz</td><td>NULL</td><td>set when decided</td><td>When it was decided; also starts photo deletion.</td></tr>
+  </tbody>
+</table>
+
+<!-- 06 TRACEABILITY + QUERIES -->
+<h2 class="page-break" style="margin-top:0"><span class="n">06</span>Traceability and example queries</h2>
+<table>
+  <thead><tr><th style="width:36%">Table / relationship / column</th><th>Requirement (Task 3)</th><th style="width:18%">Use case</th></tr></thead>
+  <tbody>
+    <tr><td>profiles.role, is_active</td><td>FR-01, FR-02, FR-04 role-based access</td><td>UC-01, UC-12</td></tr>
+    <tr><td>vehicles.plate_number</td><td>FR-05 register by normalized plate</td><td>UC-04</td></tr>
+    <tr><td>vehicles 1 : 0..* vehicle_permits; status, dates</td><td>FR-06, FR-07 issue, suspend, cancel</td><td>UC-05</td></tr>
+    <tr><td>visitor_passes, host_id</td><td>FR-08, FR-09 passes with a host; extend</td><td>UC-06, UC-07</td></tr>
+    <tr><td>gate_events.decision, reason, confidence, FKs</td><td>FR-10, FR-11 decision with reason</td><td>UC-08</td></tr>
+    <tr><td>gate_events.occurred_at, decision</td><td>FR-14 filter by decision and period</td><td>UC-10</td></tr>
+    <tr><td>gate_events 1 : 0..1 security_reviews</td><td>FR-12, FR-13 review queue and decision</td><td>UC-09</td></tr>
+    <tr><td>parking_lots counts; sensor_events</td><td>FR-15, FR-16 availability and recommended lot</td><td>UC-02, UC-03</td></tr>
+    <tr><td>gate_events.photo_path; reviewed_at</td><td>FR-17, FR-18, NFR-02 private photos, deletion, retention</td><td>UC-08, UC-09, UC-11</td></tr>
+  </tbody>
+</table>
+
+<h3>Query 1 · The review queue (FR-12, UC-09)</h3>
+<p>What the Reviews screen needs: open cases, oldest first, with the lot name. It joins three tables through their foreign keys, and "open" is simply a review with no decision yet.</p>
+<pre><span class="c">-- open review and inspect cases, oldest first</span>
+select g.occurred_at, g.plate_number, g.confidence, g.decision, g.decision_reason,
+       l.name as lot, g.photo_path
+from   public.gate_events g
+join   public.security_reviews r on r.gate_event_id = g.id
+left join public.parking_lots l on l.id = g.lot_id
+where  r.final_decision is null
+order  by g.occurred_at asc;</pre>
+
+<h3>Query 2 · Where to park now (FR-15, UC-02)</h3>
+<p>The driver page's recommendation: the open lot with the most free spaces. It reads only lot names and counts, so it is safe for anonymous drivers; in the database it is wrapped in the <code>lot_availability()</code> function rather than opening the table.</p>
+<pre><span class="c">-- free spaces per open lot, best first</span>
+select name, capacity - occupied_count as free_spaces, capacity
+from   public.parking_lots
+where  is_active
+order  by free_spaces desc, name;</pre>
+
+<!-- 07 SECURITY -->
+<h2><span class="n">07</span>Security and privacy review</h2>
+<table>
+  <thead><tr><th style="width:22%">Topic</th><th>Design</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Passwords</strong></td><td>No password column exists in the app's tables. Logins live in Supabase Auth (<code>auth.users</code>), which stores only a bcrypt hash. The app never sees or stores a plaintext password.</td></tr>
+    <tr><td><strong>Minimal personal data</strong></td><td>profiles keeps a display name and role only (no email, phone or ID number). Vehicles are stored by plate, without owner names. Sensor events store no plate or person. Drivers using the public page are never stored.</td></tr>
+    <tr><td><strong>Role separation</strong></td><td>Row-level security policies call <code>private.has_role(...)</code>: for example only admin and security may update reviews, and a reviewer can only sign a review as themselves. Anonymous users can only call <code>lot_availability()</code>. Only the gate service (service role) may call <code>record_gate_check()</code>; its key stays on the server.</td></tr>
+    <tr><td><strong>Photos</strong></td><td>Private storage bucket (JPEG, 2 MB max). Admin and security can view through 10-minute signed links; only admins can delete. Metadata is removed when the photo is re-encoded. Allow and deny photos are never kept.</td></tr>
+    <tr><td><strong>Retention</strong></td><td>The gate service deletes a review photo once the review is decided, and after 30 days at most (runs at start-up and every hour). The decision, reason and note are kept as the record; test records can be deleted by an admin.</td></tr>
+  </tbody>
+</table>
+
+<!-- 08 DDL -->
+<h2 class="page-break" style="margin-top:0"><span class="n">08</span>SQL DDL</h2>
+<p class="small">Matches the live tables, column types, keys, defaults and enums as of 1 December 2026 (PostgreSQL on Supabase). The last block adds constraints the app already checked so the database enforces them too; it was applied on 30 November 2026.</p>
+<pre><span class="c">-- enumerated types</span>
+create type public.staff_role       as enum ('admin', 'staff', 'security');
+create type public.permit_status    as enum ('active', 'suspended', 'revoked');
+create type public.gate_decision    as enum ('allow', 'deny', 'review', 'inspect');
+create type public.review_outcome   as enum ('allow', 'deny');
+create type public.sensor_direction as enum ('entry', 'exit');
+
+create table public.profiles (
+  user_id      uuid primary key references auth.users (id),
+  display_name text not null,
+  role         public.staff_role not null,
+  is_active    boolean not null default true
+);
+
+create table public.vehicles (
+  id           uuid primary key default gen_random_uuid(),
+  plate_number text not null,
+  owner_id     uuid references public.profiles (user_id),
+  created_at   timestamptz not null default now()
+);
+
+create table public.vehicle_permits (
+  id          uuid primary key default gen_random_uuid(),
+  vehicle_id  uuid not null references public.vehicles (id),
+  permit_type text not null,
+  status      public.permit_status not null default 'active',
+  valid_from  date not null,
+  valid_until date not null,
+  constraint vehicle_permits_dates_check check (valid_until >= valid_from)
+);
+
+create table public.visitor_passes (
+  id           uuid primary key default gen_random_uuid(),
+  plate_number text not null,
+  valid_from   timestamptz not null,
+  valid_until  timestamptz not null,
+  host_id      uuid not null references public.profiles (user_id)
+);
+
+create table public.parking_lots (
+  id             uuid primary key default gen_random_uuid(),
+  name           text not null,
+  capacity       integer not null,
+  occupied_count integer not null default 0,
+  is_active      boolean not null default true
+);
+
+create table public.sensor_events (
+  id         uuid primary key default gen_random_uuid(),
+  lot_id     uuid not null references public.parking_lots (id),
+  event_type public.sensor_direction not null,
+  created_at timestamptz not null default now()
+);</pre>
+<pre>create table public.gate_events (
+  id              uuid primary key default gen_random_uuid(),
+  plate_number    text not null,
+  lot_id          uuid references public.parking_lots (id),
+  decision        public.gate_decision not null,
+  confidence      numeric,
+  decision_reason text not null,
+  occurred_at     timestamptz not null default now(),
+  vehicle_id      uuid references public.vehicles (id) on delete set null,
+  permit_id       uuid references public.vehicle_permits (id) on delete set null,
+  visitor_pass_id uuid references public.visitor_passes (id) on delete set null,
+  photo_path      text
+);
+create index gate_events_vehicle_id_idx       on public.gate_events (vehicle_id);
+create index gate_events_permit_id_idx        on public.gate_events (permit_id);
+create index gate_events_visitor_pass_id_idx  on public.gate_events (visitor_pass_id);
+
+create table public.security_reviews (
+  id             uuid primary key default gen_random_uuid(),
+  gate_event_id  uuid not null references public.gate_events (id),
+  reviewer_id    uuid references public.profiles (user_id),
+  final_decision public.review_outcome,
+  notes          text,
+  reviewed_at    timestamptz
+);
+
+<span class="c">-- hardening: rules the app already checked, now enforced by the database (applied 30 Nov 2026)</span>
+alter table public.vehicles         add constraint vehicles_plate_unique unique (plate_number);
+alter table public.security_reviews add constraint one_review_per_event unique (gate_event_id);
+alter table public.visitor_passes   add constraint pass_window check (valid_until > valid_from);
+alter table public.parking_lots     add constraint lot_counts check (capacity >= 0 and occupied_count between 0 and capacity);
+alter table public.gate_events      add constraint confidence_range check (confidence between 0 and 1);
+alter table public.vehicle_permits  add constraint permit_type_check check (permit_type in ('student', 'faculty', 'staff'));
+alter table public.security_reviews add constraint notes_length check (char_length(notes) &lt;= 2000);
+alter table public.profiles         add constraint name_length check (char_length(display_name) &lt;= 120);</pre>
+
+<h2><span class="n">09</span>Team, sources and AI use</h2>
+<table>
+  <thead><tr><th style="width:30%">Team member</th><th>Contribution</th></tr></thead>
+  <tbody><tr><td><strong>Majed Abdelhadi</strong><br>12234947</td><td>Sole member: database design and build in Supabase, business rules, ERD, normalization, data dictionary, queries and security review.</td></tr></tbody>
+</table>
+<div class="refs">
+<p>Elmasri, R., &amp; Navathe, S. B. (2016). <em>Fundamentals of database systems</em> (7th ed.). Pearson. (ER modelling and normal forms.)</p>
+<p>PostgreSQL Global Development Group. (2024). <em>PostgreSQL documentation: Data definition and constraints.</em> https://www.postgresql.org/docs/current/ddl.html</p>
+<p>Supabase. (2024). <em>Row level security</em> and <em>Auth</em> documentation. https://supabase.com/docs</p>
+</div>
+<div class="callout"><strong>AI use.</strong> Claude (Anthropic) helped read the column list from the live database, draw the ERD and lay out this document. The student designed the database, checked every table, key and rule against the running system, and is responsible for the content.</div>
+
+</body>
+</html>

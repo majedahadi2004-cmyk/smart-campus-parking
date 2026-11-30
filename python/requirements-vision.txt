@@ -1,0 +1,15 @@
+# Phase 2: reading plates from photos. Install after requirements.txt.
+# PyTorch is installed from its CPU-only index first (much smaller, no GPU needed):
+#   uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   uv pip install --python .venv\Scripts\python.exe -r requirements-vision.txt
+opencv-python-headless>=4.10
+easyocr>=1.7.2
+ultralytics>=8.3
+onnxruntime
+onnx
+numpy
+
+# Plate detector (not committed; goes in python/models/plate_detector.onnx):
+#   https://huggingface.co/morsetechlab/yolov11-license-plate-detection
+#   file license-plate-finetune-v1n.onnx (YOLOv11 nano), license AGPL-3.0
+#   sha256 693133A1DB97A3BA1E90068986F80AFB72C3FCDDB681E57181A89A9A3DC351D6

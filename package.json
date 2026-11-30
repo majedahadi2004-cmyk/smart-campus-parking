@@ -1,0 +1,12 @@
+{
+  "name": "smart-campus-parking-project",
+  "private": true,
+  "description": "Runs the Smart Campus Parking web app in app/. Use npm install, then npm start.",
+  "scripts": {
+    "postinstall": "npm --prefix app install",
+    "start": "npm --prefix app start",
+    "dev": "npm --prefix app start",
+    "build": "npm --prefix app run build",
+    "preview": "npm --prefix app run preview"
+  }
+}

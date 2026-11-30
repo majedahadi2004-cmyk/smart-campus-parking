@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 650" font-family="Segoe UI, Arial, sans-serif">
+<style>.tn{font-size:12px;font-weight:800;fill:#fff}.ext{font-size:8.5px;fill:#dfe6e2}.cn{font-size:10.5px;fill:#14221c}.ty{font-size:9.5px;fill:#5b6b63}.tag{font-size:8px;font-weight:800;fill:#8a9891}.pk{fill:#b07a10}.fk{fill:#17734f}.r{fill:none;stroke:#17734f;stroke-width:1.4}.m{stroke:#17734f;stroke-width:1.4}.mc{fill:#fff;stroke:#17734f;stroke-width:1.4}.lb{font-size:9.5px;font-style:italic;fill:#17734f}</style>
+<polyline class="r" points="120,99 120,150"/>
+<line x1="126.0" y1="104.0" x2="114.0" y2="104.0" class="m"/>
+<line x1="126.0" y1="109.0" x2="114.0" y2="109.0" class="m"/>
+<line x1="114.0" y1="145.0" x2="126.0" y2="145.0" class="m"/>
+<circle cx="120.0" cy="136.0" r="4" class="mc"/>
+<text x="126" y="128" class="lb">has profile</text>
+<polyline class="r" points="220,190 240,190 240,70 260,70"/>
+<line x1="225.0" y1="184.0" x2="225.0" y2="196.0" class="m"/>
+<circle cx="234.0" cy="190.0" r="4" class="mc"/>
+<line x1="260.0" y1="76.0" x2="250.0" y2="70.0" class="m"/>
+<line x1="260.0" y1="70.0" x2="250.0" y2="70.0" class="m"/>
+<line x1="260.0" y1="64.0" x2="250.0" y2="70.0" class="m"/>
+<circle cx="245.0" cy="70.0" r="4" class="mc"/>
+<text x="244" y="132" class="lb">owns</text>
+<polyline class="r" points="120,246 120,330"/>
+<line x1="126.0" y1="251.0" x2="114.0" y2="251.0" class="m"/>
+<line x1="126.0" y1="256.0" x2="114.0" y2="256.0" class="m"/>
+<line x1="114.0" y1="330.0" x2="120.0" y2="320.0" class="m"/>
+<line x1="120.0" y1="330.0" x2="120.0" y2="320.0" class="m"/>
+<line x1="126.0" y1="330.0" x2="120.0" y2="320.0" class="m"/>
+<circle cx="120.0" cy="315.0" r="4" class="mc"/>
+<text x="126" y="292" class="lb">hosts</text>
+<polyline class="r" points="360,116 360,170"/>
+<line x1="366.0" y1="121.0" x2="354.0" y2="121.0" class="m"/>
+<line x1="366.0" y1="126.0" x2="354.0" y2="126.0" class="m"/>
+<line x1="354.0" y1="170.0" x2="360.0" y2="160.0" class="m"/>
+<line x1="360.0" y1="170.0" x2="360.0" y2="160.0" class="m"/>
+<line x1="366.0" y1="170.0" x2="360.0" y2="160.0" class="m"/>
+<circle cx="360.0" cy="155.0" r="4" class="mc"/>
+<text x="366" y="146" class="lb">holds</text>
+<polyline class="r" points="360,300 360,360"/>
+<line x1="366.0" y1="305.0" x2="354.0" y2="305.0" class="m"/>
+<circle cx="360.0" cy="314.0" r="4" class="mc"/>
+<line x1="354.0" y1="360.0" x2="360.0" y2="350.0" class="m"/>
+<line x1="360.0" y1="360.0" x2="360.0" y2="350.0" class="m"/>
+<line x1="366.0" y1="360.0" x2="360.0" y2="350.0" class="m"/>
+<circle cx="360.0" cy="345.0" r="4" class="mc"/>
+<text x="366" y="334" class="lb">matched</text>
+<polyline class="r" points="220,390 260,390"/>
+<line x1="225.0" y1="384.0" x2="225.0" y2="396.0" class="m"/>
+<circle cx="234.0" cy="390.0" r="4" class="mc"/>
+<line x1="260.0" y1="396.0" x2="250.0" y2="390.0" class="m"/>
+<line x1="260.0" y1="390.0" x2="250.0" y2="390.0" class="m"/>
+<line x1="260.0" y1="384.0" x2="250.0" y2="390.0" class="m"/>
+<circle cx="245.0" cy="390.0" r="4" class="mc"/>
+<polyline class="r" points="460,95 476,95 476,395 460,395"/>
+<line x1="465.0" y1="89.0" x2="465.0" y2="101.0" class="m"/>
+<circle cx="474.0" cy="95.0" r="4" class="mc"/>
+<line x1="460.0" y1="389.0" x2="470.0" y2="395.0" class="m"/>
+<line x1="460.0" y1="395.0" x2="470.0" y2="395.0" class="m"/>
+<line x1="460.0" y1="401.0" x2="470.0" y2="395.0" class="m"/>
+<circle cx="475.0" cy="395.0" r="4" class="mc"/>
+<polyline class="r" points="500,110 490,110 490,450 460,450"/>
+<line x1="495.0" y1="116.0" x2="495.0" y2="104.0" class="m"/>
+<circle cx="486.0" cy="110.0" r="4" class="mc"/>
+<line x1="460.0" y1="444.0" x2="470.0" y2="450.0" class="m"/>
+<line x1="460.0" y1="450.0" x2="470.0" y2="450.0" class="m"/>
+<line x1="460.0" y1="456.0" x2="470.0" y2="450.0" class="m"/>
+<circle cx="475.0" cy="450.0" r="4" class="mc"/>
+<polyline class="r" points="600,133 600,190"/>
+<line x1="606.0" y1="138.0" x2="594.0" y2="138.0" class="m"/>
+<line x1="606.0" y1="143.0" x2="594.0" y2="143.0" class="m"/>
+<line x1="594.0" y1="190.0" x2="600.0" y2="180.0" class="m"/>
+<line x1="600.0" y1="190.0" x2="600.0" y2="180.0" class="m"/>
+<line x1="606.0" y1="190.0" x2="600.0" y2="180.0" class="m"/>
+<circle cx="600.0" cy="175.0" r="4" class="mc"/>
+<text x="606" y="165" class="lb">counts</text>
+<polyline class="r" points="460,480 500,480"/>
+<line x1="465.0" y1="474.0" x2="465.0" y2="486.0" class="m"/>
+<line x1="470.0" y1="474.0" x2="470.0" y2="486.0" class="m"/>
+<line x1="495.0" y1="486.0" x2="495.0" y2="474.0" class="m"/>
+<circle cx="486.0" cy="480.0" r="4" class="mc"/>
+<polyline class="r" points="20,215 8,215 8,618 600,618 600,491"/>
+<line x1="15.0" y1="221.0" x2="15.0" y2="209.0" class="m"/>
+<circle cx="6.0" cy="215.0" r="4" class="mc"/>
+<line x1="606.0" y1="491.0" x2="600.0" y2="501.0" class="m"/>
+<line x1="600.0" y1="491.0" x2="600.0" y2="501.0" class="m"/>
+<line x1="594.0" y1="491.0" x2="600.0" y2="501.0" class="m"/>
+<circle cx="600.0" cy="506.0" r="4" class="mc"/>
+<text x="300" y="612" class="lb">decides</text>
+<rect x="20" y="20" width="200" height="81" rx="5" fill="#fff" stroke="#55626a" stroke-width="1.4" stroke-dasharray="5 3"/>
+<path d="M20 25 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#55626a"/>
+<text x="28" y="36" class="tn">auth.users</text>
+<text x="212" y="36" class="ext" text-anchor="end">Supabase Auth</text>
+<text x="27" y="57" class="tag pk">PK</text>
+<text x="62" y="57" class="cn" font-weight="700">id</text>
+<text x="213" y="57" class="ty" text-anchor="end">uuid</text>
+<rect x="21" y="62" width="198" height="17" fill="#f6f9f7"/>
+<text x="27" y="74" class="tag "></text>
+<text x="62" y="74" class="cn">email</text>
+<text x="213" y="74" class="ty" text-anchor="end">text</text>
+<text x="27" y="91" class="tag "></text>
+<text x="62" y="91" class="cn">encrypted_password</text>
+<text x="213" y="91" class="ty" text-anchor="end">bcrypt hash</text>
+<rect x="20" y="150" width="200" height="98" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M20 155 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="28" y="166" class="tn">profiles</text>
+<text x="27" y="187" class="tag pk">PK FK</text>
+<text x="62" y="187" class="cn" font-weight="700">user_id</text>
+<text x="213" y="187" class="ty" text-anchor="end">uuid</text>
+<rect x="21" y="192" width="198" height="17" fill="#f6f9f7"/>
+<text x="27" y="204" class="tag "></text>
+<text x="62" y="204" class="cn">display_name</text>
+<text x="213" y="204" class="ty" text-anchor="end">text</text>
+<text x="27" y="221" class="tag "></text>
+<text x="62" y="221" class="cn">role</text>
+<text x="213" y="221" class="ty" text-anchor="end">staff_role</text>
+<rect x="21" y="226" width="198" height="17" fill="#f6f9f7"/>
+<text x="27" y="238" class="tag "></text>
+<text x="62" y="238" class="cn">is_active</text>
+<text x="213" y="238" class="ty" text-anchor="end">boolean</text>
+<rect x="20" y="330" width="200" height="115" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M20 335 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="28" y="346" class="tn">visitor_passes</text>
+<text x="27" y="367" class="tag pk">PK</text>
+<text x="62" y="367" class="cn" font-weight="700">id</text>
+<text x="213" y="367" class="ty" text-anchor="end">uuid</text>
+<rect x="21" y="372" width="198" height="17" fill="#f6f9f7"/>
+<text x="27" y="384" class="tag "></text>
+<text x="62" y="384" class="cn">plate_number</text>
+<text x="213" y="384" class="ty" text-anchor="end">text</text>
+<text x="27" y="401" class="tag "></text>
+<text x="62" y="401" class="cn">valid_from</text>
+<text x="213" y="401" class="ty" text-anchor="end">timestamptz</text>
+<rect x="21" y="406" width="198" height="17" fill="#f6f9f7"/>
+<text x="27" y="418" class="tag "></text>
+<text x="62" y="418" class="cn">valid_until</text>
+<text x="213" y="418" class="ty" text-anchor="end">timestamptz</text>
+<text x="27" y="435" class="tag fk">FK</text>
+<text x="62" y="435" class="cn">host_id</text>
+<text x="213" y="435" class="ty" text-anchor="end">uuid</text>
+<rect x="260" y="20" width="200" height="98" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M260 25 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="268" y="36" class="tn">vehicles</text>
+<text x="267" y="57" class="tag pk">PK</text>
+<text x="302" y="57" class="cn" font-weight="700">id</text>
+<text x="453" y="57" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="62" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="74" class="tag "></text>
+<text x="302" y="74" class="cn">plate_number</text>
+<text x="453" y="74" class="ty" text-anchor="end">text</text>
+<text x="267" y="91" class="tag fk">FK</text>
+<text x="302" y="91" class="cn">owner_id</text>
+<text x="453" y="91" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="96" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="108" class="tag "></text>
+<text x="302" y="108" class="cn">created_at</text>
+<text x="453" y="108" class="ty" text-anchor="end">timestamptz</text>
+<rect x="260" y="170" width="200" height="132" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M260 175 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="268" y="186" class="tn">vehicle_permits</text>
+<text x="267" y="207" class="tag pk">PK</text>
+<text x="302" y="207" class="cn" font-weight="700">id</text>
+<text x="453" y="207" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="212" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="224" class="tag fk">FK</text>
+<text x="302" y="224" class="cn">vehicle_id</text>
+<text x="453" y="224" class="ty" text-anchor="end">uuid</text>
+<text x="267" y="241" class="tag "></text>
+<text x="302" y="241" class="cn">permit_type</text>
+<text x="453" y="241" class="ty" text-anchor="end">text</text>
+<rect x="261" y="246" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="258" class="tag "></text>
+<text x="302" y="258" class="cn">status</text>
+<text x="453" y="258" class="ty" text-anchor="end">permit_status</text>
+<text x="267" y="275" class="tag "></text>
+<text x="302" y="275" class="cn">valid_from</text>
+<text x="453" y="275" class="ty" text-anchor="end">date</text>
+<rect x="261" y="280" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="292" class="tag "></text>
+<text x="302" y="292" class="cn">valid_until</text>
+<text x="453" y="292" class="ty" text-anchor="end">date</text>
+<rect x="260" y="360" width="200" height="217" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M260 365 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="268" y="376" class="tn">gate_events</text>
+<text x="267" y="397" class="tag pk">PK</text>
+<text x="302" y="397" class="cn" font-weight="700">id</text>
+<text x="453" y="397" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="402" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="414" class="tag "></text>
+<text x="302" y="414" class="cn">plate_number</text>
+<text x="453" y="414" class="ty" text-anchor="end">text</text>
+<text x="267" y="431" class="tag fk">FK</text>
+<text x="302" y="431" class="cn">lot_id</text>
+<text x="453" y="431" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="436" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="448" class="tag "></text>
+<text x="302" y="448" class="cn">decision</text>
+<text x="453" y="448" class="ty" text-anchor="end">gate_decision</text>
+<text x="267" y="465" class="tag "></text>
+<text x="302" y="465" class="cn">confidence</text>
+<text x="453" y="465" class="ty" text-anchor="end">numeric</text>
+<rect x="261" y="470" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="482" class="tag "></text>
+<text x="302" y="482" class="cn">decision_reason</text>
+<text x="453" y="482" class="ty" text-anchor="end">text</text>
+<text x="267" y="499" class="tag "></text>
+<text x="302" y="499" class="cn">occurred_at</text>
+<text x="453" y="499" class="ty" text-anchor="end">timestamptz</text>
+<rect x="261" y="504" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="516" class="tag fk">FK</text>
+<text x="302" y="516" class="cn">vehicle_id</text>
+<text x="453" y="516" class="ty" text-anchor="end">uuid</text>
+<text x="267" y="533" class="tag fk">FK</text>
+<text x="302" y="533" class="cn">permit_id</text>
+<text x="453" y="533" class="ty" text-anchor="end">uuid</text>
+<rect x="261" y="538" width="198" height="17" fill="#f6f9f7"/>
+<text x="267" y="550" class="tag fk">FK</text>
+<text x="302" y="550" class="cn">visitor_pass_id</text>
+<text x="453" y="550" class="ty" text-anchor="end">uuid</text>
+<text x="267" y="567" class="tag "></text>
+<text x="302" y="567" class="cn">photo_path</text>
+<text x="453" y="567" class="ty" text-anchor="end">text</text>
+<rect x="500" y="20" width="200" height="115" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M500 25 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="508" y="36" class="tn">parking_lots</text>
+<text x="507" y="57" class="tag pk">PK</text>
+<text x="542" y="57" class="cn" font-weight="700">id</text>
+<text x="693" y="57" class="ty" text-anchor="end">uuid</text>
+<rect x="501" y="62" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="74" class="tag "></text>
+<text x="542" y="74" class="cn">name</text>
+<text x="693" y="74" class="ty" text-anchor="end">text</text>
+<text x="507" y="91" class="tag "></text>
+<text x="542" y="91" class="cn">capacity</text>
+<text x="693" y="91" class="ty" text-anchor="end">int</text>
+<rect x="501" y="96" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="108" class="tag "></text>
+<text x="542" y="108" class="cn">occupied_count</text>
+<text x="693" y="108" class="ty" text-anchor="end">int</text>
+<text x="507" y="125" class="tag "></text>
+<text x="542" y="125" class="cn">is_active</text>
+<text x="693" y="125" class="ty" text-anchor="end">boolean</text>
+<rect x="500" y="190" width="200" height="98" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M500 195 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="508" y="206" class="tn">sensor_events</text>
+<text x="507" y="227" class="tag pk">PK</text>
+<text x="542" y="227" class="cn" font-weight="700">id</text>
+<text x="693" y="227" class="ty" text-anchor="end">uuid</text>
+<rect x="501" y="232" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="244" class="tag fk">FK</text>
+<text x="542" y="244" class="cn">lot_id</text>
+<text x="693" y="244" class="ty" text-anchor="end">uuid</text>
+<text x="507" y="261" class="tag "></text>
+<text x="542" y="261" class="cn">event_type</text>
+<text x="693" y="261" class="ty" text-anchor="end">sensor_direction</text>
+<rect x="501" y="266" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="278" class="tag "></text>
+<text x="542" y="278" class="cn">created_at</text>
+<text x="693" y="278" class="ty" text-anchor="end">timestamptz</text>
+<rect x="500" y="380" width="200" height="132" rx="5" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<path d="M500 385 a5 5 0 0 1 5 -5 h190 a5 5 0 0 1 5 5 v19 h-200 z" fill="#0c3324"/>
+<text x="508" y="396" class="tn">security_reviews</text>
+<text x="507" y="417" class="tag pk">PK</text>
+<text x="542" y="417" class="cn" font-weight="700">id</text>
+<text x="693" y="417" class="ty" text-anchor="end">uuid</text>
+<rect x="501" y="422" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="434" class="tag fk">FK</text>
+<text x="542" y="434" class="cn">gate_event_id</text>
+<text x="693" y="434" class="ty" text-anchor="end">uuid</text>
+<text x="507" y="451" class="tag fk">FK</text>
+<text x="542" y="451" class="cn">reviewer_id</text>
+<text x="693" y="451" class="ty" text-anchor="end">uuid</text>
+<rect x="501" y="456" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="468" class="tag "></text>
+<text x="542" y="468" class="cn">final_decision</text>
+<text x="693" y="468" class="ty" text-anchor="end">review_outcome</text>
+<text x="507" y="485" class="tag "></text>
+<text x="542" y="485" class="cn">notes</text>
+<text x="693" y="485" class="ty" text-anchor="end">text</text>
+<rect x="501" y="490" width="198" height="17" fill="#f6f9f7"/>
+<text x="507" y="502" class="tag "></text>
+<text x="542" y="502" class="cn">reviewed_at</text>
+<text x="693" y="502" class="ty" text-anchor="end">timestamptz</text>
+</svg>

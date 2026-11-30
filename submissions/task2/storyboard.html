@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Storyboard</title>
+<link rel="stylesheet" href="storyboard.css">
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover-page">
+  <div class="cv-left">
+    <p class="kicker">CSCI490 · Task 2 · Week 4 · CLO 2</p>
+    <h1 class="cv-title">Storyboard &amp;<br><span>Navigation</span> Flow</h1>
+    <p class="cv-sub">Smart Campus Parking System: every key screen, how users move between them, and end-to-end user journeys.</p>
+    <div class="cv-meta">
+      <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+      <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+      <div><small>Contents</small>11 screens · navigation map · 3 journeys</div>
+      <div><small>Date</small>30 November 2026</div>
+    </div>
+  </div>
+  <div class="cv-right">
+    <img class="cv-shot" src="shots/s2_overview.jpg" alt="">
+    <img class="cv-phone" src="shots/s3_driver.jpg" alt="">
+  </div>
+</section>
+
+<!-- ============ ACTORS ============ -->
+<h2><span class="n">01</span>Actors and their goals</h2>
+<p class="lead">Taken from the approved problem statement: drivers waste about 10 minutes finding a space, and guards check permits by eye with no record. Each actor below sees only the screens their role needs.</p>
+<table>
+  <thead><tr><th style="width:17%">Actor</th><th style="width:33%">Main goals</th><th style="width:27%">Screens they use</th><th>How they get in</th></tr></thead>
+  <tbody>
+    <tr><td><span class="role r-driver">DRIVER</span><br>Student, staff or faculty driving to campus</td><td>See which lot has free spaces before arriving; go straight to the recommended lot.</td><td>S3 Driver availability (phone)</td><td>Public link, no account needed</td></tr>
+    <tr><td><span class="role r-staff">STAFF</span><br>Host (lecturer or employee)</td><td>Pre-approve a visitor's plate for a time window; check lot availability.</td><td>S1, S2 Overview, S9 Visitor passes</td><td>Staff account created by the administrator</td></tr>
+    <tr><td><span class="role r-sec">SECURITY</span><br>Security officer at the gate</td><td>Decide gate checks the system could not decide (unclear plate, suspended permit) using the photo; issue visitor passes.</td><td>S1, S2, S6 Review queue, S7 Review decision, S9</td><td>Security account</td></tr>
+    <tr><td><span class="role r-admin">ADMIN</span><br>Parking administrator</td><td>Manage vehicles, permits and staff; run and watch gate checks; search every gate decision.</td><td>All staff screens S1, S2, S4–S11</td><td>Administrator account</td></tr>
+    <tr><td><span class="role r-sys">SYSTEM</span><br>Gate camera and gate service</td><td>Photograph the plate, read it, apply the permit rules and record a decision in under 3 seconds.</td><td>Feeds S4, S5, S6, S8</td><td>Device on the gate network</td></tr>
+  </tbody>
+</table>
+
+<h3>Screen list</h3>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th style="width:22%">Screen</th><th style="width:26%">Roles allowed</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><b>S1</b></td><td>Sign in</td><td>All staff</td><td>Email and password; opens the role's start screen</td></tr>
+    <tr><td><b>S2</b></td><td>Parking overview</td><td><span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span><span class="role r-staff">STAFF</span></td><td>Free spaces per lot and the recommended lot; the top bar leads everywhere else</td></tr>
+    <tr><td><b>S3</b></td><td>Driver availability (phone)</td><td><span class="role r-driver">DRIVER</span> public</td><td>Where to park now</td></tr>
+    <tr><td><b>S4</b></td><td>Gate camera</td><td><span class="role r-admin">ADMIN</span></td><td>Capture a photo and run the permit check; camera settings</td></tr>
+    <tr><td><b>S5</b></td><td>Gate result</td><td><span class="role r-admin">ADMIN</span></td><td>Allow, deny, review or inspect, with the reason and each step</td></tr>
+    <tr><td><b>S6</b></td><td>Review queue</td><td><span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span></td><td>Gate checks waiting for a person, with photos</td></tr>
+    <tr><td><b>S7</b></td><td>Review decision</td><td><span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span></td><td>Look at the photo, correct the plate, allow or deny with a note</td></tr>
+    <tr><td><b>S8</b></td><td>Gate activity</td><td><span class="role r-admin">ADMIN</span></td><td>Every gate decision, filtered by result and period</td></tr>
+    <tr><td><b>S9</b></td><td>Visitor passes (+ New pass form)</td><td><span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span><span class="role r-staff">STAFF</span></td><td>Create and extend time-limited passes</td></tr>
+    <tr><td><b>S10</b></td><td>Parking permits</td><td><span class="role r-admin">ADMIN</span></td><td>Add vehicles and permits; suspend, reactivate or cancel</td></tr>
+    <tr><td><b>S11</b></td><td>Staff accounts</td><td><span class="role r-admin">ADMIN</span></td><td>Give people access and a role; turn access off</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ NAVIGATION MAP ============ -->
+<h2 class="page"><span class="n">02</span>Navigation flow</h2>
+<div class="map">
+<svg viewBox="0 0 1040 520" width="100%" style="display:block" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#17734f"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d39a1c"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b23b31"/></marker>
+    <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a9891"/></marker>
+    <style>
+      .nd rect { fill:#f6f9f7; stroke:#17734f; stroke-width:1.5; }
+      .nd.pub rect { fill:#eef8f2; stroke:#2fa06c; }
+      .nd.form rect { fill:#fff; stroke:#17734f; stroke-dasharray:4 3; }
+      .nd .t { font-size:13px; font-weight:800; fill:#0c3324; }
+      .nd .id { font-size:10px; font-weight:800; fill:#17734f; letter-spacing:1px; }
+      .nd .r { font-size:9.5px; fill:#5b6b63; }
+      .ok { stroke:#17734f; stroke-width:2; fill:none; }
+      .inv { stroke:#d39a1c; stroke-width:2; fill:none; stroke-dasharray:6 4; }
+      .no { stroke:#b23b31; stroke-width:2; fill:none; stroke-dasharray:3 3; }
+      .cx { stroke:#8a9891; stroke-width:1.6; fill:none; stroke-dasharray:2 3; }
+      .lb { font-size:9.5px; fill:#44544c; }
+      .lb.a { fill:#9a6a0b; font-weight:700; } .lb.g { fill:#17734f; font-weight:700; } .lb.r { fill:#b23b31; font-weight:700; }
+    </style>
+  </defs>
+
+  <!-- column labels -->
+  <text x="20" y="14" class="lb" font-weight="700">ENTRY</text>
+  <text x="270" y="14" class="lb" font-weight="700">HOME</text>
+  <text x="540" y="14" class="lb" font-weight="700">TOP-BAR TABS (shown by role)</text>
+  <text x="820" y="14" class="lb" font-weight="700">DETAIL / FORMS</text>
+
+  <!-- nodes -->
+  <g class="nd pub"><rect x="20" y="40" width="200" height="62" rx="10"/><text x="32" y="58" class="id">S3</text><text x="32" y="76" class="t">Driver availability</text><text x="32" y="92" class="r">Driver · public, no sign-in</text></g>
+  <g class="nd"><rect x="20" y="230" width="200" height="62" rx="10"/><text x="32" y="248" class="id">S1</text><text x="32" y="266" class="t">Sign in</text><text x="32" y="282" class="r">All staff</text></g>
+  <g class="nd"><rect x="270" y="230" width="200" height="62" rx="10"/><text x="282" y="248" class="id">S2</text><text x="282" y="266" class="t">Parking overview</text><text x="282" y="282" class="r">Admin · Security · Staff</text></g>
+
+  <g class="nd"><rect x="540" y="30" width="200" height="56" rx="10"/><text x="552" y="47" class="id">S4</text><text x="580" y="47" class="t">Gate camera</text><text x="552" y="72" class="r">Admin</text></g>
+  <g class="nd"><rect x="540" y="110" width="200" height="56" rx="10"/><text x="552" y="127" class="id">S6</text><text x="580" y="127" class="t">Review queue</text><text x="552" y="152" class="r">Admin · Security</text></g>
+  <g class="nd"><rect x="540" y="190" width="200" height="56" rx="10"/><text x="552" y="207" class="id">S8</text><text x="580" y="207" class="t">Gate activity</text><text x="552" y="232" class="r">Admin</text></g>
+  <g class="nd"><rect x="540" y="270" width="200" height="56" rx="10"/><text x="552" y="287" class="id">S9</text><text x="580" y="287" class="t">Visitor passes</text><text x="552" y="312" class="r">Admin · Security · Staff</text></g>
+  <g class="nd"><rect x="540" y="350" width="200" height="56" rx="10"/><text x="552" y="367" class="id">S10</text><text x="584" y="367" class="t">Parking permits</text><text x="552" y="392" class="r">Admin</text></g>
+  <g class="nd"><rect x="540" y="430" width="200" height="56" rx="10"/><text x="552" y="447" class="id">S11</text><text x="584" y="447" class="t">Staff accounts</text><text x="552" y="472" class="r">Admin</text></g>
+
+  <g class="nd"><rect x="820" y="30" width="200" height="56" rx="10"/><text x="832" y="47" class="id">S5</text><text x="860" y="47" class="t">Gate result</text><text x="832" y="72" class="r">Allow · Deny · Review · Inspect</text></g>
+  <g class="nd"><rect x="820" y="110" width="200" height="56" rx="10"/><text x="832" y="127" class="id">S7</text><text x="860" y="127" class="t">Review decision</text><text x="832" y="152" class="r">Photo · plate · note · Allow/Deny</text></g>
+  <g class="nd form"><rect x="820" y="270" width="200" height="56" rx="10"/><text x="832" y="287" class="id">S9·F</text><text x="868" y="287" class="t">New pass form</text><text x="832" y="312" class="r">Plate · starts · ends</text></g>
+  <g class="nd form"><rect x="820" y="350" width="200" height="56" rx="10"/><text x="832" y="367" class="id">S10·F</text><text x="876" y="367" class="t">Add vehicle / permit</text><text x="832" y="392" class="r">Plate · type · dates</text></g>
+  <g class="nd form"><rect x="820" y="430" width="200" height="56" rx="10"/><text x="832" y="447" class="id">S11·F</text><text x="876" y="447" class="t">Add staff form</text><text x="832" y="472" class="r">User ID · name · role</text></g>
+
+  <!-- entry -->
+  <path class="cx" d="M100,230 L100,104" marker-end="url(#ak)"/><text x="30" y="170" class="lb">"Driver view"</text>
+  <path class="cx" d="M150,102 L150,228" marker-end="url(#ak)"/><text x="156" y="170" class="lb">"Staff sign in"</text>
+  <path class="ok" d="M220,252 L268,252" marker-end="url(#ag)"/><text x="222" y="245" class="lb g">valid</text>
+  <path class="cx" d="M270,280 L222,280" marker-end="url(#ak)"/><text x="224" y="296" class="lb">sign out</text>
+  <path class="inv" d="M60,292 C60,340 180,340 180,294" marker-end="url(#aa)"/>
+  <text x="34" y="356" class="lb a">wrong email / password, or</text><text x="34" y="368" class="lb a">no active staff profile → error</text>
+
+  <!-- fan out from S2 -->
+  <path class="ok" d="M470,261 C505,261 505,58 538,58" marker-end="url(#ag)"/>
+  <path class="ok" d="M470,261 C505,261 505,138 538,138" marker-end="url(#ag)"/>
+  <path class="ok" d="M470,261 C505,261 505,218 538,218" marker-end="url(#ag)"/>
+  <path class="ok" d="M470,261 C505,261 505,298 538,298" marker-end="url(#ag)"/>
+  <path class="ok" d="M470,261 C505,261 505,378 538,378" marker-end="url(#ag)"/>
+  <path class="ok" d="M470,261 C505,261 505,458 538,458" marker-end="url(#ag)"/>
+
+  <!-- permission -->
+  <path class="no" d="M370,292 L370,408" marker-end="url(#ar)"/>
+  <rect x="270" y="410" width="215" height="62" rx="8" fill="#fbecea" stroke="#b23b31" stroke-width="1.2"/>
+  <text x="280" y="428" class="lb r">Not allowed for this role</text>
+  <text x="280" y="443" class="lb">Tab is hidden from the top bar;</text>
+  <text x="280" y="457" class="lb">a typed link opens Overview instead</text>
+
+  <!-- gate -->
+  <path class="ok" d="M740,50 L818,50" marker-end="url(#ag)"/><text x="744" y="44" class="lb g">capture</text>
+  <path class="inv" d="M740,72 L818,72" marker-end="url(#aa)" style="stroke:#8a9891"/><text x="744" y="98" class="lb">camera error → Try again</text>
+  <path class="inv" d="M860,86 C860,100 800,108 742,126" marker-end="url(#aa)"/><text x="862" y="101" class="lb a">review / inspect → queue</text>
+
+  <!-- reviews -->
+  <path class="ok" d="M740,140 L818,140" marker-end="url(#ag)"/><text x="760" y="134" class="lb g">Open</text>
+  <path class="cx" d="M820,158 L742,158" marker-end="url(#ak)"/><text x="748" y="176" class="lb">saved / back</text>
+  <path class="cx" d="M900,166 C900,205 760,195 742,210" marker-end="url(#ak)"/><text x="826" y="190" class="lb">decision shows in S8</text>
+
+  <!-- forms -->
+  <path class="ok" d="M740,290 L818,290" marker-end="url(#ag)"/><text x="748" y="284" class="lb g">New pass</text>
+  <path class="cx" d="M820,312 L742,312" marker-end="url(#ak)"/><text x="748" y="324" class="lb">saved / cancel</text>
+  <path class="ok" d="M740,370 L818,370" marker-end="url(#ag)"/><text x="748" y="364" class="lb g">Add</text>
+  <path class="cx" d="M820,392 L742,392" marker-end="url(#ak)"/><text x="748" y="404" class="lb">saved / cancel</text>
+  <path class="ok" d="M740,450 L818,450" marker-end="url(#ag)"/><text x="748" y="444" class="lb g">Add staff</text>
+  <path class="cx" d="M820,472 L742,472" marker-end="url(#ak)"/><text x="748" y="484" class="lb">saved / close</text>
+  <path class="inv" d="M1020,298 C1036,298 1036,318 1022,318" marker-end="url(#aa)"/>
+  <path class="inv" d="M1020,378 C1036,378 1036,398 1022,398" marker-end="url(#aa)"/>
+  <path class="inv" d="M1020,458 C1036,458 1036,478 1022,478" marker-end="url(#aa)"/>
+  <text x="800" y="506" class="lb a">invalid input → message, stay on the form</text>
+</svg>
+<div class="legend">
+  <span><i style="border-color:#17734f"></i>Success / main path</span>
+  <span><i style="border-color:#d39a1c;border-top-style:dashed"></i>Invalid input or exception path</span>
+  <span><i style="border-color:#8a9891;border-top-style:dotted"></i>Cancel, back or sign out</span>
+  <span><i style="border-color:#b23b31;border-top-style:dashed"></i>Permission refused</span>
+  <span>Dashed box = form inside the same screen</span>
+</div>
+</div>
+<p class="small" style="margin-top:2.5mm">Every staff screen shares the same top bar (logo, tabs, signed-in name and role, Sign out), so any tab is one click from any other. Each screen has its own address (for example <b>#/reviews</b>), so the browser Back button and bookmarks work.</p>
+
+<!-- ============ S1 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S1</div><div class="stitle">Sign in</div></div>
+    <div class="shot wide"><img src="shots/s1_signin.jpg" alt="Sign-in screen">
+      <span class="mk" style="left:7.75%;top:51%">A</span><span class="mk" style="left:7.75%;top:62%">B</span>
+      <span class="mk" style="left:7.75%;top:70.8%">C</span><span class="mk" style="left:7.75%;top:80.6%">D</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span><span class="role r-staff">STAFF</span></div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Email</b>: required, email format.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Password</b>: required, hidden as typed.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Sign in</b>: checks the account, then opens <span class="go">S2 Overview</span>. Shows "Signing in…" while it works.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Driver view</b> link: opens <span class="go">S3</span> without an account.</td></tr>
+    </tbody></table>
+    <div class="box"><b class="lbl">Data displayed</b>Nothing private before sign-in. The right panel only shows the number of lots.</div>
+    <div class="box alt"><b class="lbl">Validation and alternate paths</b><ul>
+      <li>Empty field: the browser blocks the form and points to the field.</li>
+      <li>Wrong email or password: an error message under the form; stays on S1.</li>
+      <li>Account with no active staff profile: "This account does not have an active staff profile. Ask your administrator for access."</li>
+      <li>Forgotten password: the reset email opens a <b>Set a new password</b> screen (at least 8 characters, both entries must match).</li>
+      <li>There is no public sign-up; accounts are created by the administrator (S11).</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Every field has a visible label tied to it; email and password use browser autofill; the button keeps its colour contrast; errors are written in words, not shown by colour alone.</div>
+  </div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S2</div><div class="stitle">Parking overview</div></div>
+    <div class="shot"><img src="shots/s2_overview.jpg" alt="Overview screen">
+      <span class="mk" style="left:3.6%;top:7.9%">A</span><span class="mk" style="left:63.5%;top:3.4%">B</span>
+      <span class="mk" style="left:96%;top:3.4%">C</span><span class="mk" style="left:86.9%;top:24%">D</span>
+      <span class="mk" style="left:2.5%;top:30%">E</span><span class="mk" style="left:63.5%;top:30%">F</span>
+      <span class="mk" style="left:2.5%;top:57%">G</span><span class="mk" style="left:89%;top:53.4%">H</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span><span class="role r-sec">SECURITY</span><span class="role r-staff">STAFF</span> · first screen after sign-in</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Top-bar tabs</b>: only the tabs the role may open are shown (Security: Overview, Reviews, Visitor passes; Staff: Overview, Visitor passes).</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Signed-in name and role</b>, so shared gate computers show who is working.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Sign out</b>: returns to S1.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Refresh</b>: reloads the lot counts.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Spaces available</b> across all open lots.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Recommendation</b>: the lot with the most free spaces.</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Lot card</b>: free spaces, occupied, capacity and % full.</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Updated time</b> of the last load.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Alternate paths</b><ul>
+      <li>Database cannot be reached: an error message with the reason, and Refresh to try again.</li>
+      <li>All lots full: the recommendation reads "No free spaces".</li>
+      <li>Typing the address of a tab the role may not open shows Overview instead.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Numbers are written out next to every bar, so occupancy is not shown by colour alone; the current tab is highlighted and announced; the layout stacks into one column on a phone.</div>
+  </div>
+</section>
+
+<!-- ============ S3 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S3</div><div class="stitle">Driver availability</div></div>
+    <div class="shot phone"><img src="shots/s3_driver.jpg" alt="Driver phone screen">
+      <span class="mk" style="left:5.1%;top:16.7%">A</span><span class="mk" style="left:5.1%;top:27%">B</span>
+      <span class="mk" style="left:5.4%;top:50.6%">C</span><span class="mk" style="left:5.1%;top:65%">D</span>
+      <span class="mk" style="left:35%;top:70.7%">E</span><span class="mk" style="left:38%;top:76%">F</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-driver">DRIVER</span> · public page, designed for a phone, no sign-in</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Headline</b>: "Go to Lot A". The answer comes first, in plain words.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Recommended lot</b> card with "27 of 50 spaces free".</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Lot list</b>: free spaces and a bar for each lot. Lots almost full (15% or fewer free) turn amber.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Refresh</b>: large button, easy to tap.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Updated time</b>, so the driver knows how fresh the counts are.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Staff sign in</b>: opens S1.</td></tr>
+    </tbody></table>
+    <div class="box"><b class="lbl">Data displayed</b>Only lot names and counts. No plates, names or photos are ever shown on this public page.</div>
+    <div class="box alt"><b class="lbl">Alternate paths</b><ul>
+      <li>While loading: "Loading free spaces…" with a spinner.</li>
+      <li>Every lot full: headline "No free spaces".</li>
+      <li>Two lots tied: both are named ("They have the same number of free spaces").</li>
+      <li>No lots open: "No parking lots are open right now."</li>
+      <li>Connection fails: the error is shown and Refresh tries again.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Large text and tap targets for use in a car park; each bar is a progress bar with its value read out by screen readers; good contrast in daylight.</div>
+  </div>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S4</div><div class="stitle">Gate camera</div></div>
+    <div class="shot"><img src="shots/s4_gate.jpg" alt="Gate camera screen">
+      <span class="mk" style="left:41%;top:15.6%">A</span><span class="mk" style="left:4.4%;top:20%">B</span>
+      <span class="mk" style="left:4.4%;top:47.4%">C</span><span class="mk" style="left:31%;top:47.4%">D</span>
+      <span class="mk" style="left:2.6%;top:54.8%">E</span><span class="mk" style="left:5.6%;top:66.6%">F</span>
+      <span class="mk" style="left:39.5%;top:80.5%">G</span><span class="mk" style="left:83%;top:14%">H</span>
+      <span class="mk" style="left:56%;top:61.7%">I</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span> · with the <span class="role r-sys">SYSTEM</span> camera and gate service</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Camera status</b>: Not tested, Connected, Not connected or Demo mode.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Camera view</b> from the ESP32-CAM.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Capture and check</b>: takes one photo and sends it for the permit check. Result appears as <span class="go">S5</span>.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Camera settings</b>: opens or closes the settings below.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Camera and check-service addresses</b>.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Use this device's camera</b> (testing) and <b>Demo mode</b> (sample results, nothing saved).</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Save and test</b>: saves the settings and tests the camera.</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Lot selector</b> for the live lot model.</td></tr>
+      <tr><td><span class="mk-s">I</span></td><td><b>Photo check timeline</b>: each step of the current check, with times.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Validation and alternate paths</b><ul>
+      <li>No check-service address: "Add a permission check service URL in Camera settings first."</li>
+      <li>Camera cannot be reached: camera error with <b>Try again</b>.</li>
+      <li>While checking, the button reads "Checking…" and cannot be pressed twice.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Settings button reports open or closed to screen readers; each timeline step is written text with a time.</div>
+  </div>
+</section>
+
+<!-- ============ S5 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S5</div><div class="stitle">Gate result</div></div>
+    <div class="shot"><img src="shots/s5_result.jpg" alt="Gate result">
+      <span class="mk" style="left:40%;top:18%">A</span><span class="mk" style="left:4.75%;top:54%">B</span>
+      <span class="mk" style="left:24%;top:55.8%">C</span><span class="mk" style="left:6.9%;top:64.2%">D</span>
+      <span class="mk" style="left:56%;top:69.2%">E</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span> · produced by the <span class="role r-sys">SYSTEM</span> in under 3 seconds</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Mode badge</b>: this example was made in Demo mode.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Decision tag and plate read</b>.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Reason</b> and what happens at the barrier.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>"Demo result, not saved"</b> label (only in Demo mode).</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Timeline</b>: photo, plate read with confidence, decision.</td></tr>
+    </tbody></table>
+    <table><thead><tr><th>Result</th><th>When</th><th>Next</th></tr></thead><tbody>
+      <tr><td><b class="go">ALLOW</b></td><td>Valid permit, or visitor pass inside its window</td><td>Barrier opens; event saved</td></tr>
+      <tr><td><b class="bad">DENY</b></td><td>Cancelled permit, or no permit or visitor pass found</td><td>Barrier stays down</td></tr>
+      <tr><td><b style="color:#8a5b10">REVIEW</b></td><td>Plate unclear, or almost matches a known plate</td><td>Photo kept; case goes to <span class="go">S6</span></td></tr>
+      <tr><td><b style="color:#34479c">INSPECT</b></td><td>Suspended or expired permit</td><td>Photo kept; officer checks the car (S6 → S7)</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Alternate path</b>Camera or service error: the result card shows the error and <b>Try again</b>; nothing is saved.</div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Each result is written as a word (ALLOW, DENY…) plus a sentence, never colour alone.</div>
+  </div>
+</section>
+
+<!-- ============ S6 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S6</div><div class="stitle">Review queue</div></div>
+    <div class="shot"><img src="shots/s6_reviews.jpg" alt="Review queue">
+      <span class="mk" style="left:33.5%;top:21.2%">A</span><span class="mk" style="left:61%;top:24%">B</span>
+      <span class="mk" style="left:74%;top:24%">C</span><span class="mk" style="left:88%;top:24%">D</span>
+      <span class="mk" style="left:5.25%;top:38.6%">E</span><span class="mk" style="left:23%;top:38.6%">F</span>
+      <span class="mk" style="left:75.25%;top:38.6%">G</span><span class="mk" style="left:84%;top:35.5%">H</span>
+      <span class="mk" style="left:96%;top:38.6%">I</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-sec">SECURITY</span><span class="role r-admin">ADMIN</span> · oldest case first</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Count</b> of open cases.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Delete selected</b> <span class="small">(admin only, for test data)</span>.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Delete all open</b> <span class="small">(admin only)</span>.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Refresh</b> the queue.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Select</b> checkbox per row, and select-all in the header.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Photo</b> taken at the gate (private, signed link valid 10 minutes).</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Type</b>: REVIEW or INSPECT; plate read and confidence beside it.</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Open</b>: goes to <span class="go">S7</span>.</td></tr>
+      <tr><td><span class="mk-s">I</span></td><td><b>Delete</b> one case <span class="small">(admin only)</span>.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Alternate paths</b><ul>
+      <li>Any delete first shows an in-page confirm box; <b>Cancel</b> leaves everything as it was.</li>
+      <li>No open cases: "No reviews waiting. New ones appear here."</li>
+      <li>Security officers see the queue but no delete buttons; Staff cannot open this tab.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Every checkbox and button has a text label; plates use a large monospace style so similar characters (0/O, 1/I) are easier to tell apart.</div>
+  </div>
+</section>
+
+<!-- ============ S7 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S7</div><div class="stitle">Review decision</div></div>
+    <div class="shot"><img src="shots/s7_decision.png" alt="Review decision">
+      <span class="mk" style="left:1.6%;top:13.8%">A</span><span class="mk" style="left:4.5%;top:22.8%">B</span>
+      <span class="mk" style="left:4.5%;top:60%">C</span><span class="mk" style="left:53.5%;top:35.6%">D</span>
+      <span class="mk" style="left:97%;top:37.5%">E</span><span class="mk" style="left:53.5%;top:45.3%">F</span>
+      <span class="mk" style="left:53.5%;top:55.7%">G</span><span class="mk" style="left:55.5%;top:64%">H</span>
+      <span class="mk" style="left:76%;top:64%">I</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-sec">SECURITY</span><span class="role r-admin">ADMIN</span></div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Back to reviews</b> (<span class="go">S6</span>), with no change.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Gate photo</b>, capture time, camera and lot.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Delete this gate check</b> <span class="small">(admin only, with confirm)</span>.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Plate read</b>: the officer can correct it (up to 32 characters).</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Read confidence</b>.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Possible match</b> from the permit list.</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Note</b>: optional reason (up to 2,000 characters). The hint changes for Inspect: "What you checked on the car."</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Allow</b>: saves Allow with the officer's name and time.</td></tr>
+      <tr><td><span class="mk-s">I</span></td><td><b>Deny</b>: saves Deny.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Alternate paths</b><ul>
+      <li>Saved: a "Decision saved" message, then back to S6 and the case leaves the queue.</li>
+      <li>Already decided by someone else: read-only, "Already decided: allow · note".</li>
+      <li>Case deleted or wrong link: "This review could not be found."</li>
+      <li>Buttons lock while saving, so a decision cannot be sent twice.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Allow and Deny differ by word and position as well as colour; labelled fields; the photo has a text caption.</div>
+  </div>
+</section>
+
+<!-- ============ S8 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S8</div><div class="stitle">Gate activity</div></div>
+    <div class="shot"><img src="shots/s8_activity.jpg" alt="Gate activity">
+      <span class="mk" style="left:43.6%;top:24.3%">A</span><span class="mk" style="left:81.6%;top:24.2%">B</span>
+      <span class="mk" style="left:17%;top:35.8%">C</span><span class="mk" style="left:27%;top:35.8%">D</span>
+      <span class="mk" style="left:41.8%;top:45.3%">E</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span></div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Decision filter</b>: All, Allow, Deny, Review, Inspect.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Period</b>: Today, Yesterday, Last 7 days, All time, or Choose a day.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Decision tag</b> for each check.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Plate</b> as read at the gate.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Reason and outcome</b>, e.g. "Plate read was unclear → allowed by Initial" (who decided a review).</td></tr>
+    </tbody></table>
+    <div class="box"><b class="lbl">Data displayed</b>Time, decision, plate, reason, final outcome and lot, newest first. Refreshes quietly every few seconds; "Load more" adds older rows.</div>
+    <div class="box alt"><b class="lbl">Alternate paths</b><ul>
+      <li>Nothing in the period: "No gate decisions in this period. Choose 'All time' or another day to see older ones."</li>
+      <li>No data at all yet: "No gate decisions have been recorded yet."</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Filter buttons report which one is pressed; on a phone each row becomes a card with labels.</div>
+  </div>
+</section>
+
+<!-- ============ S9 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S9</div><div class="stitle">Visitor passes + New pass form</div></div>
+    <div class="shot"><img src="shots/s9_passes.jpg" alt="Visitor passes">
+      <span class="mk" style="left:84.6%;top:20%">A</span><span class="mk" style="left:2.6%;top:42.3%">B</span>
+      <span class="mk" style="left:33.6%;top:42.3%">C</span><span class="mk" style="left:64.4%;top:42.3%">D</span>
+      <span class="mk" style="left:3%;top:46.5%">E</span><span class="mk" style="left:77.5%;top:49.7%">F</span>
+      <span class="mk" style="left:95%;top:49.7%">G</span><span class="mk" style="left:35.5%;top:63.4%">H</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-staff">STAFF</span> (host) <span class="role r-sec">SECURITY</span><span class="role r-admin">ADMIN</span></div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Active / All</b> filter (the New pass button sits here when the form is closed).</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Plate number</b>: required; spaces and case are cleaned up.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Starts</b>: date and time, filled with now.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Ends</b>: date and time, filled with 4 hours later.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Error message</b> under the field (shown here).</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Cancel</b>: closes the form, nothing saved.</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Save pass</b>: the signed-in user is recorded as the host.</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Pass list</b>: plate, window, host, with Extend.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Validation (exact messages)</b><ul>
+      <li>No plate: "Enter the visitor's plate number."</li>
+      <li>Missing time: "Enter a start and end time."</li>
+      <li>End before start: "The end time must be after the start time." (shown in the screenshot)</li>
+      <li>Extend to an earlier time: "Choose an end time later than the current pass ends to extend it."</li>
+      <li>Saved: "Visitor pass for TST-9001 saved." and the pass appears in the list.</li><li>Empty list: "No visitor passes are active right now."</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Native date-time pickers (keyboard and screen-reader friendly); sensible defaults mean most hosts only type the plate.</div>
+  </div>
+</section>
+
+<!-- ============ S10 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S10</div><div class="stitle">Parking permits</div></div>
+    <div class="shot"><img src="shots/s10_permits.jpg" alt="Parking permits">
+      <span class="mk" style="left:78%;top:20%">A</span><span class="mk" style="left:2.6%;top:42.3%">B</span>
+      <span class="mk" style="left:48%;top:42.3%">C</span><span class="mk" style="left:2.4%;top:51.4%">D</span>
+      <span class="mk" style="left:85.6%;top:48%">E</span><span class="mk" style="left:15%;top:61.3%">F</span>
+      <span class="mk" style="left:77%;top:58%">G</span><span class="mk" style="left:96%;top:61.3%">H</span>
+      <span class="mk" style="left:19%;top:78.3%">I</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span> only</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Search plate</b>: filters the vehicle list as you type.</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Plate number</b> for a new vehicle (required).</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Add vehicle</b>.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Vehicle card</b>: plate, date registered, number of permits.</td></tr>
+      <tr><td><span class="mk-s">E</span></td><td><b>Add permit</b>: opens a form with type (student, faculty, staff), valid from and valid until.</td></tr>
+      <tr><td><span class="mk-s">F</span></td><td><b>Status tag</b>: Active, Suspended, Cancelled or Expired.</td></tr>
+      <tr><td><span class="mk-s">G</span></td><td><b>Suspend</b> (or Reactivate when suspended).</td></tr>
+      <tr><td><span class="mk-s">H</span></td><td><b>Cancel permit</b>: asks "Yes, cancel / No" first.</td></tr>
+      <tr><td><span class="mk-s">I</span></td><td><b>Cancelled</b> permits stay visible for the record, with no actions.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Validation and alternate paths</b><ul>
+      <li>Plate already registered: "B1234 is already registered, so it is shown below."</li>
+      <li>New plate: "B1234 added. Add its permit below."</li>
+      <li>Permit dates missing: "Enter both dates." End before start: "The end date must be on or after the start date."</li>
+      <li>"No" on the cancel question leaves the permit unchanged.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Status is a word in a tag, not just a colour; destructive actions need a second, clearly worded click.</div>
+  </div>
+</section>
+
+<!-- ============ S11 ============ -->
+<section class="screen-page">
+  <div class="shot-col">
+    <div class="shot-head"><div class="sid">Screen S11</div><div class="stitle">Staff accounts</div></div>
+    <div class="shot"><img src="shots/s11_staff.jpg" alt="Staff accounts">
+      <span class="mk" style="left:88.4%;top:20%">A</span><span class="mk" style="left:40.2%;top:36.4%">B</span>
+      <span class="mk" style="left:57.2%;top:36.4%">C</span><span class="mk" style="left:77%;top:39.5%">D</span>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="who"><b>Actor:</b> <span class="role r-admin">ADMIN</span> only</div>
+    <table class="ctl"><tbody>
+      <tr><td><span class="mk-s">A</span></td><td><b>Add staff</b>: opens a form with User ID, Name (up to 120 characters) and Role (Admin, Security, Staff).</td></tr>
+      <tr><td><span class="mk-s">B</span></td><td><b>Role</b> selector: changes what the person can open.</td></tr>
+      <tr><td><span class="mk-s">C</span></td><td><b>Access</b> tag: Active or Inactive, with a button to turn access off or back on.</td></tr>
+      <tr><td><span class="mk-s">D</span></td><td><b>Self-protection</b>: "You can't remove your own access", so the last admin cannot lock everyone out.</td></tr>
+    </tbody></table>
+    <div class="box alt"><b class="lbl">Validation (exact messages)</b><ul>
+      <li>Bad user ID: "Paste the user ID (a UUID) from the Supabase Users list."</li>
+      <li>No name: "Enter the name to show in the app."</li>
+      <li>No login with that ID: "No login with this ID exists yet. Create or invite the user in Supabase first."</li>
+      <li>Duplicate: "This user already has a staff profile."</li>
+      <li>Close: leaves the form without saving.</li>
+    </ul></div>
+    <div class="box a11y"><b class="lbl">Accessibility</b>Role and access are plain words; the signed-in user is marked "(you)".</div>
+  </div>
+</section>
+
+<!-- ============ JOURNEYS ============ -->
+<h2 class="page"><span class="n">03</span>End-to-end user journeys</h2>
+<p class="lead">Requirement tags (R1–R8) refer to the high-level requirements in the approved project charter.</p>
+
+<div class="journey">
+  <h3>Journey 1 · A visitor arrives with a pass made in advance</h3>
+  <p class="small">Actors: <span class="role r-staff">STAFF</span> host, <span class="role r-sys">SYSTEM</span> gate, <span class="role r-admin">ADMIN</span>. Test plate TST-9001.</p>
+  <div class="steps">
+    <div class="step"><span class="sc">S1 → S2</span><b>Host signs in</b>Sees Overview with only Overview and Visitor passes tabs.</div>
+    <div class="step"><span class="sc">S9</span><b>Opens Visitor passes</b>Presses New pass.</div>
+    <div class="step warn"><span class="sc">S9 · Form</span><b>Types TST-9001</b>Sets an end time before the start by mistake → "The end time must be after the start time."</div>
+    <div class="step"><span class="sc">S9 · Form</span><b>Fixes the time, Save pass</b>"Visitor pass for TST-9001 saved."; the host is recorded.</div>
+    <div class="step"><span class="sc">S4</span><b>Visitor at the gate</b>Camera photographs the plate.</div>
+    <div class="step ok"><span class="sc">S5</span><b>ALLOW</b>"Plate matches a valid visitor pass"; barrier opens.</div>
+    <div class="step"><span class="sc">S8</span><b>Admin checks Activity</b>The Allow is listed with plate, time and lot.</div>
+  </div>
+  <p><b>How the flow supports the requirements:</b> sign-in and role tabs <span class="req">R1</span>; time-limited visitor pass with validation <span class="req">R3</span>; automatic gate decision with reason <span class="req">R5</span>; searchable record <span class="req">R4</span>. <b>Alternate:</b> if the visitor comes after the pass ends, the same check returns <b class="bad">DENY</b>, and the host can Extend the pass in S9.</p>
+</div>
+
+<div class="journey">
+  <h3>Journey 2 · An unclear plate is decided by a security officer</h3>
+  <p class="small">Actors: <span class="role r-sys">SYSTEM</span> gate, <span class="role r-sec">SECURITY</span> officer, <span class="role r-admin">ADMIN</span>. Test plate TST-1274 (dirty plate, 68% confidence).</p>
+  <div class="steps">
+    <div class="step"><span class="sc">S4</span><b>Car at the gate</b>Capture and check.</div>
+    <div class="step warn"><span class="sc">S5</span><b>REVIEW</b>"Plate read was unclear"; barrier stays down; photo is kept privately.</div>
+    <div class="step"><span class="sc">S1 → S2 → S6</span><b>Officer opens Reviews</b>Sees the case with its photo at the top of the queue.</div>
+    <div class="step"><span class="sc">S7</span><b>Opens the case</b>Compares the photo with "Possible match: TST-1274 · staff permit".</div>
+    <div class="step"><span class="sc">S7</span><b>Corrects plate, adds note</b>"Matched by permit sticker."</div>
+    <div class="step ok"><span class="sc">S7 → S6</span><b>Allow</b>"Decision saved"; case leaves the queue.</div>
+    <div class="step"><span class="sc">S8</span><b>Recorded</b>"Plate read was unclear → allowed by (officer)".</div>
+  </div>
+  <p><b>How the flow supports the requirements:</b> a low-confidence read never locks anyone out but goes to a person <span class="req">R5</span><span class="req">R6</span>; the photo is shown only to security and admin <span class="req">R8</span>; the officer's name, decision and note are stored <span class="req">R4</span>. <b>Alternates:</b> Deny keeps the barrier down; if another officer already decided, S7 is read-only; a Staff user cannot open S6 at all.</p>
+</div>
+
+<div class="journey">
+  <h3>Journey 3 · A driver finds a space (short)</h3>
+  <div class="steps">
+    <div class="step"><span class="sc">S3</span><b>Opens the link on a phone</b>No account.</div>
+    <div class="step ok"><span class="sc">S3</span><b>"Go to Lot A"</b>27 of 50 spaces free; Lot B 9 free (amber).</div>
+    <div class="step"><span class="sc">S3</span><b>Refresh on arrival</b>Counts update; time shown.</div>
+  </div>
+  <p>Replaces driving lot to lot (about 10 minutes today) with one look at a phone <span class="req">R7</span>.</p>
+</div>
+
+<!-- ============ USABILITY ============ -->
+<h2 style="margin-top:6mm"><span class="n">04</span>Usability and accessibility choices</h2>
+<div class="cols3">
+  <div class="card"><h4>Consistent navigation</h4><ul><li>One top bar on every staff screen; current tab highlighted.</li><li>Each screen has its own address, so Back, refresh and bookmarks work.</li><li>Detail screens always have a "Back to …" link.</li></ul></div>
+  <div class="card"><h4>Role-based simplicity</h4><ul><li>Users only see tabs for their role; a Staff host sees two tabs, not seven.</li><li>Admin-only actions (delete, permits, staff) never appear for other roles.</li><li>Typed links to a refused screen land on Overview.</li></ul></div>
+  <div class="card"><h4>Safe actions</h4><ul><li>Cancel, delete and remove-access ask a second, clearly worded question.</li><li>Buttons lock and change label while working ("Checking…", "Saving…").</li><li>You cannot remove your own admin access.</li></ul></div>
+  <div class="card"><h4>Clear forms</h4><ul><li>Visible labels on every field; sensible defaults (pass times).</li><li>Errors in plain words, next to the form, telling the user how to fix it.</li><li>Plates are cleaned up automatically (extra spaces removed, letters made capital).</li></ul></div>
+  <div class="card"><h4>Not colour alone</h4><ul><li>Decisions are words (ALLOW, DENY, REVIEW, INSPECT) inside coloured tags.</li><li>Occupancy bars always have the number written beside them.</li><li>Allow and Deny differ by word and position too.</li></ul></div>
+  <div class="card"><h4>Phone and screen readers</h4><ul><li>Driver page built for phones with large tap targets.</li><li>Tables turn into labelled cards on small screens.</li><li>Progress bars, filters and toggles expose their state to screen readers.</li></ul></div>
+</div>
+
+<h3>Requirements coverage</h3>
+<table>
+  <thead><tr><th style="width:8%">Req.</th><th style="width:52%">Requirement (from the charter)</th><th>Screens</th></tr></thead>
+  <tbody>
+    <tr><td><b>R1</b></td><td>Staff sign in; screens depend on role</td><td>S1, S2 (tabs), permission path on the map</td></tr>
+    <tr><td><b>R2</b></td><td>Register vehicles; issue, suspend, renew, cancel permits</td><td>S10</td></tr>
+    <tr><td><b>R3</b></td><td>Time-limited visitor passes</td><td>S9</td></tr>
+    <tr><td><b>R4</b></td><td>Search gate activity; delete test records</td><td>S8, S6, S7</td></tr>
+    <tr><td><b>R5</b></td><td>Photo → allow, deny, review or inspect with a reason</td><td>S4, S5</td></tr>
+    <tr><td><b>R6</b></td><td>Review queue with photo; correct plate; allow or deny with note</td><td>S6, S7</td></tr>
+    <tr><td><b>R7</b></td><td>Occupancy and recommended lot; drivers need no sign-in</td><td>S2, S3</td></tr>
+    <tr><td><b>R8</b></td><td>Photos private; only admin and security see them</td><td>S6, S7 (not on S3)</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ WALKTHROUGH ============ -->
+<h2 class="page"><span class="n">05</span>Short walkthrough</h2>
+<div class="cols">
+  <div>
+    <h3>Two-minute walkthrough script</h3>
+    <ol>
+      <li><b>Driver (S3).</b> On a phone, open the driver page: it says "Go to Lot A, 27 of 50 free". No account needed.</li>
+      <li><b>Sign in (S1 → S2).</b> As admin, the Overview shows 36 free spaces and all seven tabs. A Staff account would only see Overview and Visitor passes.</li>
+      <li><b>Visitor pass (S9).</b> Press New pass, type TST-9001, set the end before the start to show the error, fix it and save.</li>
+      <li><b>Gate (S4 → S5).</b> Hold the printed plate to the ESP32-CAM, press Capture and check, and the result is ALLOW in under 3 seconds.</li>
+      <li><b>Unclear plate (S5 → S6 → S7).</b> Show a dirty plate and get REVIEW. Open Reviews, open the case, look at the photo, correct the plate, add a note, press Allow.</li>
+      <li><b>Record (S8).</b> Activity shows both checks, with "allowed by" for the reviewed one.</li>
+      <li><b>Admin (S10, S11).</b> Suspend a permit, try the same plate again and get INSPECT; show that roles are managed in Staff.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Team and contributions</h3>
+    <table><tbody>
+      <tr><td style="width:40%"><b>Majed Abdelhadi</b><br>12234947</td><td>Sole team member: actors and goals, screen design and build, navigation map, annotations, journeys, screenshots and this document.</td></tr>
+    </tbody></table>
+    <h3>Sources, assets and AI use</h3>
+    <ul>
+      <li>Every screen image is a screenshot of the team's own working prototype (React, Vite, Supabase), captured 30 November 2026 with test data only. Test photos showing a person were removed or blacked out.</li>
+      <li>No third-party images, icons or templates are used; the lot model and logo are original CSS and SVG.</li>
+      <li>Libraries: React, Vite, Supabase JS. Fonts: system Segoe UI.</li>
+      <li><b>AI use:</b> Claude (Anthropic) helped build the interface code and lay out this storyboard document. The student designed the flows, checked every screen in the running app and is responsible for the content.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

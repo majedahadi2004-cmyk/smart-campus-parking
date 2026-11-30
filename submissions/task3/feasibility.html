@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Feasibility and Use Cases</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  .uc { font-size: 8.9pt; margin: 0 0 6mm; }
+  .uc tbody th { width: 27mm; }
+  .uc td ol, .uc td ul { margin: 0; padding-left: 5mm; }
+  .uc td li { margin-bottom: .6mm; }
+  .uc .ttl th { background: var(--deep); color: #fff; font-size: 10pt; }
+  .uc .ttl th span { color: var(--amber); margin-right: 3mm; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 5mm; }
+  .verdict div { border-radius: 3mm; padding: 4mm 5mm; break-inside: avoid; }
+  .verdict .go { background: #dcf2e5; border: 1px solid #b8e0c8; }
+  .verdict .rev { background: #fff4d6; border: 1px solid #f0dcae; }
+  .verdict b.big { display: block; font-size: 17pt; font-weight: 800; letter-spacing: .5px; }
+  .verdict .go b.big { color: #17734f; } .verdict .rev b.big { color: #8a5b10; }
+  .rating { display: inline-block; font-size: 8pt; font-weight: 800; padding: .4mm 2.5mm; border-radius: 10mm; margin-left: 2mm; vertical-align: middle; }
+  .r-hi { background: #dcf2e5; color: #17734f; } .r-md { background: #fff0c9; color: #8a5b10; }
+  .uml { border: 1px solid var(--line); border-radius: 3mm; padding: 2mm; }
+  .matrix td, .matrix th { text-align: center; padding: 1.6mm 1mm; font-size: 8.3pt; }
+  .matrix td:first-child, .matrix th:first-child { text-align: left; padding-left: 2.5mm; }
+  .matrix .x { color: var(--green); font-weight: 800; }
+  .fr { break-inside: auto; } .fr td:last-child { white-space: nowrap; }
+  .q td:first-child { width: 8mm; font-weight: 800; color: var(--green); }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 3 · Week 5 · CLO 2</p>
+  <h1 class="cover-title">Feasibility &amp;<br><span>Use Cases</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: is the solution realistic, and exactly what must it do? Feasibility study, UML use-case diagram, twelve fully developed use cases and requirements traceability.</p>
+  <div class="plate"><div class="flag"></div><div class="num">GO</div></div>
+  <p class="plate-cap">Decision: go for the scaled pilot · revise before any real campus gate</p>
+  <div class="cover-points">
+    <div><b>4</b>feasibility dimensions</div>
+    <div><b>6</b>actors</div>
+    <div><b>12</b>use cases</div>
+    <div><b>20</b>requirement IDs</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>30 November 2026</div>
+  </div>
+</section>
+
+<!-- ================= 1. STAKEHOLDER EVIDENCE ================= -->
+<h2 class="first"><span class="n">01</span>Stakeholder evidence</h2>
+<p class="lead">Method: <strong>direct observation</strong> of the main parking lot and gate. No people were interviewed or identified; only behaviour was noted, so all findings are anonymous by design.</p>
+
+<table>
+  <tbody>
+    <tr><th style="width:30%">Where</th><td>Main campus lot and its entrance gate, plus the nearby lots drivers moved on to</td></tr>
+    <tr><th>When</th><td>Two to three weekday mornings, 8:00–10:00 (the peak before and between morning classes)</td></tr>
+    <tr><th>Sample</th><td>More than 100 vehicles watched arriving across several lots</td></tr>
+    <tr><th>Recorded</th><td>Notes only. No photos, plate numbers, names or faces were recorded.</td></tr>
+    <tr><th>Observer</th><td>Majed Abdelhadi (team), as a regular campus driver</td></tr>
+  </tbody>
+</table>
+
+<h3>Observation questions and summarized findings</h3>
+<table class="q">
+  <thead><tr><th>#</th><th style="width:40%">What we set out to observe</th><th>Summarized finding (anonymized)</th></tr></thead>
+  <tbody>
+    <tr><td>Q1</td><td>How do guards check cars entering the gate?</td><td>Regular cars are checked by looking at the permit sticker; nothing is written down or saved. An expired or cancelled sticker cannot be spotted by eye.</td></tr>
+    <tr><td>Q2</td><td>How are visitors let in?</td><td>Visitors are stopped and their details are written by hand in a <strong>paper notebook</strong>. The log cannot be searched, and the gate has no way to know a visitor was expected.</td></tr>
+    <tr><td>Q3</td><td>Can drivers tell which lot has space before entering?</td><td>No. There is no sign or app showing free spaces. Drivers only find out by driving into a lot.</td></tr>
+    <tr><td>Q4</td><td>What do drivers do when the first lot is full?</td><td>Many <strong>circled from lot to lot</strong> looking for a space; at the peak this took around <strong>10 minutes</strong>.</td></tr>
+    <tr><td>Q5</td><td>Does the search affect parking behaviour or classes?</td><td>Some drivers <strong>parked illegally</strong> (outside marked spaces) once the lots were full, and some students arrived <strong>late to class</strong> after searching.</td></tr>
+    <tr><td>Q6</td><td>Is any record kept that could support decisions later?</td><td>No digital record of entries, occupancy or visitor history was seen.</td></tr>
+  </tbody>
+</table>
+
+<h3>What the evidence means for the system</h3>
+<table>
+  <thead><tr><th style="width:42%">Finding</th><th>System response</th><th style="width:16%">Requirement</th></tr></thead>
+  <tbody>
+    <tr><td>Drivers circle lots for about 10 minutes</td><td>Public driver page with free spaces and a recommended lot</td><td>FR-15, FR-16</td></tr>
+    <tr><td>Sticker check by eye; no record</td><td>Camera reads the plate and the rules check the permit; every decision is saved with a reason</td><td>FR-10, FR-11, FR-14</td></tr>
+    <tr><td>Paper visitor log</td><td>Hosts create time-limited visitor passes the gate checks automatically</td><td>FR-08, FR-09</td></tr>
+    <tr><td>Guards must stay in control</td><td>Unclear reads and permit problems go to a security officer with the photo</td><td>FR-12, FR-13</td></tr>
+  </tbody>
+</table>
+<div class="callout amber"><strong>Limitation.</strong> Observation shows what people do, not what they think. Before the final demo, a short usability check with two or three drivers and a security officer will confirm the screens (planned for Week 13). Literature supports the same problem: searching for parking is a known cause of wasted time and traffic (Shoup, 2006; Lin et al., 2017).</div>
+
+<!-- ================= 2. FEASIBILITY ================= -->
+<h2 class="page-break" style="margin-top:0"><span class="n">02</span>Feasibility analysis</h2>
+
+<h3>2.1 Technical feasibility <span class="rating r-hi">HIGH</span></h3>
+<table>
+  <thead><tr><th style="width:20%">Area</th><th>Evidence</th><th style="width:28%">Risk</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Skills</strong></td><td>The team member has written the React web app, the SQL database rules and the Python gate service. Plate reading uses ready-made, documented libraries (YOLO, EasyOCR), so no model has to be invented.</td><td>One person, one semester; little experience training vision models.</td></tr>
+    <tr><td><strong>Technology</strong></td><td>Working today: sign-in with roles, all 11 screens, visitor passes, permits, review queue with photos, activity log. The gate service passes <strong>37 automated tests</strong> (decision rules, plate reader, API).</td><td>Plate reading on small model plates and in low light.</td></tr>
+    <tr><td><strong>Infrastructure</strong></td><td>ESP32-CAM bought and working; plate reading runs on a laptop CPU (no GPU); database, sign-in and photo storage on the Supabase free tier.</td><td>ESP32-CAM needs 2.4 GHz Wi-Fi; the free tier pauses after a week without use and has size limits.</td></tr>
+  </tbody>
+</table>
+<p class="small">Conclusion: the main technical risk, reading accuracy, is already handled in the design: anything below 70% confidence goes to a person instead of being guessed.</p>
+
+<h3>2.2 Economic feasibility <span class="rating r-hi">HIGH</span></h3>
+<div class="cards two">
+  <div class="card"><h4>Costs (pilot)</h4><ul>
+    <li>Hardware: ESP32-CAM, ESP32, servo, sensors, display, model board: <strong>about USD 40–60</strong></li>
+    <li>Software: <strong>USD 0</strong> (open-source libraries)</li>
+    <li>Hosting: <strong>USD 0</strong> (Supabase free tier, local laptop for the gate service)</li>
+    <li>Labour: one student, 10–12 hours a week for 14 weeks (unpaid, part of the course)</li>
+  </ul></div>
+  <div class="card"><h4>Benefits</h4><ul>
+    <li>Drivers: less time circling (about 10 minutes at peak today), fewer late arrivals</li>
+    <li>Security: no paper visitor log; expired or suspended permits are caught</li>
+    <li>Administration: every gate decision recorded and searchable; occupancy data for planning</li>
+    <li>University: a measured pilot before paying for a commercial system</li>
+  </ul></div>
+</div>
+<p class="small">Illustration only, not a measured result: if 100 peak-time drivers each saved 5 of the 10 minutes, that is over 8 hours of driver time every morning. A real installation (weatherproof camera, server, gate motor) would need a supplier quote; it is outside this project's scope.</p>
+
+<h3>2.3 Operational feasibility <span class="rating r-md">MEDIUM–HIGH</span></h3>
+<table>
+  <thead><tr><th style="width:24%">Who</th><th>Process change</th><th style="width:34%">Adoption measure</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Security officers</strong></td><td>From sticker-by-eye and paper log to a screen that shows only the cases needing them</td><td>Officer always makes the final call on unclear cases; Allow/Deny with one click; manual override stays</td></tr>
+    <tr><td><strong>Staff hosts</strong></td><td>Create a visitor pass in advance instead of the guard writing details</td><td>Form needs only the plate; times are pre-filled (now to +4 hours)</td></tr>
+    <tr><td><strong>Administrators</strong></td><td>Register plates and permits in the system</td><td>Search, add and suspend in one screen; bulk import is a later option</td></tr>
+    <tr><td><strong>Drivers</strong></td><td>Check the phone before driving in</td><td>No account or app install; a public link or QR code at the entrance</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4 Legal and ethical feasibility <span class="rating r-md">MEDIUM</span></h3>
+<table>
+  <thead><tr><th style="width:18%">Topic</th><th>Position</th><th style="width:30%">Action</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Privacy</strong></td><td>Plate numbers and photos are personal data. Photos are kept only for review and inspect cases; allow and deny photos are never stored. Kept photos are re-encoded (removing EXIF and GPS data), held in private storage and opened through links that expire after 10 minutes. Only admin and security can view them. The driver page shows counts only.</td><td>Sign at the gate before capture; only test plates in the prototype.</td></tr>
+    <tr><td><strong>Retention</strong></td><td>Today, review photos stay until an admin deletes them. This does not yet meet the proposal's "delete after a set time" rule.</td><td>Add automatic deletion (proposed: when the review is decided, or after 30 days at most).</td></tr>
+    <tr><td><strong>Licensing</strong></td><td>React, Vite, FastAPI and Supabase JS: MIT. OpenCV and EasyOCR: Apache 2.0. <strong>Ultralytics YOLO: AGPL-3.0</strong>, which is fine for an open academic project but would need its enterprise licence, or a different detector, for a closed commercial product.</td><td>List all licences in the repository; flag YOLO for any future commercial use.</td></tr>
+    <tr><td><strong>Rules</strong></td><td>Real use needs the university's approval (IT and data protection) and must follow local data-protection law. No link to real student or HR systems.</td><td>University IT privacy review before any real gate.</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 3. DECISION ================= -->
+<h2><span class="n">03</span>Decision, constraints and mitigations</h2>
+<div class="verdict">
+  <div class="go"><b class="big">GO</b>for the scaled pilot (model gate, two model lots of 50 spaces, test data). The evidence: core screens and rules already work and pass tests, cost is about USD 50, and the observed problems match what the system solves.</div>
+  <div class="rev"><b class="big">REVISE</b>before any real campus gate: add the photo retention rule, get a university privacy and IT review, use a weatherproof camera with lighting, and measure reading accuracy on real plates.</div>
+</div>
+<table>
+  <thead><tr><th style="width:30%">Constraint or risk</th><th style="width:16%">Likelihood / impact</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td>Plate reading less accurate than expected</td><td>Medium / High</td><td>70% confidence threshold sends doubtful reads to review; near-matches are flagged; test in day and low light separately</td></tr>
+    <tr><td>Demo Wi-Fi blocks the ESP32-CAM</td><td>Medium / High</td><td>Phone hotspot on 2.4 GHz; laptop camera mode; demo mode with sample data</td></tr>
+    <tr><td>Free-tier database pauses or fills</td><td>Medium / Medium</td><td>Scheduled ping; photos only for review cases (max 2 MB each)</td></tr>
+    <tr><td>Photos kept too long</td><td>Medium / High</td><td>Automatic retention rule (Section 2.4); admin delete with confirmation</td></tr>
+    <tr><td>Guards do not trust automatic decisions</td><td>Low / Medium</td><td>Human decides every unclear case; every decision has a written reason</td></tr>
+    <tr><td>One-person team, one semester</td><td>Medium / High</td><td>Must-have requirements first; forecast and sensors are should-have; weekly milestones</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 4. ACTORS + DIAGRAM ================= -->
+<h2 class="page-break" style="margin-top:0"><span class="n">04</span>Actors and use-case diagram</h2>
+<table>
+  <thead><tr><th style="width:24%">Actor</th><th style="width:16%">Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Driver</strong></td><td>Primary, human</td><td>Anyone driving to campus; uses only the public availability page.</td></tr>
+    <tr><td><strong>Staff member</strong> (host)</td><td>Primary, human</td><td>Signed-in employee; views occupancy and creates visitor passes.</td></tr>
+    <tr><td><strong>Security officer</strong></td><td>Primary, human</td><td>A staff member who also decides review and inspect cases.</td></tr>
+    <tr><td><strong>Administrator</strong></td><td>Primary, human</td><td>A security officer who also manages vehicles, permits, staff and records.</td></tr>
+    <tr><td><strong>Gate camera</strong></td><td>Primary, system</td><td>ESP32-CAM that sends a plate photo to start a gate check.</td></tr>
+    <tr><td><strong>Email service</strong></td><td>Secondary, system</td><td>Supabase Auth email that sends password-reset links.</td></tr>
+  </tbody>
+</table>
+<div class="uml">
+<svg viewBox="0 0 720 820" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" style="width:100%;display:block">
+  <defs>
+    <marker id="gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#fff" stroke="#14221c" stroke-width="1.3"/></marker>
+  </defs>
+  <style>
+    .uc-e { fill: #f6f9f7; stroke: #17734f; stroke-width: 1.4; }
+    .uc-t { font-size: 12.5px; fill: #0c3324; text-anchor: middle; font-weight: 600; }
+    .uc-id { font-size: 10px; fill: #17734f; font-weight: 800; }
+    .a { stroke: #14221c; stroke-width: 1.6; fill: none; }
+    .al { font-size: 12px; text-anchor: middle; font-weight: 700; fill: #14221c; }
+    .as { font-size: 9.5px; text-anchor: middle; fill: #5b6b63; }
+    .ln { stroke: #5b6b63; stroke-width: 1.1; }
+  </style>
+  <!-- system boundary -->
+  <rect x="200" y="20" width="340" height="790" rx="6" fill="none" stroke="#0c3324" stroke-width="2"/>
+  <text x="370" y="44" text-anchor="middle" font-size="14" font-weight="800" fill="#0c3324">Smart Campus Parking System</text>
+
+  <!-- use cases: cy = 95 + i*58 -->
+  <g>
+    <ellipse class="uc-e" cx="370" cy="95" rx="148" ry="23"/><text class="uc-t" x="370" y="99"><tspan class="uc-id">UC-02 </tspan>View free spaces</text>
+    <ellipse class="uc-e" cx="370" cy="153" rx="148" ry="23"/><text class="uc-t" x="370" y="157"><tspan class="uc-id">UC-01 </tspan>Sign in</text>
+    <ellipse class="uc-e" cx="370" cy="211" rx="148" ry="23"/><text class="uc-t" x="370" y="215"><tspan class="uc-id">UC-03 </tspan>View parking overview</text>
+    <ellipse class="uc-e" cx="370" cy="269" rx="148" ry="23"/><text class="uc-t" x="370" y="273"><tspan class="uc-id">UC-06 </tspan>Create visitor pass</text>
+    <ellipse class="uc-e" cx="370" cy="327" rx="148" ry="23"/><text class="uc-t" x="370" y="331"><tspan class="uc-id">UC-07 </tspan>Extend visitor pass</text>
+    <ellipse class="uc-e" cx="370" cy="385" rx="148" ry="23"/><text class="uc-t" x="370" y="389"><tspan class="uc-id">UC-09 </tspan>Decide review case</text>
+    <ellipse class="uc-e" cx="370" cy="443" rx="148" ry="23"/><text class="uc-t" x="370" y="447"><tspan class="uc-id">UC-08 </tspan>Check vehicle at gate</text>
+    <ellipse class="uc-e" cx="370" cy="501" rx="148" ry="23"/><text class="uc-t" x="370" y="505"><tspan class="uc-id">UC-04 </tspan>Register vehicle</text>
+    <ellipse class="uc-e" cx="370" cy="559" rx="148" ry="23"/><text class="uc-t" x="370" y="563"><tspan class="uc-id">UC-05 </tspan>Manage permit</text>
+    <ellipse class="uc-e" cx="370" cy="617" rx="148" ry="23"/><text class="uc-t" x="370" y="621"><tspan class="uc-id">UC-10 </tspan>Search gate activity</text>
+    <ellipse class="uc-e" cx="370" cy="675" rx="148" ry="23"/><text class="uc-t" x="370" y="679"><tspan class="uc-id">UC-11 </tspan>Delete test gate records</text>
+    <ellipse class="uc-e" cx="370" cy="733" rx="148" ry="23"/><text class="uc-t" x="370" y="737"><tspan class="uc-id">UC-12 </tspan>Manage staff accounts</text>
+  </g>
+
+  <!-- actor figure helper: head at (x, y-30) -->
+  <!-- Driver yc=95 -->
+  <g><circle class="a" cx="80" cy="65" r="10"/><path class="a" d="M80 75 V102 M62 85 H98 M80 102 L67 122 M80 102 L93 122"/><text class="al" x="80" y="138">Driver</text></g>
+  <!-- Staff yc=240 -->
+  <g><circle class="a" cx="80" cy="210" r="10"/><path class="a" d="M80 220 V247 M62 230 H98 M80 247 L67 267 M80 247 L93 267"/><text class="al" x="80" y="283">Staff member</text><text class="as" x="80" y="296">(host)</text></g>
+  <!-- Security yc=400 -->
+  <g><circle class="a" cx="80" cy="370" r="10"/><path class="a" d="M80 380 V407 M62 390 H98 M80 407 L67 427 M80 407 L93 427"/><text class="al" x="80" y="443">Security officer</text></g>
+  <!-- Admin yc=600 -->
+  <g><circle class="a" cx="80" cy="570" r="10"/><path class="a" d="M80 580 V607 M62 590 H98 M80 607 L67 627 M80 607 L93 627"/><text class="al" x="80" y="643">Administrator</text></g>
+
+  <!-- generalization (child -> parent, hollow triangle at parent) -->
+  <line class="a" x1="80" y1="358" x2="80" y2="302" marker-end="url(#gen)"/>
+  <line class="a" x1="80" y1="558" x2="80" y2="450" marker-end="url(#gen)"/>
+
+  <!-- associations -->
+  <line class="ln" x1="100" y1="92" x2="222" y2="95"/>
+  <line class="ln" x1="100" y1="236" x2="227" y2="153"/>
+  <line class="ln" x1="100" y1="238" x2="222" y2="211"/>
+  <line class="ln" x1="100" y1="242" x2="222" y2="269"/>
+  <line class="ln" x1="100" y1="246" x2="227" y2="327"/>
+  <line class="ln" x1="100" y1="398" x2="222" y2="385"/>
+  <line class="ln" x1="100" y1="592" x2="227" y2="443"/>
+  <line class="ln" x1="100" y1="595" x2="222" y2="501"/>
+  <line class="ln" x1="100" y1="598" x2="222" y2="559"/>
+  <line class="ln" x1="100" y1="601" x2="222" y2="617"/>
+  <line class="ln" x1="100" y1="604" x2="225" y2="675"/>
+  <line class="ln" x1="100" y1="607" x2="227" y2="733"/>
+
+  <!-- right-side system actors -->
+  <g><circle class="a" cx="640" cy="123" r="10"/><path class="a" d="M640 133 V160 M622 143 H658 M640 160 L627 180 M640 160 L653 180"/><text class="as" x="640" y="194">«system»</text><text class="al" x="640" y="208">Email service</text></g>
+  <line class="ln" x1="620" y1="150" x2="518" y2="153"/>
+  <g><circle class="a" cx="640" cy="413" r="10"/><path class="a" d="M640 423 V450 M622 433 H658 M640 450 L627 470 M640 450 L653 470"/><text class="as" x="640" y="484">«system»</text><text class="al" x="640" y="498">Gate camera</text></g>
+  <line class="ln" x1="620" y1="440" x2="518" y2="443"/>
+
+  <!-- legend -->
+  <g font-size="10" fill="#5b6b63">
+    <line x1="560" y1="700" x2="600" y2="700" class="a" marker-end="url(#gen)"/><text x="560" y="718">generalization</text>
+    <text x="560" y="732">(child inherits</text><text x="560" y="745">parent's use cases)</text>
+    <line x1="560" y1="770" x2="600" y2="770" class="ln"/><text x="560" y="786">association</text>
+  </g>
+</svg>
+</div>
+<p class="small" style="margin-top:2mm">The boundary contains only what this project builds: web app, gate service and database. Drivers, staff, cameras and the email service sit outside it. Security officers inherit every Staff use case, and Administrators inherit every Security use case. Sign-in (UC-01) is a precondition of the staff use cases rather than an «include», because each one starts from an already signed-in session.</p>
+
+<!-- ================= 5. REQUIREMENTS ================= -->
+<h2 class="page-break" style="margin-top:0"><span class="n">05</span>Requirement IDs</h2>
+<p>Each functional requirement refines one of the charter's high-level requirements (R1–R8) and is written so that a test can pass or fail it.</p>
+<table class="fr">
+  <thead><tr><th style="width:11%">ID</th><th>Functional requirement: the system shall…</th><th style="width:9%">Charter</th><th style="width:13%">Use case</th></tr></thead>
+  <tbody>
+    <tr><td><strong>FR-01</strong></td><td>let staff sign in with email and password, and refuse wrong details or an account without an active staff profile.</td><td>R1</td><td>UC-01</td></tr>
+    <tr><td><strong>FR-02</strong></td><td>show each role only its own screens, and send a typed link to a refused screen to the Overview.</td><td>R1</td><td>UC-01, UC-03</td></tr>
+    <tr><td><strong>FR-03</strong></td><td>let a user reset a forgotten password by email, with a new password of at least 8 characters entered twice.</td><td>R1</td><td>UC-01</td></tr>
+    <tr><td><strong>FR-04</strong></td><td>let an administrator add, change the role of, and turn off staff profiles, but never turn off their own access.</td><td>R1</td><td>UC-12</td></tr>
+    <tr><td><strong>FR-05</strong></td><td>register a vehicle by plate, normalizing the plate (capital letters, no extra spaces) and refusing duplicates.</td><td>R2</td><td>UC-04</td></tr>
+    <tr><td><strong>FR-06</strong></td><td>issue a permit of type student, faculty or staff with a start and an end date, where end ≥ start.</td><td>R2</td><td>UC-05</td></tr>
+    <tr><td><strong>FR-07</strong></td><td>suspend, reactivate and cancel permits; cancelling needs a confirmation and the cancelled permit stays visible.</td><td>R2</td><td>UC-05</td></tr>
+    <tr><td><strong>FR-08</strong></td><td>let staff, security and admin create a visitor pass with plate, start and end (end &gt; start), recording the signed-in user as host.</td><td>R3</td><td>UC-06</td></tr>
+    <tr><td><strong>FR-09</strong></td><td>let a pass be extended only to an end time later than its current end.</td><td>R3</td><td>UC-07</td></tr>
+    <tr><td><strong>FR-10</strong></td><td>accept a photo from the gate camera, read the plate and return allow, deny, review or inspect with a written reason.</td><td>R5</td><td>UC-08</td></tr>
+    <tr><td><strong>FR-11</strong></td><td>apply the rules in order: confidence below 70% → review; valid visitor pass → allow; active in-date permit → allow; cancelled → deny; suspended or expired → inspect; one character from one known plate → review; otherwise deny.</td><td>R5</td><td>UC-08</td></tr>
+    <tr><td><strong>FR-12</strong></td><td>list open review and inspect cases oldest first, each with its photo, plate read, confidence and reason.</td><td>R6</td><td>UC-09</td></tr>
+    <tr><td><strong>FR-13</strong></td><td>let a security officer correct the plate (≤ 32 characters), add a note (≤ 2,000 characters) and allow or deny, saving their name and the time; a case can be decided only once.</td><td>R6</td><td>UC-09</td></tr>
+    <tr><td><strong>FR-14</strong></td><td>save every gate decision, and let an administrator filter them by decision (all, allow, deny, review, inspect) and by period.</td><td>R4</td><td>UC-08, UC-10</td></tr>
+    <tr><td><strong>FR-15</strong></td><td>show free spaces per lot and the recommended lot (most free spaces) to drivers with no sign-in and no personal data.</td><td>R7</td><td>UC-02, UC-03</td></tr>
+    <tr><td><strong>FR-16</strong></td><td>update lot counts from entry and exit events.</td><td>R7</td><td>UC-02, UC-03</td></tr>
+    <tr><td><strong>FR-17</strong></td><td>let an administrator delete selected or all open test gate records, and their photos, after a confirmation.</td><td>R4</td><td>UC-11</td></tr>
+    <tr><td><strong>FR-18</strong></td><td>keep review photos in private storage, re-encoded without metadata, viewable only by admin and security through links valid for 10 minutes; never keep allow or deny photos.</td><td>R8</td><td>UC-08, UC-09</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:11%">ID</th><th>Non-functional requirement</th><th style="width:22%">Use case</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NFR-01</strong></td><td>A gate decision is returned in under 3 seconds on a laptop CPU.</td><td>UC-08</td></tr>
+    <tr><td><strong>NFR-02</strong></td><td>Review photos are deleted automatically after the case is decided, or after 30 days at most (to be built).</td><td>UC-08, UC-09, UC-11</td></tr>
+  </tbody>
+</table>
+
+<h3>Traceability matrix</h3>
+<table class="matrix">
+  <thead><tr><th>Req.</th><th>01</th><th>02</th><th>03</th><th>04</th><th>05</th><th>06</th><th>07</th><th>08</th><th>09</th><th>10</th><th>11</th><th>12</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-02</td><td class="x">●</td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-03</td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-04</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td></tr>
+    <tr><td>FR-05</td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-06</td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-07</td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-08</td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-09</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-10</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-11</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-12</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td></tr>
+    <tr><td>FR-13</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td></td><td></td></tr>
+    <tr><td>FR-14</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td><td class="x">●</td><td></td><td></td></tr>
+    <tr><td>FR-15</td><td></td><td class="x">●</td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-16</td><td></td><td class="x">●</td><td class="x">●</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>FR-17</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td></td></tr>
+    <tr><td>FR-18</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="x">●</td><td class="x">●</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<p class="small">Columns are use cases UC-01 to UC-12. Every functional requirement maps to at least one use case, and every use case to at least one requirement.</p>
+
+<!-- ================= 6. USE CASES ================= -->
+<h2 class="page-break" style="margin-top:0"><span class="n">06</span>Fully developed use cases</h2>
+<p>Each flow lists what the actor does and how the system responds. Messages in quotes are the exact text the user sees, so testers can check them.</p>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-01</span>Sign in</th></tr>
+  <tr><th>Goal</th><td>A staff user reaches the screens their role allows.</td></tr>
+  <tr><th>Actors</th><td>Primary: Staff member, Security officer, Administrator. Secondary: Email service (password reset).</td></tr>
+  <tr><th>Trigger</th><td>The user opens the app address, or presses "Staff sign in" on the driver page.</td></tr>
+  <tr><th>Preconditions</th><td>The user has a login and an active staff profile created by an administrator (UC-12).</td></tr>
+  <tr><th>Success flow</th><td><ol><li>User enters email and password and presses <em>Sign in</em>.</li><li>System shows "Signing in…" and checks the details.</li><li>System loads the user's profile and role.</li><li>System opens the Parking overview with only the tabs for that role.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>1a. A field is empty: the browser blocks the form and points to the field.</li><li>2a. Wrong email or password: an error appears under the form; user stays on Sign in.</li><li>3a. No active profile: "This account does not have an active staff profile. Ask your administrator for access."</li><li>1b. Forgotten password: user asks for a reset; the Email service sends a link; the new password must be at least 8 characters and typed twice the same.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>A signed-in session exists for the user and role; Sign out ends it.</td></tr>
+  <tr><th>Requirements</th><td>FR-01, FR-02, FR-03 · Screen S1</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-02</span>View free spaces</th></tr>
+  <tr><th>Goal</th><td>A driver knows which lot to drive to before arriving.</td></tr>
+  <tr><th>Actors</th><td>Primary: Driver.</td></tr>
+  <tr><th>Trigger</th><td>Driver opens the public driver link or scans the QR code at the entrance.</td></tr>
+  <tr><th>Preconditions</th><td>At least one lot exists in the system. No sign-in needed.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>System shows "Loading free spaces…".</li><li>System reads the current count for each open lot.</li><li>System shows the headline "Go to Lot A", the recommended lot card ("27 of 50 spaces free") and a bar for each lot.</li><li>Driver presses <em>Refresh</em> on arrival; counts and the updated time change.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>3a. Every lot full: headline "No free spaces".</li><li>3b. Two lots tie: both are named.</li><li>3c. No lots open: "No parking lots are open right now."</li><li>2a. Connection fails: the error is shown; Refresh tries again.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>Nothing is changed or stored. No plate, name or photo is shown.</td></tr>
+  <tr><th>Requirements</th><td>FR-15, FR-16 · Screen S3</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-03</span>View parking overview</th></tr>
+  <tr><th>Goal</th><td>Staff see campus occupancy at a glance and reach their other tasks.</td></tr>
+  <tr><th>Actors</th><td>Primary: Staff member (and, by inheritance, Security officer and Administrator).</td></tr>
+  <tr><th>Trigger</th><td>Successful sign-in, or the user presses the <em>Overview</em> tab.</td></tr>
+  <tr><th>Preconditions</th><td>User is signed in (UC-01).</td></tr>
+  <tr><th>Success flow</th><td><ol><li>System shows the user's name and role in the top bar and the tabs their role allows.</li><li>System shows total spaces available, number of lots, the recommended lot, and a card per lot (free, occupied, capacity, % full).</li><li>User presses <em>Refresh</em>; system reloads the counts and the updated time.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>2a. Database cannot be reached: error with its reason; Refresh tries again.</li><li>2b. All lots full: recommendation reads "No free spaces".</li><li>1a. User types the address of a tab their role may not open: the Overview is shown instead.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>No data is changed.</td></tr>
+  <tr><th>Requirements</th><td>FR-02, FR-15, FR-16 · Screen S2</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-04</span>Register vehicle</th></tr>
+  <tr><th>Goal</th><td>A vehicle's plate is in the system so it can be given a permit.</td></tr>
+  <tr><th>Actors</th><td>Primary: Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Admin opens <em>Permits</em> to register a new car.</td></tr>
+  <tr><th>Preconditions</th><td>Admin is signed in.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Admin types the plate (for example "b 1234") and presses <em>Add vehicle</em>.</li><li>System normalizes it to capital letters with extra spaces removed (for example "B 1234" becomes "B1234").</li><li>System saves the vehicle and shows "B1234 added. Add its permit below."</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>1a. Plate empty: the field is required; nothing is saved.</li><li>2a. Plate already registered: "B1234 is already registered, so it is shown below." No duplicate is created.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>One vehicle record with a unique normalized plate and the registration date.</td></tr>
+  <tr><th>Requirements</th><td>FR-05 · Screen S10</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-05</span>Manage permit</th></tr>
+  <tr><th>Goal</th><td>A vehicle has the correct permit status for the gate rules.</td></tr>
+  <tr><th>Actors</th><td>Primary: Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Admin presses <em>Add permit</em>, <em>Suspend</em>, <em>Reactivate</em> or <em>Cancel permit</em> on a vehicle card.</td></tr>
+  <tr><th>Preconditions</th><td>Admin is signed in; the vehicle is registered (UC-04).</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Admin presses <em>Add permit</em>.</li><li>Admin chooses the type (student, faculty or staff) and the valid-from and valid-until dates, then saves.</li><li>System checks the dates and saves the permit as <strong>Active</strong>.</li><li>Later, admin presses <em>Suspend</em>: status becomes <strong>Suspended</strong>; <em>Reactivate</em> returns it to Active.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>3a. A date is missing: "Enter both dates."</li><li>3b. End before start: "The end date must be on or after the start date."</li><li>4a. Admin presses <em>Cancel permit</em>: system asks "Yes, cancel / No". Yes sets <strong>Cancelled</strong> with no further actions; No leaves it unchanged.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>The permit has one status (Active, Suspended, Cancelled; shown as Expired after its end date), and the next gate check uses it at once.</td></tr>
+  <tr><th>Requirements</th><td>FR-06, FR-07 · Screen S10</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-06</span>Create visitor pass</th></tr>
+  <tr><th>Goal</th><td>An expected visitor's car is let in automatically during a set time window.</td></tr>
+  <tr><th>Actors</th><td>Primary: Staff member (host); also Security officer and Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Host presses <em>New pass</em> on the Visitor passes screen.</td></tr>
+  <tr><th>Preconditions</th><td>Host is signed in.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>System opens the form with Starts filled in as now and Ends as 4 hours later.</li><li>Host types the visitor's plate (for example TST-9001) and changes the times if needed.</li><li>Host presses <em>Save pass</em>.</li><li>System validates, records the host, saves, and shows "Visitor pass for TST-9001 saved." The pass appears in the Active list.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>3a. No plate: "Enter the visitor's plate number."</li><li>3b. A time is missing: "Enter a start and end time."</li><li>3c. End not after start: "The end time must be after the start time." The form stays open with the values kept.</li><li>2a. Host presses <em>Cancel</em>: the form closes and nothing is saved.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>One visitor pass with plate, start, end and host. A gate check of that plate inside the window returns ALLOW.</td></tr>
+  <tr><th>Requirements</th><td>FR-08 · Screen S9</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-07</span>Extend visitor pass</th></tr>
+  <tr><th>Goal</th><td>A visitor who stays longer is not refused at the gate.</td></tr>
+  <tr><th>Actors</th><td>Primary: Staff member (host); also Security officer and Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Host presses <em>Extend</em> on a pass in the list.</td></tr>
+  <tr><th>Preconditions</th><td>Host is signed in; the pass exists.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>System shows the pass with a new end time field.</li><li>Host picks a later end time and saves.</li><li>System saves the new end time and updates the list.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>2a. New end not later than the current end: "Choose an end time later than the current pass ends to extend it."</li><li>2b. Host cancels: the pass is unchanged.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>The pass ends at the new time; gate checks until then return ALLOW.</td></tr>
+  <tr><th>Requirements</th><td>FR-09 · Screen S9</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-08</span>Check vehicle at gate</th></tr>
+  <tr><th>Goal</th><td>Decide in under 3 seconds whether a car may enter, and record why.</td></tr>
+  <tr><th>Actors</th><td>Primary: Gate camera. Supporting: Administrator (starts a check from the Gate screen).</td></tr>
+  <tr><th>Trigger</th><td>A car stops at the gate and a photo is captured (<em>Capture and check</em>, or automatically by the camera).</td></tr>
+  <tr><th>Preconditions</th><td>The gate service is running and its address is set in Camera settings; the camera is reachable.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Camera sends the photo to the gate service.</li><li>System finds the plate (YOLO) and reads it with a confidence score (EasyOCR).</li><li>System applies the rules in order (FR-11) and gets a decision and reason.</li><li>System saves the gate event (time, plate, confidence, decision, reason, lot).</li><li>System returns the decision, for example <strong>ALLOW</strong> "Plate matches an active permit"; the barrier opens and the timeline shows each step.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>3a. Confidence below 70%: <strong>REVIEW</strong> "Plate read was unclear"; the photo is kept privately and the case goes to UC-09.</li><li>3b. Plate one character from one known plate: <strong>REVIEW</strong> "No clear match - possible plate TST-0001".</li><li>3c. Suspended or expired permit: <strong>INSPECT</strong>; photo kept; officer checks the car.</li><li>3d. Cancelled permit, or no permit or pass: <strong>DENY</strong>; barrier stays down; no photo kept.</li><li>1a. No service address: "Add a permission check service URL in Camera settings first."</li><li>1b. Camera or service unreachable: error with <em>Try again</em>; nothing is saved.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>One gate event is stored with its reason. For review and inspect, an open case with a metadata-free private photo exists.</td></tr>
+  <tr><th>Requirements</th><td>FR-10, FR-11, FR-14, FR-18, NFR-01 · Screens S4, S5</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-09</span>Decide review case</th></tr>
+  <tr><th>Goal</th><td>A person makes the final call on a check the system could not decide.</td></tr>
+  <tr><th>Actors</th><td>Primary: Security officer (and Administrator by inheritance).</td></tr>
+  <tr><th>Trigger</th><td>An open review or inspect case is in the queue.</td></tr>
+  <tr><th>Preconditions</th><td>Officer is signed in; UC-08 has created an open case.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Officer opens <em>Reviews</em>; system lists open cases oldest first with photo, plate read, confidence, reason and type.</li><li>Officer presses <em>Open</em> on a case.</li><li>System shows the photo (link valid 10 minutes), the plate read, confidence and any possible match.</li><li>Officer corrects the plate if needed and adds a note, for example "Matched by permit sticker."</li><li>Officer presses <em>Allow</em> (or <em>Deny</em>).</li><li>System saves the decision with the officer's name and the time, shows "Decision saved" and returns to the queue without that case.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>1a. No open cases: "No reviews waiting. New ones appear here."</li><li>3a. Another officer decided it first: read-only "Already decided: allow · note".</li><li>3b. Case deleted or wrong link: "This review could not be found."</li><li>4a. Plate longer than 32 characters or note over 2,000 characters: not accepted.</li><li>5a. Buttons lock while saving, so the decision cannot be sent twice.</li><li>2a. Officer presses <em>Back to reviews</em>: nothing changes.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>The case is closed with a final allow or deny, the officer, time and note; Activity shows "→ allowed by (officer)".</td></tr>
+  <tr><th>Requirements</th><td>FR-12, FR-13, FR-18 · Screens S6, S7</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-10</span>Search gate activity</th></tr>
+  <tr><th>Goal</th><td>An administrator finds past gate decisions for enforcement or planning.</td></tr>
+  <tr><th>Actors</th><td>Primary: Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Admin opens the <em>Activity</em> tab.</td></tr>
+  <tr><th>Preconditions</th><td>Admin is signed in.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>System lists today's decisions newest first: time, decision, plate, reason and outcome, lot.</li><li>Admin chooses a decision filter (All, Allow, Deny, Review, Inspect).</li><li>Admin chooses a period (Today, Yesterday, Last 7 days, All time, or a chosen day).</li><li>System shows the matching rows and refreshes quietly every few seconds; <em>Load more</em> adds older rows.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>4a. Nothing in the period: "No gate decisions in this period. Choose 'All time' or another day to see older ones."</li><li>1a. No data at all: "No gate decisions have been recorded yet."</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>No data is changed.</td></tr>
+  <tr><th>Requirements</th><td>FR-14 · Screen S8</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-11</span>Delete test gate records</th></tr>
+  <tr><th>Goal</th><td>Remove test checks and their photos so the queue and records stay clean.</td></tr>
+  <tr><th>Actors</th><td>Primary: Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Admin presses <em>Delete</em>, <em>Delete selected</em> or <em>Delete all open</em> in Reviews, or <em>Delete this gate check</em> in a case.</td></tr>
+  <tr><th>Preconditions</th><td>Admin is signed in; at least one record exists.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Admin selects one or more cases (or uses Delete all open).</li><li>System shows an in-page confirm box naming how many records will be deleted.</li><li>Admin confirms.</li><li>System deletes the gate events and their photos and refreshes the queue.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>3a. Admin presses <em>Cancel</em>: nothing is deleted.</li><li>1a. User is a Security officer: delete buttons are not shown, and the database refuses the delete.</li><li>4a. Delete fails: the error is shown and the records stay.</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>The chosen records and photos no longer exist; other records are unchanged.</td></tr>
+  <tr><th>Requirements</th><td>FR-17, NFR-02 · Screens S6, S7</td></tr>
+</tbody></table>
+
+<table class="uc"><tbody>
+  <tr class="ttl"><th colspan="2"><span>UC-12</span>Manage staff accounts</th></tr>
+  <tr><th>Goal</th><td>The right people have the right role, and leavers lose access.</td></tr>
+  <tr><th>Actors</th><td>Primary: Administrator.</td></tr>
+  <tr><th>Trigger</th><td>Admin opens <em>Staff</em> and presses <em>Add staff</em>, changes a role, or turns access off.</td></tr>
+  <tr><th>Preconditions</th><td>Admin is signed in; for a new person, a login was created or invited in Supabase.</td></tr>
+  <tr><th>Success flow</th><td><ol><li>Admin presses <em>Add staff</em>.</li><li>Admin pastes the user ID, types the name (≤ 120 characters) and picks the role (Admin, Security or Staff).</li><li>System checks the ID and saves an Active profile; the person appears in the list.</li><li>Later, admin changes the role or turns access off; the change applies at the person's next action.</li></ol></td></tr>
+  <tr><th>Alternatives / exceptions</th><td><ul><li>2a. ID is not a UUID: "Paste the user ID (a UUID) from the Supabase Users list."</li><li>2b. No name: "Enter the name to show in the app."</li><li>3a. No login with that ID: "No login with this ID exists yet. Create or invite the user in Supabase first."</li><li>3b. Already has a profile: "This user already has a staff profile."</li><li>4a. Admin tries to change their own access: not allowed ("You can't remove your own access").</li></ul></td></tr>
+  <tr><th>Postconditions</th><td>The profile exists with one role and an Active or Inactive state; there is always at least one active admin.</td></tr>
+  <tr><th>Requirements</th><td>FR-04 · Screen S11</td></tr>
+</tbody></table>
+
+<!-- ================= 7. TEAM, SOURCES, AI ================= -->
+<h2 class="page-break" style="margin-top:0"><span class="n">07</span>Team, sources and AI use</h2>
+<table>
+  <thead><tr><th style="width:30%">Team member</th><th>Contribution</th></tr></thead>
+  <tbody><tr><td><strong>Majed Abdelhadi</strong><br>12234947</td><td>Sole member: carried out the observation, feasibility analysis, actors and use cases, requirement IDs, and the working prototype the use cases describe.</td></tr></tbody>
+</table>
+<div class="refs">
+<p>Lin, T., Rivano, H., &amp; Le Mouël, F. (2017). A survey of smart parking solutions. <em>IEEE Transactions on Intelligent Transportation Systems, 18</em>(12), 3229–3253. https://doi.org/10.1109/TITS.2017.2685143</p>
+<p>Shoup, D. C. (2006). Cruising for parking. <em>Transport Policy, 13</em>(6), 479–486. https://doi.org/10.1016/j.tranpol.2006.05.005</p>
+<p>Object Management Group. (2017). <em>Unified Modeling Language, version 2.5.1</em> (use-case diagrams, Chapter 18). https://www.omg.org/spec/UML/2.5.1</p>
+<p>Software licences: React, Vite, FastAPI, Supabase JS (MIT); OpenCV, EasyOCR (Apache 2.0); Ultralytics YOLO (AGPL-3.0). Supabase free-tier limits as published on supabase.com/pricing.</p>
+</div>
+<div class="callout"><strong>AI use.</strong> Claude (Anthropic) helped structure this report, draw the diagram and check the use-case messages against the prototype's code. The observation was done by the student, who chose the decision, checked every statement and is responsible for the content.</div>
+
+</body>
+</html>

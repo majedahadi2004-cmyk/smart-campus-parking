@@ -1,0 +1,12 @@
+-- Adds a fourth gate decision, "inspect": the plate was read and matched, but
+-- a security officer must physically check the car before the barrier opens
+-- (for example a suspended or expired permit, or a random spot check).
+--   allow   = barrier opens
+--   deny    = barrier stays closed
+--   review  = plate read was unclear; an officer checks the camera photo
+--   inspect = an officer checks the car itself at the gate
+-- Like "review", every "inspect" event gets one security_reviews row where the
+-- officer records the final allow/deny.
+-- Run once, on its own (Postgres cannot use a new enum value in the same
+-- transaction that adds it). Safe to re-run.
+alter type public.gate_decision add value if not exists 'inspect';

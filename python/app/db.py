@@ -1,0 +1,199 @@
+"""Supabase access with the service-role key (server only).
+
+Uses Supabase's REST API (PostgREST) and Auth API directly through httpx.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import date, datetime, timezone
+
+import httpx
+
+from .rules import Decision, Lookups, Permit, Vehicle, VisitorPass, normalize_plate
+from .settings import Settings
+
+
+class DatabaseError(RuntimeError):
+    pass
+
+
+class Database:
+    def __init__(self, settings: Settings, client: httpx.AsyncClient):
+        self.base = settings.supabase_url.rstrip("/")
+        key = settings.supabase_service_key
+        self.headers = {"apikey": key}
+        # Legacy service_role keys are JWTs and also go in Authorization.
+        # New secret keys (sb_secret_...) only need the apikey header.
+        if key.startswith("eyJ"):
+            self.headers["Authorization"] = f"Bearer {key}"
+        self.client = client
+
+    async def _get(self, path: str, params: dict) -> list[dict]:
+        response = await self.client.get(f"{self.base}/rest/v1/{path}", params=params, headers=self.headers)
+        if response.status_code >= 400:
+            raise DatabaseError(f"{path}: HTTP {response.status_code} {response.text[:300]}")
+        return response.json()
+
+    # ----- sign-in -----
+
+    async def user_id_for_token(self, token: str) -> str | None:
+        """The Supabase user behind an access token, or None if the token is not valid."""
+        response = await self.client.get(
+            f"{self.base}/auth/v1/user",
+            headers={"apikey": self.headers["apikey"], "Authorization": f"Bearer {token}"},
+        )
+        if response.status_code != 200:
+            return None
+        return response.json().get("id")
+
+    async def profile(self, user_id: str) -> dict | None:
+        rows = await self._get("profiles", {"user_id": f"eq.{user_id}", "select": "role,is_active"})
+        return rows[0] if rows else None
+
+    # ----- lookups for the rules -----
+
+    async def lookups(self, plate: str, known_plates: list[str] | None = None) -> Lookups:
+        """Vehicle, permits and a current visitor pass for the plate. The two
+        queries run at the same time. known_plates (if already fetched) feeds
+        the one-character-off hint."""
+        plate = normalize_plate(plate)
+        if not plate:
+            return Lookups()
+        now = datetime.now(timezone.utc).isoformat()
+        vehicles, passes = await asyncio.gather(
+            self._get(
+                "vehicles",
+                {
+                    "plate_number": f"eq.{plate}",
+                    "select": "id,plate_number,vehicle_permits(id,permit_type,status,valid_from,valid_until)",
+                },
+            ),
+            self._get(
+                "visitor_passes",
+                {
+                    "plate_number": f"eq.{plate}",
+                    "valid_from": f"lte.{now}",
+                    "valid_until": f"gte.{now}",
+                    "select": "id,plate_number,valid_from,valid_until",
+                    "order": "valid_until.desc",
+                    "limit": "1",
+                },
+            ),
+        )
+        if vehicles:
+            known = []
+        elif known_plates is not None:
+            known = known_plates
+        else:
+            known = [row["plate_number"] for row in await self._get("vehicles", {"select": "plate_number"})]
+
+        vehicle = None
+        if vehicles:
+            row = vehicles[0]
+            permits = tuple(
+                Permit(
+                    id=p["id"],
+                    permit_type=p["permit_type"],
+                    status=p["status"],
+                    valid_from=date.fromisoformat(p["valid_from"]),
+                    valid_until=date.fromisoformat(p["valid_until"]),
+                )
+                for p in row.get("vehicle_permits") or []
+            )
+            vehicle = Vehicle(id=row["id"], plate_number=row["plate_number"], permits=permits)
+
+        valid_pass = None
+        if passes:
+            p = passes[0]
+            valid_pass = VisitorPass(
+                id=p["id"],
+                plate_number=p["plate_number"],
+                valid_from=datetime.fromisoformat(p["valid_from"]),
+                valid_until=datetime.fromisoformat(p["valid_until"]),
+            )
+        return Lookups(vehicle=vehicle, valid_pass=valid_pass, known_plates=known)
+
+    async def known_plates(self) -> list[str]:
+        """Every registered plate and every visitor-pass plate valid now."""
+        now = datetime.now(timezone.utc).isoformat()
+        vehicles, passes = await asyncio.gather(
+            self._get("vehicles", {"select": "plate_number"}),
+            self._get("visitor_passes", {"select": "plate_number", "valid_from": f"lte.{now}", "valid_until": f"gte.{now}"}),
+        )
+        return sorted({row["plate_number"] for row in vehicles + passes})
+
+    async def lot_exists(self, lot_id: str) -> bool:
+        return bool(await self._get("parking_lots", {"id": f"eq.{lot_id}", "select": "id"}))
+
+    # ----- saving -----
+
+    async def record_gate_check(self, plate: str, lot_id: str | None, confidence: float | None, decision: Decision) -> str:
+        """Saves the gate event (and an open review for review/inspect). Returns its ID."""
+        response = await self.client.post(
+            f"{self.base}/rest/v1/rpc/record_gate_check",
+            headers=self.headers,
+            json={
+                "p_plate_number": plate or "UNREADABLE",
+                "p_lot_id": lot_id,
+                "p_decision": decision.decision,
+                "p_confidence": confidence,
+                "p_decision_reason": decision.reason,
+                "p_vehicle_id": decision.vehicle_id,
+                "p_permit_id": decision.permit_id,
+                "p_visitor_pass_id": decision.visitor_pass_id,
+            },
+        )
+        if response.status_code >= 400:
+            if "PGRST202" in response.text:
+                raise DatabaseError("The record_gate_check function is missing. Run database/record_gate_check.sql in Supabase.")
+            raise DatabaseError(f"record_gate_check: HTTP {response.status_code} {response.text[:300]}")
+        return response.json()
+
+    async def save_review_photo(self, event_id: str, jpeg: bytes) -> str:
+        """Uploads the photo of a review/inspect check to the private gate-photos
+        bucket and links it to the gate event. Returns the photo's path."""
+        path = f"{event_id}.jpg"
+        response = await self.client.post(
+            f"{self.base}/storage/v1/object/gate-photos/{path}",
+            headers={**self.headers, "Content-Type": "image/jpeg", "x-upsert": "true"},
+            content=jpeg,
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo upload: HTTP {response.status_code} {response.text[:300]}")
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/gate_events",
+            params={"id": f"eq.{event_id}"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"photo_path": path},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo link: HTTP {response.status_code} {response.text[:300]}")
+        return path
+
+    # ----- photo retention -----
+
+    async def events_with_photos(self) -> list[dict]:
+        return await self._get(
+            "gate_events",
+            {"photo_path": "not.is.null", "select": "id,photo_path,occurred_at,security_reviews(reviewed_at)"},
+        )
+
+    async def delete_photos(self, event_ids: list[str], paths: list[str]) -> None:
+        """Deletes the files through the Storage API, then clears photo_path."""
+        response = await self.client.request(
+            "DELETE",
+            f"{self.base}/storage/v1/object/gate-photos",
+            headers=self.headers,
+            json={"prefixes": paths},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo delete: HTTP {response.status_code} {response.text[:300]}")
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/gate_events",
+            params={"id": f"in.({','.join(event_ids)})"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"photo_path": None},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo unlink: HTTP {response.status_code} {response.text[:300]}")

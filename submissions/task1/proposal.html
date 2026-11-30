@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Project Proposal</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Information System Development</p>
+  <h1 class="cover-title">Smart Campus<br><span>Parking</span> System</h1>
+  <p class="cover-sub">Project proposal: plate-based gate access, live lot availability and security review for the university campus.</p>
+  <div class="plate"><div class="flag"></div><div class="num">B 1234</div></div>
+  <p class="plate-cap">Every car at the gate gets a clear, recorded decision in under 3 seconds.</p>
+  <div class="cover-points">
+    <div><b>10 min</b>to find a space today</div>
+    <div><b>&lt; 3 s</b>per gate decision</div>
+    <div><b>4</b>clear decisions</div>
+    <div><b>≈ $50</b>pilot hardware</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Document</small>Project proposal · Version 2.0</div>
+    <div><small>Date</small>30 November 2026</div>
+  </div>
+</section>
+
+<h2 class="first"><span class="n">01</span>The problem</h2>
+<p class="lead">At class-change times, finding a parking space on campus takes about <strong>10 minutes</strong>, and every car entering a gate is checked by hand.</p>
+
+<div class="stats">
+  <div class="stat"><b>~10 min</b><span>to find a space at peak times on campus (team observation)</span></div>
+  <div class="stat"><b>3.5–14</b><span>minutes of search time across 16 parking studies (Shoup, 2006)</span></div>
+  <div class="stat"><b>0</b><span>records kept today of who entered a gate and why</span></div>
+  <div class="stat"><b>By eye</b><span>how permit stickers are checked at the gate now</span></div>
+</div>
+
+<div class="cards">
+  <div class="card"><h4>Drivers</h4><p>Students, staff and faculty drive from lot to lot without knowing where spaces are left. This wastes about 10 minutes at peak times and adds traffic inside campus.</p></div>
+  <div class="card"><h4>Security officers</h4><p>They check every permit sticker by eye. Entry is slow, mistakes depend on attention, and nothing is recorded.</p></div>
+  <div class="card"><h4>Visitors and hosts</h4><p>There is no way to approve a visit in advance, so guards phone hosts or decide on the spot.</p></div>
+</div>
+
+<h3>How it works today</h3>
+<div class="flow">
+  <div><b>Search</b>The driver tries a lot; if it is full, they drive to the next one.</div>
+  <div><b>Sticker check</b>An officer looks at the windscreen sticker and opens the barrier by hand.</div>
+  <div><b>Visitors</b>The visitor explains who they are visiting; the officer calls the host or decides.</div>
+  <div><b>No link</b>The gate has no live link to the permit list, so expired or cancelled permits can still pass.</div>
+</div>
+
+<h3>Evidence of need</h3>
+<ul>
+  <li><strong>On our campus:</strong> it takes about 10 minutes to find a parking space at peak class times (team observation).</li>
+  <li><strong>Research:</strong> 16 studies from 1927 to 2001 found that drivers need 3.5 to 14 minutes to find a space, and 8% to 74% of traffic was cruising for parking (Shoup, 2006).</li>
+  <li><strong>Missing functions:</strong> smart parking surveys name knowing which spaces are free and telling drivers as the core functions that traditional parking lacks (Lin et al., 2017).</li>
+  <li><strong>Proven technique:</strong> license plate recognition is an established method for parking lot access control (Du et al., 2013).</li>
+</ul>
+
+<h2><span class="n">02</span>The proposed solution</h2>
+<p>A web-based information system connected to a model gate and two model lots (Lot A and Lot B, 50 spaces each).</p>
+<div class="flow">
+  <div><b>Camera</b>An ESP32-CAM at the gate photographs the plate.</div>
+  <div><b>Read and check</b>A Python service finds the plate (YOLO), reads it (EasyOCR) and checks permits and visitor passes.</div>
+  <div><b>Decide</b>The service returns a decision in under 3 seconds and saves it with the reason.</div>
+  <div><b>Guide</b>Entry and exit counts update each lot; drivers see free spaces and a recommended lot.</div>
+</div>
+
+<table>
+  <thead><tr><th style="width:18%">Decision</th><th style="width:38%">When</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag t-allow">ALLOW</span></td><td>Valid permit or a visitor pass within its time window</td><td>Barrier opens; event saved</td></tr>
+    <tr><td><span class="tag t-deny">DENY</span></td><td>Revoked permit or unknown plate</td><td>Barrier stays closed; reason shown</td></tr>
+    <tr><td><span class="tag t-review">REVIEW</span></td><td>Plate unclear or almost matches a known plate</td><td>Sent to security with the photo; officer allows or denies</td></tr>
+    <tr><td><span class="tag t-inspect">INSPECT</span></td><td>Suspended or expired permit</td><td>Officer checks the car in person</td></tr>
+  </tbody>
+</table>
+
+<h3>Who uses it</h3>
+<table>
+  <thead><tr><th style="width:20%">User</th><th>What they get</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Driver</strong></td><td>Free spaces per lot and a recommended lot on a phone, without an account.</td></tr>
+    <tr><td><strong>Security officer</strong></td><td>A review queue with the photo for unclear cases; visitor passes.</td></tr>
+    <tr><td><strong>Administrator</strong></td><td>Vehicles, permits, staff accounts, gate camera set-up and the full activity log.</td></tr>
+  </tbody>
+</table>
+
+<h3>Value</h3>
+<div class="cards two">
+  <div class="card"><h4>For people</h4><ul><li>Drivers spend less time searching.</li><li>Valid permits enter faster; officers handle only exceptions.</li><li>Visitors are approved before they arrive.</li></ul></div>
+  <div class="card"><h4>For the university</h4><ul><li>Permit changes apply at the gate immediately.</li><li>Every decision is recorded for enforcement and planning.</li><li>A pilot costs about USD 40–60 in hardware.</li></ul></div>
+</div>
+
+<div class="callout keep">
+  <h3 style="margin-top:0">Why an information system, not a static website?</h3>
+  <p>A static website can only show fixed pages. This problem needs:</p>
+  <ul style="margin-bottom:0">
+    <li><strong>Shared live data:</strong> occupancy, permits and gate events change every minute and must be the same for everyone.</li>
+    <li><strong>Rules and transactions:</strong> each gate check applies permit, date and pass rules, then saves an event.</li>
+    <li><strong>Sign-in and roles:</strong> administrators, security and drivers see different things.</li>
+    <li><strong>Devices:</strong> the camera and sensors send data and get an answer in seconds.</li>
+    <li><strong>Audit trail:</strong> every decision, reviewer and time is stored.</li>
+  </ul>
+</div>
+
+<h2><span class="n">03</span>Literature and technology review</h2>
+
+<div class="source">
+  <h3>1 · Cruising for parking</h3>
+  <p class="cite">Shoup (2006), <em>Transport Policy</em></p>
+  <dl>
+    <dt>Key ideas</dt><dd>Drivers who cannot see free spaces cruise, causing delay and traffic. Across 16 studies, the search took 3.5 to 14 minutes.</dd>
+    <dt>Relevance</dt><dd>Shows the cost of not knowing where to park, which the driver view targets.</dd>
+    <dt>Limitations</dt><dd>Studies city streets and focuses on pricing; a campus uses permits, and the data is older.</dd>
+    <dt>Lesson</dt><dd>Showing availability before drivers arrive is a cheap way to cut search time when pricing is not an option.</dd>
+  </dl>
+</div>
+
+<div class="source">
+  <h3>2 · A survey of smart parking solutions</h3>
+  <p class="cite">Lin, Rivano &amp; Le Mouël (2017), <em>IEEE Transactions on Intelligent Transportation Systems</em></p>
+  <dl>
+    <dt>Key ideas</dt><dd>Reviews 2000–2016 research in three layers: information collection, system deployment and service dissemination.</dd>
+    <dt>Relevance</dt><dd>Gives this project its structure: camera and sensors, database and gate service, driver view.</dd>
+    <dt>Limitations</dt><dd>Broad and city-scale; it does not give a design for a small campus pilot.</dd>
+    <dt>Lesson</dt><dd>Build and test the three layers separately.</dd>
+  </dl>
+</div>
+
+<div class="source">
+  <h3>3 · Smart parking in IoT-enabled cities</h3>
+  <p class="cite">Al-Turjman &amp; Malekloo (2019), <em>Sustainable Cities and Society</em></p>
+  <dl>
+    <dt>Key ideas</dt><dd>Classifies systems by hardware and software design factors, stresses data interoperability and lists open issues.</dd>
+    <dt>Relevance</dt><dd>Supports low-cost IoT devices (ESP32) sending simple, well-defined messages to a central system.</dd>
+    <dt>Limitations</dt><dd>A survey; it does not measure one system, and assumes many operators sharing data.</dd>
+    <dt>Lesson</dt><dd>Define the message formats between devices and server early so hardware can change later.</dd>
+  </dl>
+</div>
+
+<div class="source">
+  <h3>4 · Automatic license plate recognition: a state-of-the-art review</h3>
+  <p class="cite">Du, Ibrahim, Shehata &amp; Badawy (2013), <em>IEEE Transactions on Circuits and Systems for Video Technology</em></p>
+  <dl>
+    <dt>Key ideas</dt><dd>Plate recognition as a pipeline: capture, find the plate, separate characters, recognize them. Parking access control is a named application.</dd>
+    <dt>Relevance</dt><dd>The gate service follows this pipeline, then applies the access rules.</dd>
+    <dt>Limitations</dt><dd>Written before modern deep-learning detectors; accuracies come from different datasets.</dd>
+    <dt>Lesson</dt><dd>Measure accuracy on our own photos, not published numbers.</dd>
+  </dl>
+</div>
+
+<div class="source">
+  <h3>5 · Real-time plate recognition with the YOLO detector</h3>
+  <p class="cite">Laroca et al. (2018), <em>International Joint Conference on Neural Networks</em></p>
+  <dl>
+    <dt>Key ideas</dt><dd>Uses YOLO to find plates and read characters; on a hard 4,500-frame dataset it reached a 78.33% recognition rate, beating the commercial systems tested.</dd>
+    <dt>Relevance</dt><dd>Justifies using a YOLO detector before OCR.</dd>
+    <dt>Limitations</dt><dd>About 1 in 5 plates was still misread, and real-time speed needed a GPU.</dd>
+    <dt>Lesson</dt><dd>Plan for errors: send unclear reads to a person instead of denying, and use a small model on CPU.</dd>
+  </dl>
+</div>
+
+<div class="source">
+  <h3>6 · Guidelines on processing personal data through video devices</h3>
+  <p class="cite">European Data Protection Board (2020), Guidelines 3/2019</p>
+  <dl>
+    <dt>Key ideas</dt><dd>Video that can identify people is personal data. State the purpose, inform people with signs, keep recordings only as long as needed, and secure them.</dd>
+    <dt>Relevance</dt><dd>Plate photos can identify a person, so the system must limit what it keeps and who sees it.</dd>
+    <dt>Limitations</dt><dd>Written for EU law; local law and university policy must be checked.</dd>
+    <dt>Lesson</dt><dd>Privacy by design: keep photos only for review cases, limit access by role, strip metadata and post a notice at the gate.</dd>
+  </dl>
+</div>
+
+<h3>Technologies chosen</h3>
+<table>
+  <thead><tr><th style="width:20%">Layer</th><th style="width:32%">Technology</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Devices</strong></td><td>ESP32-CAM, ESP32 (Arduino)</td><td>Cheap, built-in Wi-Fi, enough for one photo per car</td></tr>
+    <tr><td><strong>Plate reading</strong></td><td>OpenCV, YOLO (ONNX), EasyOCR</td><td>Open-source; runs on a laptop CPU</td></tr>
+    <tr><td><strong>Gate service</strong></td><td>Python, FastAPI</td><td>Clear API, input checks, easy testing</td></tr>
+    <tr><td><strong>Database</strong></td><td>Supabase (PostgreSQL, Auth, Storage)</td><td>Matches the ERD; sign-in, role security and private photo storage built in; free tier</td></tr>
+    <tr><td><strong>Web app</strong></td><td>React with Vite</td><td>One app for staff on desktop and drivers on phones</td></tr>
+  </tbody>
+</table>
+<p class="small">The October proposal listed MySQL. It was replaced by Supabase PostgreSQL because sign-in, role security and photo storage come built in, which means less custom code and less risk in one semester.</p>
+
+<h2><span class="n">04</span>Existing products compared</h2>
+<table class="compare">
+  <thead><tr><th style="width:13%"></th><th>Manual stickers (today)</th><th>T2 Systems Flex</th><th>Genetec AutoVu</th><th>This project</th></tr></thead>
+  <tbody>
+    <tr><td>Users</td><td>Guards, permit office, drivers</td><td>University parking offices, enforcement staff</td><td>Security and parking operators</td><td class="ours">Drivers, security, administrators</td></tr>
+    <tr><td>Functions</td><td>Look at sticker, open barrier by hand</td><td>Permit sales and management, plate-based virtual permits, enforcement, reports</td><td>Fixed cameras read plates; plate used as an access credential to open gates</td><td class="ours">Plate check, four decisions, review queue with photo, visitor passes, live occupancy, activity log</td></tr>
+    <tr><td>Advantages</td><td>No cost; human judgement</td><td>Mature; widely used at universities</td><td>Purpose-built cameras; enterprise access control</td><td class="ours">Very low cost; access, occupancy and driver guidance in one system</td></tr>
+    <tr><td>Limitations</td><td>Slow; no record; expired permits missed</td><td>Commercial, quote-based pricing; focused on permits, not driver guidance</td><td>Commercial hardware and licences; no driver view on its own</td><td class="ours">Prototype scale; accuracy not yet measured on real cars</td></tr>
+    <tr><td>Privacy and security</td><td>Little data; no audit trail</td><td>Data held by the vendor's cloud</td><td>Stores plate reads and images; retention set by operator</td><td class="ours">Photos only for review cases; private storage; role-based access</td></tr>
+  </tbody>
+</table>
+<div class="callout amber keep">
+  <strong>The gap we fill.</strong> Commercial products are complete but expensive and split across vendors (permits in one, cameras in another). The manual process is free but slow and leaves no record. This project shows that one low-cost, open-source system can connect gate access, permits, visitor passes, human review and driver availability, with privacy built in. A campus can test it as a pilot before signing a commercial contract.
+</div>
+
+<h2><span class="n">05</span>Feasibility this semester</h2>
+<div class="cards two">
+  <div class="card"><h4>Already working</h4><ul><li>Gate service, database and web app run end to end on a laptop and a phone.</li><li>ESP32-CAM takes a photo in about 1.5 s.</li><li>Gate decision in about 2.5 s; 39 automated tests pass.</li></ul></div>
+  <div class="card"><h4>Kept small on purpose</h4><ul><li>One model gate, two model lots, 12 use cases.</li><li>All software open-source or free tier.</li><li>Forecast is a should-have, so the core system does not depend on it.</li></ul></div>
+</div>
+
+<h2><span class="n">06</span>AI use and third-party assets</h2>
+<ul>
+  <li><strong>AI assistance:</strong> Claude (Anthropic) helped write and debug code (web app, gate service, SQL, camera firmware), helped compile this proposal from earlier deliverables, and helped check references. The student reviewed and tested everything and is responsible for the submitted work.</li>
+  <li><strong>Libraries and models:</strong> React, Vite, Supabase JS, FastAPI, Pydantic, httpx, OpenCV, Ultralytics YOLO, ONNX Runtime, EasyOCR, PyTorch, pytest; plate detector "license-plate-finetune-v1n" by morsetechlab (Hugging Face, AGPL-3.0); Espressif Arduino core for ESP32.</li>
+</ul>
+
+<h2 class="page-break"><span class="n">07</span>References</h2>
+<div class="refs">
+<p>Al-Turjman, F., &amp; Malekloo, A. (2019). Smart parking in IoT-enabled cities: A survey. <em>Sustainable Cities and Society, 49</em>, 101608. https://doi.org/10.1016/j.scs.2019.101608</p>
+<p>Du, S., Ibrahim, M., Shehata, M., &amp; Badawy, W. (2013). Automatic license plate recognition (ALPR): A state-of-the-art review. <em>IEEE Transactions on Circuits and Systems for Video Technology, 23</em>(2), 311–325. https://doi.org/10.1109/TCSVT.2012.2203741</p>
+<p>European Data Protection Board. (2020). <em>Guidelines 3/2019 on processing of personal data through video devices</em> (Version 2.0). https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-32019-processing-personal-data-through-video_en</p>
+<p>Genetec. (n.d.). <em>AutoVu automatic license plate recognition</em>. Retrieved November 30, 2026, from https://www.genetec.com/products/unified-security/autovu</p>
+<p>JaidedAI. (n.d.). <em>EasyOCR</em> [Computer software]. GitHub. https://github.com/JaidedAI/EasyOCR</p>
+<p>Laroca, R., Severo, E., Zanlorensi, L. A., Oliveira, L. S., Gonçalves, G. R., Schwartz, W. R., &amp; Menotti, D. (2018). A robust real-time automatic license plate recognition based on the YOLO detector. In <em>2018 International Joint Conference on Neural Networks (IJCNN)</em> (pp. 1–10). IEEE. https://doi.org/10.1109/IJCNN.2018.8489629</p>
+<p>Lin, T., Rivano, H., &amp; Le Mouël, F. (2017). A survey of smart parking solutions. <em>IEEE Transactions on Intelligent Transportation Systems, 18</em>(12), 3229–3253. https://doi.org/10.1109/TITS.2017.2685143</p>
+<p>Shoup, D. C. (2006). Cruising for parking. <em>Transport Policy, 13</em>(6), 479–486. https://doi.org/10.1016/j.tranpol.2006.05.005</p>
+<p>Supabase. (n.d.). <em>Row level security</em>. Supabase Docs. Retrieved November 30, 2026, from https://supabase.com/docs/guides/database/postgres/row-level-security</p>
+<p>T2 Systems. (n.d.). <em>Permits &amp; enforcement (T2 Flex)</em>. Retrieved November 30, 2026, from https://www.t2systems.com/flex/</p>
+<p>Ultralytics. (n.d.). <em>Ultralytics YOLO documentation</em>. https://docs.ultralytics.com</p>
+</div>
+
+</body>
+</html>
