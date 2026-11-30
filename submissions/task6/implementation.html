@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Front-End Implementation</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 2mm 0 4mm; }
+  .shots.three { grid-template-columns: 1fr 1fr 1fr; }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 2mm; }
+  figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.35; }
+  figcaption b { color: var(--deep); }
+  .wide img { border-radius: 2.5mm; }
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto; }
+  .cards pre { font-size: 7.2pt; padding: 3mm; }
+  pre { font-family: Consolas, monospace; font-size: 8pt; line-height: 1.4; background: #0f2a1f; color: #e3f1e8; padding: 3.5mm 4mm; border-radius: 2.5mm; white-space: pre-wrap; margin: 2mm 0 4mm; break-inside: avoid; }
+  pre .c { color: #8fc5a6; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  td code { font-size: 8pt; }
+  .mono td:first-child { font-family: Consolas, monospace; font-weight: 700; color: var(--deep); white-space: nowrap; }
+  .nowrap { white-space: nowrap; }
+  .ok { color: #17734f; font-weight: 800; }
+  .steps-j { font-size: 9pt; margin: 0 0 3mm 4.5mm; padding: 0; }
+  .steps-j li { margin-bottom: 1mm; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 6 · Week 9 · CLO 3</p>
+  <h1 class="cover-title">Front-End<br><span>Implementation</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: the storyboard screens built as a working React app on the live database, with validated forms, feedback states, keyboard and screen-reader support, and two demonstrated user journeys.</p>
+  <div class="plate"><div class="flag"></div><div class="num">S1–S11</div></div>
+  <p class="plate-cap">Every storyboard screen implemented · React 19 + Vite on Supabase</p>
+  <div class="cover-points">
+    <div><b>11</b>storyboard screens built</div>
+    <div><b>11</b>reusable components</div>
+    <div><b>3</b>viewports checked</div>
+    <div><b>3</b>journeys demonstrated</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>30 November 2026</div>
+  </div>
+</section>
+
+<!-- 01 SETUP -->
+<h2 class="first"><span class="n">01</span>Technology, structure and version control</h2>
+<p class="lead">The front end is a single-page React app. It talks directly to the Supabase database (with row-level security deciding what each role may read or change) and to the Python gate service for photo checks. No mock back end was needed: both services were already running, so every screen in this document shows real saved data. Test records use synthetic <code>TST-</code> plates only.</p>
+<table>
+  <thead><tr><th style="width:24%">Part</th><th style="width:22%">Choice</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>UI library</strong></td><td>React 19.3.1</td><td>Components match the storyboard's repeated pieces (header, plate box, decision tag); state per screen is simple.</td></tr>
+    <tr><td><strong>Build tool</strong></td><td>Vite 8.3.4</td><td>Fast dev server with live reload on port 3000; one command for a production build.</td></tr>
+    <tr><td><strong>Data and sign-in</strong></td><td>Supabase JS 2.118.0</td><td>Email/password sign-in and database access; the browser holds only the publishable key.</td></tr>
+    <tr><td><strong>Gate checks</strong></td><td>FastAPI service (Python)</td><td>Reads the plate from the photo and applies the permit rules (Section 07 contract).</td></tr>
+    <tr><td><strong>Navigation</strong></td><td>Hash routes (<code>#/passes</code>)</td><td>Each screen has its own address, so Back, refresh and bookmarks work without a router library.</td></tr>
+    <tr><td><strong>Styling</strong></td><td>One plain CSS file</td><td>Shared colour tokens; tables turn into labelled cards below 760 px.</td></tr>
+    <tr><td><strong>Version control</strong></td><td>Git, branch <code>main</code></td><td>Secrets (<code>.env</code>, <code>.env.local</code>, the camera's Wi-Fi header) are listed in <code>.gitignore</code> and were checked before the first commit.</td></tr>
+  </tbody>
+</table>
+
+<div class="cards" style="grid-template-columns:1fr 1fr">
+<div class="card">
+<h4>Folder structure</h4>
+<pre>app/src/
+  App.jsx            <span class="c"># sign-in, top bar</span>
+  components/ui.jsx  <span class="c"># shared parts</span>
+  lib/routes.js      <span class="c"># tabs per role</span>
+  lib/format.js      <span class="c"># dates, plates</span>
+  screens/*.jsx      <span class="c"># one per screen</span>
+  styles.css
+python/              <span class="c"># gate service</span>
+database/            <span class="c"># SQL scripts</span>
+hardware/            <span class="c"># camera sketch</span>
+submissions/         <span class="c"># course PDFs</span></pre>
+</div>
+<div class="card">
+<h4>Reproducible demo</h4>
+<pre><span class="c"># 1. web app (Node 20.19+)</span>
+cd app
+copy .env.example .env.local
+<span class="c">#   add Supabase URL + publishable key</span>
+npm install
+npm start   <span class="c"># localhost:3000</span>
+
+<span class="c"># 2. gate service (for Gate checks)</span>
+cd python
+copy .env.example .env
+<span class="c">#   add Supabase URL + secret key</span>
+.venv\Scripts\python -m uvicorn
+    app.main:app --port 8000</pre>
+<p class="small">Without a camera, set <code>MOCK_CAMERA=true</code> in <code>python/.env</code> and use <code>http://localhost:8000/mock-camera/capture?plate=TST-9001</code> as the Gate snapshot URL, or switch on Demo mode (nothing saved). <code>npm run build</code> passes.</p>
+</div>
+</div>
+<p><strong>Repository:</strong> <span id="repo">link added on upload</span></p>
+
+<!-- 02 COMPONENTS -->
+<h2><span class="n">02</span>Reusable components</h2>
+<p class="lead">Shared pieces live in <code>components/ui.jsx</code>, so every screen looks and behaves the same way. The worked example's Header, FormField and StatusBadge map to PageHeader, FormField and DecisionTag here.</p>
+<table class="mono split">
+  <thead><tr><th style="width:20%">Component</th><th>What it does</th><th style="width:24%">Used on</th></tr></thead>
+  <tbody>
+    <tr><td>PageHeader</td><td>Eyebrow, title, optional count badge, subtitle and action buttons at the top of each screen.</td><td>S2, S4, S6, S8–S11</td></tr>
+    <tr><td>FormField</td><td>Label, control, hint and error message. Links them with <code>htmlFor</code>, <code>aria-invalid</code> and <code>aria-describedby</code> so a screen reader reads all three together.</td><td>S9, S10, S11 forms</td></tr>
+    <tr><td>DecisionTag</td><td>ALLOW / DENY / REVIEW / INSPECT as a word inside a coloured tag (not colour alone).</td><td>S5, S6, S7, S8</td></tr>
+    <tr><td>PlateBox</td><td>A plate drawn like a number plate, so plates stand out in tables.</td><td>S5–S10</td></tr>
+    <tr><td>LoadingState</td><td>Spinner with a sentence ("Loading visitor passes…").</td><td>Every list</td></tr>
+    <tr><td>EmptyState</td><td>Plain message when a list has nothing to show ("No visitor passes are active right now.").</td><td>Every list</td></tr>
+    <tr><td>ErrorBanner</td><td>Error title, the reason and a <em>Try again</em> button; announced with <code>role="alert"</code>.</td><td>Every list</td></tr>
+    <tr><td>SuccessLine</td><td>Green confirmation after a save; announced with <code>role="status"</code>.</td><td>S9, S10</td></tr>
+    <tr><td>Toast</td><td>Short message that floats above the page ("Decision saved · Gate opening").</td><td>S6, S7</td></tr>
+    <tr><td>ConfirmBox</td><td>In-page "are you sure?" box for deletes.</td><td>S6, S7</td></tr>
+    <tr><td>RefreshButton</td><td>Reload button that shows "Refreshing…" and locks while working.</td><td>S2, S6</td></tr>
+  </tbody>
+</table>
+<p class="small">Helpers: <code>tabsForRole()</code> decides which tabs each role sees; <code>normalizePlate()</code> trims and capitalises plates; <code>focusFirstError()</code> moves the keyboard to the first field with an error.</p>
+
+<!-- 03 SCREENS -->
+<h2><span class="n">03</span>Storyboard screens</h2>
+<table>
+  <thead><tr><th style="width:7%">ID</th><th style="width:22%">Screen</th><th style="width:21%">File</th><th>Built as in the storyboard</th></tr></thead>
+  <tbody>
+    <tr><td><b>S1</b></td><td>Sign in</td><td><code>App.jsx</code></td><td><span class="ok">✔</span> Email and password, error in plain words, no public sign-up, driver link; password reset page</td></tr>
+    <tr><td><b>S2</b></td><td>Parking overview</td><td><code>Overview.jsx</code></td><td><span class="ok">✔</span> Free spaces, lots and recommended lot; tabs by role</td></tr>
+    <tr><td><b>S3</b></td><td>Driver availability</td><td><code>Driver.jsx</code></td><td><span class="ok">✔</span> No sign-in, phone layout, "Go to Lot A", refresh</td></tr>
+    <tr><td><b>S4</b></td><td>Gate camera</td><td><code>Gate.jsx</code></td><td><span class="ok">✔</span> Capture and check, camera settings, device camera, Demo mode</td></tr>
+    <tr><td><b>S5</b></td><td>Gate result</td><td><code>Gate.jsx</code></td><td><span class="ok">✔</span> Decision, reason and step-by-step timeline</td></tr>
+    <tr><td><b>S6</b></td><td>Review queue</td><td><code>ReviewQueue.jsx</code></td><td><span class="ok">✔</span> Oldest first, photo, confidence, reason; admin delete</td></tr>
+    <tr><td><b>S7</b></td><td>Review decision</td><td><code>ReviewDecision.jsx</code></td><td><span class="ok">✔</span> Photo, plate correction, possible match, note, Allow/Deny</td></tr>
+    <tr><td><b>S8</b></td><td>Gate activity</td><td><code>Activity.jsx</code></td><td><span class="ok">✔</span> Filter by result and period; refreshes itself</td></tr>
+    <tr><td><b>S9</b></td><td>Visitor passes + form</td><td><code>VisitorPasses.jsx</code></td><td><span class="ok">✔</span> Active/All, New pass, Extend offer for an existing pass</td></tr>
+    <tr><td><b>S10</b></td><td>Parking permits</td><td><code>Permits.jsx</code></td><td><span class="ok">✔</span> Search, add vehicle and permit, suspend, reactivate, cancel</td></tr>
+    <tr><td><b>S11</b></td><td>Staff accounts</td><td><code>Staff.jsx</code></td><td><span class="ok">✔</span> Roles, active/inactive, cannot remove own access</td></tr>
+  </tbody>
+</table>
+
+<!-- 04 FORMS -->
+<h2 class="page"><span class="n">04</span>Forms, validation and feedback</h2>
+<p class="lead">Every form checks its input before anything is sent. Each error is written under its own field, the field turns red, the error is linked to the field for screen readers, and the keyboard jumps to the first problem. Saving locks the button and changes its label; success and failure are both written out.</p>
+<table>
+  <thead><tr><th style="width:15%">Form</th><th style="width:37%">Rules checked</th><th>Error text (examples)</th><th style="width:20%">On success</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sign in</strong> S1</td><td>Email format, both fields required; wrong login</td><td>"Wrong email or password. Please try again."</td><td>Opens Overview with the role's tabs</td></tr>
+    <tr><td><strong>New visitor pass</strong> S9</td><td>Plate required, 2–16 letters/digits/spaces/dashes; start and end required; end after start; plate with a current pass</td><td>"Enter the visitor's plate number, for example TST-9001." · "The end time must be after the start time."</td><td>"Visitor pass for TST 9001 saved." and the pass in the list; or an Extend offer</td></tr>
+    <tr><td><strong>Add vehicle</strong> S10</td><td>Plate required and valid; already registered</td><td>"Enter a plate number, for example TST-1274."</td><td>"TST-1274 added. Add its permit below."</td></tr>
+    <tr><td><strong>Add permit</strong> S10</td><td>Both dates required; end on or after start</td><td>"The end date must be on or after the start date."</td><td>Permit appears under the vehicle</td></tr>
+    <tr><td><strong>Add staff</strong> S11</td><td>User ID present and in UUID form; name required (≤ 120); login exists; not already staff</td><td>"No login with this ID exists yet. Create or invite the user in Supabase first."</td><td>New row in the staff list</td></tr>
+    <tr><td><strong>Review decision</strong> S7</td><td>Already decided by someone else</td><td>"Another officer already decided this case"; read-only "Already decided" view</td><td>"Decision saved · Gate opening", back to the queue</td></tr>
+    <tr><td><strong>Set new password</strong></td><td>At least 8 characters; both match</td><td>"The two passwords do not match."</td><td>Signed in</td></tr>
+  </tbody>
+</table>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="card"><h4>Loading</h4><p class="small">Every list shows a spinner and a sentence while it loads. Buttons read "Saving…", "Checking…", "Refreshing…" and cannot be pressed twice.</p></div>
+  <div class="card"><h4>Empty</h4><p class="small">Each list says why it is empty: "No visitor passes are active right now.", "No vehicle matches "TST-1"."</p></div>
+  <div class="card"><h4>Errors</h4><p class="small">Database or network failures show what went wrong and a Try again button. The camera has its own "Camera not reachable" banner.</p></div>
+</div>
+
+<!-- 05 ACCESSIBILITY -->
+<h2><span class="n">05</span>Accessibility and responsive layout</h2>
+<table>
+  <thead><tr><th style="width:22%">Area</th><th>What was built or fixed for this task</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Labels</strong></td><td>Every input has a visible label tied to it. Icon-only and repeated buttons have names: "Open review for TST-2233", "Select TST-9001".</td></tr>
+    <tr><td><strong>Keyboard</strong></td><td>Everything works with Tab, Enter and Space. A <em>Skip to main content</em> link appears on the first Tab. New: a 3 px green focus ring on every link, button and field (the old ring on inputs was almost invisible).</td></tr>
+    <tr><td><strong>Contrast</strong></td><td>Grey help text measured 3.5:1 and hints 2.9:1, below the WCAG AA 4.5:1 minimum. Both were darkened to 5.2:1 and 4.6:1. Error text is 6.1:1 and success text 7.4:1.</td></tr>
+    <tr><td><strong>Error text</strong></td><td>Says what is wrong and how to fix it, next to the field, with a ⚠ symbol so it does not rely on red alone.</td></tr>
+    <tr><td><strong>Screen readers</strong></td><td>Errors use <code>role="alert"</code>, confirmations <code>role="status"</code>; progress bars, filter chips and toggles expose their state (<code>aria-valuenow</code>, <code>aria-pressed</code>, <code>aria-expanded</code>); the current tab has <code>aria-current="page"</code>.</td></tr>
+    <tr><td><strong>Motion</strong></td><td>Animations are switched off when the system asks for reduced motion.</td></tr>
+    <tr><td><strong>Viewports</strong></td><td>Checked at 375 × 812 (phone), 768 × 1024 (tablet) and 1280 × 800 (laptop): no sideways scrolling of the page; tables become labelled cards on phones; the tab bar scrolls on its own.</td></tr>
+  </tbody>
+</table>
+<div class="shots three">
+  <figure><img src="shots/m-driver.jpg" alt="Driver view on a phone"><figcaption><b>S3 on a phone (375 px).</b> Large tap targets; no sign-in.</figcaption></figure>
+  <figure><img src="shots/m-passes.jpg" alt="Visitor passes on a phone"><figcaption><b>S9 on a phone.</b> The table becomes a labelled card.</figcaption></figure>
+  <figure><img src="shots/m-validation.jpg" alt="New pass form errors on a phone"><figcaption><b>S9 form on a phone.</b> Error under the field, field outlined in red.</figcaption></figure>
+</div>
+<figure class="wide"><img src="shots/k-focus.jpg" alt="Keyboard focus ring on the Gate tab" style="width:70%"><figcaption><b>Keyboard focus.</b> After pressing Tab four times the Gate tab has a clear green ring (skip link, logo, Overview, Gate).</figcaption></figure>
+
+<!-- 06 JOURNEYS -->
+<h2 class="page"><span class="n">06</span>Demonstrated user journeys</h2>
+<p class="lead">Both journeys were run end to end on 30 November 2026 against the live database and gate service, following Journeys 1 and 2 of the Task 2 storyboard. Gate photos in the review screens are blurred in this document for privacy.</p>
+
+<h3>Journey 1 · A visitor arrives with a pass made in advance (S9 → S4/S5 → S8)</h3>
+<ol class="steps-j">
+  <li>The host opens <b>Visitor passes → New pass</b>, leaves the plate empty and sets the end before the start. Save shows both errors under their fields and moves the cursor to the plate.</li>
+  <li>The host types <code>tst 9001</code> and fixes the end time. Save confirms "Visitor pass for TST 9001 saved." and the pass is listed as Active, host "You".</li>
+  <li>At the gate, <b>Capture and check</b> reads TST-9001 at 100% confidence. The service matches it to the pass even though one is written with a dash and one with a space: <b>ALLOW</b> "Plate matches a valid visitor pass".</li>
+  <li><b>Activity</b> lists the Allow with time, plate, reason and lot.</li>
+</ol>
+<div class="shots">
+  <figure><img src="shots/j1-1-validation.jpg" alt="New visitor pass form with two errors"><figcaption><b>1 · Validation.</b> Empty plate and end before start.</figcaption></figure>
+  <figure><img src="shots/j1-2-saved.jpg" alt="Visitor pass saved"><figcaption><b>2 · Confirmation.</b> Success line and the new active pass.</figcaption></figure>
+  <figure><img src="shots/j1-3-gate-allow.jpg" alt="Gate check result ALLOW"><figcaption><b>3 · Gate result.</b> ALLOW with the reason and every step in the timeline.</figcaption></figure>
+  <figure><img src="shots/j1-4-activity.jpg" alt="Activity list with the allow"><figcaption><b>4 · Record.</b> The decision is saved and searchable.</figcaption></figure>
+</div>
+
+<h3 style="break-before:page;margin-top:0">Journey 2 · An unclear plate is decided by a person (S6 → S7 → S8)</h3>
+<ol class="steps-j">
+  <li><b>Reviews</b> shows four checks waiting, oldest first. The top one is TST-1274, read at 68% (below the 70% threshold): "Plate read was unclear".</li>
+  <li>The case shows the photo, the editable plate and "Possible match: TST-1274 · staff permit valid until Sep 2027". The reviewer adds the note "Plate dirty; matched by permit sticker." and presses <b>Allow</b>.</li>
+  <li>"Decision saved · Gate opening" appears, the case leaves the queue (4 → 3), and Activity shows "Plate read was unclear → allowed by Initial".</li>
+</ol>
+<div class="shots three">
+  <figure><img src="shots/j2-1-queue.jpg" alt="Review queue with four cases"><figcaption><b>1 · Queue.</b> Photos blurred here.</figcaption></figure>
+  <figure><img src="shots/j2-2-decision.jpg" alt="Review decision screen"><figcaption><b>2 · Decision screen.</b> Photo blurred here.</figcaption></figure>
+  <figure><img src="shots/j2-3-activity.jpg" alt="Activity showing the reviewed decision"><figcaption><b>3 · Record.</b> Bottom row: allowed by the reviewer.</figcaption></figure>
+</div>
+<p class="small"><b>Journey 3 (driver, short):</b> the phone screen in Section 05 shows "Go to Lot A · 27 of 50 spaces free" with Lot B at 9 free, and a Refresh button with the update time.</p>
+
+<!-- 07 DIFFERENCES + API -->
+<h2 class="page"><span class="n">07</span>Differences from the storyboard, and API contract</h2>
+<table>
+  <thead><tr><th style="width:27%">Storyboard (Task 2)</th><th style="width:30%">Built</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td>Errors "next to the form"</td><td>Each error under its own field, linked to it; focus moves to the first error</td><td>Easier to find and fix, and screen readers announce the error with the field.</td></tr>
+    <tr><td>Journey 1: the host signs in with a Staff account</td><td>Journeys recorded with the Admin account</td><td>Admin sees the same Visitor passes and Reviews screens. The Staff limit (Overview and Visitor passes only) is enforced by <code>tabsForRole()</code> and by the database's row-level security.</td></tr>
+    <tr><td>Journey 3: "Lot B 9 free (amber)"</td><td>Lot B at 9 of 50 stays green</td><td>The storyboard's own rule is "15% or fewer free turn amber" (8 of 50). 9 free is 18%, so the example was inconsistent; the app follows the rule.</td></tr>
+    <tr><td>Gate tested with the ESP32-CAM, this device's camera or Demo mode</td><td>Plus a <b>mock camera</b> in the gate service</td><td>Serves synthetic TST- plate photos so a real check (read, rules, saved record) can be shown without the hardware.</td></tr>
+    <tr><td>Plates compared as typed</td><td>"TST 9001" and "TST-9001" match</td><td>Hosts type plates differently from how the camera reads them; spaces and dashes are ignored when matching a single known plate.</td></tr>
+    <tr><td>Review photo "kept privately"</td><td>Photo deleted once the review is decided, or after 30 days</td><td>Minimal data (Task 5 security review): the photo is only needed until a person decides.</td></tr>
+    <tr><td>"Decision saved" message</td><td>Shown for 2.5 s, then back to the queue</td><td>Long enough to read; the officer returns to the next case without an extra click.</td></tr>
+    <tr><td>Not in the storyboard</td><td>Skip link, stronger focus ring, darker grey text</td><td>Keyboard and contrast checks for this task (Section 05).</td></tr>
+  </tbody>
+</table>
+
+<h3>Gate service contract (documented API)</h3>
+<table class="mono">
+  <thead><tr><th style="width:27%">Endpoint</th><th>Request</th><th style="width:38%">Response</th></tr></thead>
+  <tbody>
+    <tr><td>POST /check-permission</td><td>Multipart: <code>image</code> (JPEG, ≤ 8 MB), optional <code>lot_id</code>; header <code>Authorization: Bearer &lt;user token&gt;</code> (admin)</td><td>JSON: <code>decision</code> (allow · deny · review · inspect), <code>plate_number</code>, <code>confidence</code> 0–1, <code>decision_reason</code>, <code>gate_event_id</code>, <code>read_millis</code></td></tr>
+    <tr><td>POST /check-plate</td><td>JSON: <code>plate_number</code>, <code>confidence</code>, optional <code>lot_id</code> (testing without a photo)</td><td>Same as above</td></tr>
+    <tr><td>GET /health</td><td>—</td><td><code>status</code>, <code>database</code>, <code>plate_reader</code></td></tr>
+    <tr><td>GET /mock-camera/capture</td><td>Optional <code>?plate=TST-9001</code>; only when <code>MOCK_CAMERA=true</code></td><td>A synthetic test photo (JPEG)</td></tr>
+  </tbody>
+</table>
+<p class="small">Errors: 400 bad photo or lot, 401/403 not signed in or not admin, 413 photo too large, 502 database unreachable, 503 plate reader or database connection not set up; the Gate screen shows each as a plain message. Screens read and write the Supabase tables listed in the Task 5 data dictionary (for example S9 uses <code>visitor_passes</code>, S6–S7 use <code>gate_events</code> and <code>security_reviews</code>).</p>
+
+<!-- 08 TEAM -->
+<h2><span class="n">08</span>Team, sources and AI use</h2>
+<table>
+  <thead><tr><th style="width:30%">Team member</th><th>Contribution</th></tr></thead>
+  <tbody><tr><td><strong>Majed Abdelhadi</strong><br>12234947</td><td>Sole member: front-end design and build, screen-to-storyboard mapping, validation rules, accessibility checks, running both journeys and the gate service, and this document.</td></tr></tbody>
+</table>
+<div class="refs">
+<p>W3C. (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em> (contrast 1.4.3, focus visible 2.4.7, error identification 3.3.1). https://www.w3.org/TR/WCAG22/</p>
+<p>Meta Open Source. (2026). <em>React documentation.</em> https://react.dev</p>
+<p>Supabase. (2026). <em>JavaScript client and Auth documentation.</em> https://supabase.com/docs</p>
+<p>Libraries (licences): React and React DOM (MIT), Vite (MIT), @supabase/supabase-js (MIT); gate service: FastAPI (MIT), OpenCV (Apache 2.0), EasyOCR (Apache 2.0), Ultralytics YOLO (AGPL-3.0). No third-party images or icon sets; plate photos are synthetic test images.</p>
+</div>
+<div class="callout"><strong>AI use.</strong> Claude (Anthropic) helped write and review parts of the front-end code (including the FormField component and the accessibility fixes in this task), ran the screens in a browser to take the screenshots, and laid out this document. The student chose the design, checked each screen against the storyboard, ran both journeys and is responsible for the content.</div>
+
+</body>
+</html>
