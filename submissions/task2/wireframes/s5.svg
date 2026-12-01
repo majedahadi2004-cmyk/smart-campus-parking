@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">#/gate  (after Capture and check)</text>
+<rect x="10" y="20" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="14.5" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="middle">P</text>
+<text x="23" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="start">Campus Parking</text>
+<text x="103.4" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Overview</text>
+<rect x="124.8" y="19" width="22.4" height="11" rx="5" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="136.0" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Gate</text>
+<text x="166.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Reviews</text>
+<text x="204.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Activity</text>
+<text x="255.39999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Visitor passes</text>
+<text x="304.2" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Permits</text>
+<text x="336.79999999999995" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Staff</text>
+<text x="390" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="end">Sign out</text>
+<path d="M0.5 35H399.5" stroke="#d9ddda"/>
+<text x="12" y="48" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">GATE CAMERA</text>
+<text x="12" y="61" font-size="12" font-weight="800" fill="#4a4f4c" text-anchor="start">Gate checks</text>
+<rect x="12" y="70" width="220" height="182" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<rect x="20" y="78" width="204" height="70" rx="3" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<path d="M20 78L224 148M224 78L20 148" stroke="#d9ddda" stroke-width="1"/>
+<text x="122.0" y="115.5" font-size="6.5" font-weight="600" fill="#9aa19d" text-anchor="middle">camera feed</text>
+<rect x="20" y="154" width="80" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="60.0" y="163.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Capture and check</text>
+<text x="20" y="182" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="start">✔ Decision: [ALLOW] · barrier opening</text>
+<rect x="20" y="190" width="204" height="40" rx="4" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<rect x="20" y="190" width="4" height="40" fill="#4a4f4c"/>
+<rect x="30" y="198" width="39.6" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="49.8" y="204.4" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">DECISION</text>
+<rect x="80" y="197" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="97.0" y="204.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<text x="122" y="204" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="start">Reason in plain words</text>
+<rect x="122" y="212" width="80" height="4" rx="2" fill="#d9ddda"/>
+<text x="20" y="244" font-size="5.5" font-weight="700" fill="#9aa19d" text-anchor="start">ALLOW · DENY · REVIEW · INSPECT</text>
+<rect x="240" y="70" width="150" height="182" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="248" y="82" font-size="7" font-weight="800" fill="#4a4f4c" text-anchor="start">Photo check timeline</text>
+<circle cx="252" cy="98" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<path d="M252 102V117" stroke="#d9ddda"/>
+<text x="260" y="100" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Photo requested</text>
+<text x="382" y="100" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+<circle cx="252" cy="120" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<path d="M252 124V139" stroke="#d9ddda"/>
+<text x="260" y="122" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Photo captured</text>
+<text x="382" y="122" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+<circle cx="252" cy="142" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<path d="M252 146V161" stroke="#d9ddda"/>
+<text x="260" y="144" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Sent for check</text>
+<text x="382" y="144" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+<circle cx="252" cy="164" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<path d="M252 168V183" stroke="#d9ddda"/>
+<text x="260" y="166" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Plate read · ##%</text>
+<text x="382" y="166" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+<circle cx="252" cy="186" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<path d="M252 190V205" stroke="#d9ddda"/>
+<text x="260" y="188" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Decision + reason</text>
+<text x="382" y="188" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+<circle cx="252" cy="208" r="3.5" fill="#fff" stroke="#4a4f4c"/>
+<text x="260" y="210" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Event recorded</text>
+<text x="382" y="210" font-size="5" font-weight="400" fill="#9aa19d" text-anchor="end">time</text>
+</svg>

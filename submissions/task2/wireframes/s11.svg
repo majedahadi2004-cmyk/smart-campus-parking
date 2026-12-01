@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">#/staff</text>
+<rect x="10" y="20" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="14.5" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="middle">P</text>
+<text x="23" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="start">Campus Parking</text>
+<text x="103.4" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Overview</text>
+<text x="136.0" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Gate</text>
+<text x="166.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Reviews</text>
+<text x="204.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Activity</text>
+<text x="255.39999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Visitor passes</text>
+<text x="304.2" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Permits</text>
+<rect x="323.79999999999995" y="19" width="26.0" height="11" rx="5" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="336.79999999999995" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Staff</text>
+<text x="390" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="end">Sign out</text>
+<path d="M0.5 35H399.5" stroke="#d9ddda"/>
+<text x="12" y="48" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">ADMINISTRATION</text>
+<text x="12" y="61" font-size="12" font-weight="800" fill="#4a4f4c" text-anchor="start">Staff accounts</text>
+<rect x="336" y="53" width="54" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="363.0" y="62.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Add staff</text>
+<rect x="12" y="74" width="378" height="48" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="20" y="87" font-size="8" font-weight="800" fill="#4a4f4c" text-anchor="start">Add staff  (form, S11·F)</text>
+<text x="20" y="94" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">User ID</text>
+<rect x="20" y="97" width="130" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="24" y="106" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">from the Users list</text>
+<text x="158" y="94" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Name</text>
+<rect x="158" y="97" width="110" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="276" y="94" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="276" y="97" width="60" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<rect x="342" y="97" width="40" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="362.0" y="106.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Add</text>
+<rect x="12" y="130" width="378" height="112" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="17" y="138" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">NAME</text>
+<text x="109.71698113207547" y="138" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">USER ID</text>
+<text x="181.03773584905662" y="138" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">ROLE</text>
+<text x="252.35849056603774" y="138" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">ACCESS</text>
+<text x="316.54716981132077" y="138" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start"></text>
+<line x1="12" y1="142" x2="390" y2="142" stroke="#d9ddda"/>
+<rect x="17" y="150.0" width="60.701886792452825" height="4" rx="2" fill="#d9ddda"/>
+<rect x="109.71698113207547" y="150.0" width="45.724528301886785" height="4" rx="2" fill="#d9ddda"/>
+<rect x="181.03773584905662" y="146.0" width="46" height="12" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="185.03773584905662" y="154.0" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="252.35849056603774" y="147.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="267.95849056603777" y="153.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="316.54716981132077" y="146.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="341.54716981132077" y="154.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Set inactive</text>
+<line x1="12" y1="162" x2="390" y2="162" stroke="#d9ddda"/>
+<rect x="17" y="170.0" width="60.701886792452825" height="4" rx="2" fill="#d9ddda"/>
+<rect x="109.71698113207547" y="170.0" width="45.724528301886785" height="4" rx="2" fill="#d9ddda"/>
+<rect x="181.03773584905662" y="166.0" width="46" height="12" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="185.03773584905662" y="174.0" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="252.35849056603774" y="167.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="267.95849056603777" y="173.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="316.54716981132077" y="166.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="341.54716981132077" y="174.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Set inactive</text>
+<line x1="12" y1="182" x2="390" y2="182" stroke="#d9ddda"/>
+<rect x="17" y="190.0" width="60.701886792452825" height="4" rx="2" fill="#d9ddda"/>
+<rect x="109.71698113207547" y="190.0" width="45.724528301886785" height="4" rx="2" fill="#d9ddda"/>
+<rect x="181.03773584905662" y="186.0" width="46" height="12" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="185.03773584905662" y="194.0" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="252.35849056603774" y="187.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="267.95849056603777" y="193.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="316.54716981132077" y="186.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="341.54716981132077" y="194.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Set inactive</text>
+<line x1="12" y1="202" x2="390" y2="202" stroke="#d9ddda"/>
+<rect x="17" y="210.0" width="60.701886792452825" height="4" rx="2" fill="#d9ddda"/>
+<rect x="109.71698113207547" y="210.0" width="45.724528301886785" height="4" rx="2" fill="#d9ddda"/>
+<rect x="181.03773584905662" y="206.0" width="46" height="12" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="185.03773584905662" y="214.0" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="252.35849056603774" y="207.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="267.95849056603777" y="213.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="316.54716981132077" y="206.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="341.54716981132077" y="214.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Set inactive</text>
+<line x1="12" y1="222" x2="390" y2="222" stroke="#d9ddda"/>
+<rect x="17" y="230.0" width="60.701886792452825" height="4" rx="2" fill="#d9ddda"/>
+<rect x="109.71698113207547" y="230.0" width="45.724528301886785" height="4" rx="2" fill="#d9ddda"/>
+<rect x="181.03773584905662" y="226.0" width="46" height="12" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="185.03773584905662" y="234.0" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="start">Role ▾</text>
+<rect x="252.35849056603774" y="227.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="267.95849056603777" y="233.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="316.54716981132077" y="226.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="341.54716981132077" y="234.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Set inactive</text>
+<text x="12" y="252" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">Own row: role and access locked (cannot remove your own access)</text>
+</svg>

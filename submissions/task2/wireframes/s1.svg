@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">campus-parking / sign in</text>
+<rect x="10" y="40" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="30" y="62" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">SMART CAMPUS PARKING</text>
+<text x="30" y="75" font-size="12" font-weight="800" fill="#4a4f4c" text-anchor="start">Welcome back</text>
+<rect x="30" y="82" width="120" height="4" rx="2" fill="#d9ddda"/>
+<rect x="30" y="90" width="90" height="4" rx="2" fill="#d9ddda"/>
+<text x="30" y="106" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Email</text>
+<rect x="30" y="109" width="150" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="34" y="118" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">you@campus.edu</text>
+<text x="30" y="132" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Password</text>
+<rect x="30" y="135" width="150" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="34" y="144" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">••••••••</text>
+<rect x="30" y="158" width="150" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="105.0" y="167.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Sign in</text>
+<text x="30" y="184" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">Accounts are created by an administrator.</text>
+<text x="30" y="196" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Driver view: where to park now →</text>
+<rect x="210" y="20" width="182" height="232" rx="3" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<path d="M210 20L392 252M392 20L210 252" stroke="#d9ddda" stroke-width="1"/>
+<text x="301.0" y="138.5" font-size="6.5" font-weight="600" fill="#9aa19d" text-anchor="middle">illustration / tagline</text>
+</svg>

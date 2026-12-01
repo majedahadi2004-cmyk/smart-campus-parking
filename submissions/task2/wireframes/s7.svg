@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">#/reviews/:id</text>
+<rect x="10" y="20" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="14.5" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="middle">P</text>
+<text x="23" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="start">Campus Parking</text>
+<text x="103.4" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Overview</text>
+<text x="136.0" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Gate</text>
+<rect x="150.2" y="19" width="33.2" height="11" rx="5" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="166.79999999999998" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Reviews</text>
+<text x="204.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Activity</text>
+<text x="255.39999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Visitor passes</text>
+<text x="304.2" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Permits</text>
+<text x="336.79999999999995" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Staff</text>
+<text x="390" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="end">Sign out</text>
+<path d="M0.5 35H399.5" stroke="#d9ddda"/>
+<text x="12" y="48" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">← Back to reviews</text>
+<rect x="12" y="56" width="190" height="196" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<rect x="20" y="64" width="174" height="130" rx="3" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<path d="M20 64L194 194M194 64L20 194" stroke="#d9ddda" stroke-width="1"/>
+<text x="107.0" y="131.5" font-size="6.5" font-weight="600" fill="#9aa19d" text-anchor="middle">gate photo</text>
+<text x="20" y="206" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">Captured time · camera · lot</text>
+<rect x="20" y="214" width="76" height="14" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="58.0" y="223.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Delete this check</text>
+<rect x="210" y="56" width="180" height="196" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="218" y="72" font-size="9" font-weight="800" fill="#4a4f4c" text-anchor="start">Review gate check</text>
+<rect x="330" y="65" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="345.6" y="71.4" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">REVIEW</text>
+<rect x="218" y="80" width="90" height="4" rx="2" fill="#d9ddda"/>
+<text x="218" y="96" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Plate read (edit if needed)</text>
+<rect x="218" y="99" width="164" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="222" y="108" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">ABC 123</text>
+<text x="218" y="126" font-size="6" font-weight="400" fill="#4a4f4c" text-anchor="start">Read confidence</text>
+<text x="382" y="126" font-size="7" font-weight="800" fill="#4a4f4c" text-anchor="end">##%</text>
+<rect x="218" y="132" width="164" height="16" rx="3" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="224" y="142.5" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="start">Possible match: plate · permit · valid until</text>
+<text x="218" y="160" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Note</text>
+<rect x="218" y="164" width="164" height="34" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="222" y="174" font-size="5.8" font-weight="400" fill="#9aa19d" text-anchor="start">Why you decided…</text>
+<rect x="218" y="208" width="80" height="18" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="258.0" y="219.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Allow</text>
+<rect x="302" y="208" width="80" height="18" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="342.0" y="219.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Deny</text>
+<text x="218" y="240" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">Already decided → read-only</text>
+</svg>

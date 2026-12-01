@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">#/passes</text>
+<rect x="10" y="20" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="14.5" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="middle">P</text>
+<text x="23" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="start">Campus Parking</text>
+<text x="103.4" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Overview</text>
+<text x="136.0" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Gate</text>
+<text x="166.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Reviews</text>
+<text x="204.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Activity</text>
+<rect x="226.2" y="19" width="58.4" height="11" rx="5" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="255.39999999999998" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Visitor passes</text>
+<text x="304.2" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Permits</text>
+<text x="336.79999999999995" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Staff</text>
+<text x="390" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="end">Sign out</text>
+<path d="M0.5 35H399.5" stroke="#d9ddda"/>
+<text x="12" y="48" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">VISITORS</text>
+<text x="12" y="61" font-size="12" font-weight="800" fill="#4a4f4c" text-anchor="start">Visitor passes</text>
+<rect x="270" y="54" width="30" height="12" rx="6" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="285" y="62" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Active</text>
+<rect x="304" y="54" width="22" height="12" rx="6" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="315" y="62" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">All</text>
+<rect x="332" y="53" width="58" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="361.0" y="62.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">New pass</text>
+<rect x="12" y="74" width="378" height="78" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="20" y="88" font-size="8" font-weight="800" fill="#4a4f4c" text-anchor="start">New visitor pass  (form, S9·F)</text>
+<rect x="20" y="94" width="200" height="4" rx="2" fill="#d9ddda"/>
+<text x="20" y="108" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Plate number *</text>
+<rect x="20" y="111" width="112" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="24" y="120" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">ABC 123</text>
+<text x="140" y="108" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Starts *</text>
+<rect x="140" y="111" width="112" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="144" y="120" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">date / time</text>
+<text x="260" y="108" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Ends *</text>
+<rect x="260" y="111" width="122" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="264" y="120" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">start + 4 h</text>
+<text x="20" y="136" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="start">⚠ error under the field</text>
+<rect x="276" y="132" width="46" height="14" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="299.0" y="141.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Cancel</text>
+<rect x="328" y="132" width="54" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="355.0" y="141.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Save pass</text>
+<rect x="12" y="160" width="378" height="92" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="17" y="168" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">STATUS</text>
+<text x="84.5" y="168" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">PLATE</text>
+<text x="152.0" y="168" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">STARTS</text>
+<text x="239.75" y="168" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">ENDS</text>
+<text x="327.5" y="168" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">HOST</text>
+<line x1="12" y1="172" x2="390" y2="172" stroke="#d9ddda"/>
+<rect x="17" y="177.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="32.6" y="183.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="84.5" y="177.0" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="101.5" y="184.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<rect x="152.0" y="180.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="239.75" y="180.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="327.5" y="180.0" width="43.05" height="4" rx="2" fill="#d9ddda"/>
+<line x1="12" y1="192" x2="390" y2="192" stroke="#d9ddda"/>
+<rect x="17" y="197.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="32.6" y="203.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="84.5" y="197.0" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="101.5" y="204.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<rect x="152.0" y="200.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="239.75" y="200.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="327.5" y="200.0" width="43.05" height="4" rx="2" fill="#d9ddda"/>
+<line x1="12" y1="212" x2="390" y2="212" stroke="#d9ddda"/>
+<rect x="17" y="217.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="32.6" y="223.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="84.5" y="217.0" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="101.5" y="224.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<rect x="152.0" y="220.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="239.75" y="220.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="327.5" y="220.0" width="43.05" height="4" rx="2" fill="#d9ddda"/>
+<line x1="12" y1="232" x2="390" y2="232" stroke="#d9ddda"/>
+<rect x="17" y="237.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="32.6" y="243.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">ACTIVE</text>
+<rect x="84.5" y="237.0" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="101.5" y="244.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<rect x="152.0" y="240.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="239.75" y="240.0" width="57.22500000000001" height="4" rx="2" fill="#d9ddda"/>
+<rect x="327.5" y="240.0" width="43.05" height="4" rx="2" fill="#d9ddda"/>
+</svg>

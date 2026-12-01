@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="399" height="259" rx="6" fill="#fff" stroke="#4a4f4c" stroke-width="1.2"/>
+<path d="M0.5 14H399.5" stroke="#9aa19d"/>
+<circle cx="9" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="16" cy="7.5" r="2" fill="#d9ddda"/>
+<circle cx="23" cy="7.5" r="2" fill="#d9ddda"/>
+<rect x="40" y="3.5" width="160" height="8" rx="4" fill="#f3f4f3" stroke="#d9ddda" stroke-width="1"/>
+<text x="45" y="9.6" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">#/permits</text>
+<rect x="10" y="20" width="9" height="9" rx="2" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="14.5" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="middle">P</text>
+<text x="23" y="27" font-size="6.5" font-weight="800" fill="#4a4f4c" text-anchor="start">Campus Parking</text>
+<text x="103.4" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Overview</text>
+<text x="136.0" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Gate</text>
+<text x="166.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Reviews</text>
+<text x="204.79999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Activity</text>
+<text x="255.39999999999998" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Visitor passes</text>
+<rect x="287.59999999999997" y="19" width="33.2" height="11" rx="5" fill="#f3f4f3" stroke="#4a4f4c" stroke-width="1"/>
+<text x="304.2" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="middle">Permits</text>
+<text x="336.79999999999995" y="26.8" font-size="5.8" font-weight="400" fill="#4a4f4c" text-anchor="middle">Staff</text>
+<text x="390" y="26.8" font-size="5.8" font-weight="700" fill="#4a4f4c" text-anchor="end">Sign out</text>
+<path d="M0.5 35H399.5" stroke="#d9ddda"/>
+<text x="12" y="48" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">ADMINISTRATION</text>
+<text x="12" y="61" font-size="12" font-weight="800" fill="#4a4f4c" text-anchor="start">Parking permits</text>
+<rect x="300" y="54" width="90" height="13" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="306" y="62.5" font-size="5.8" font-weight="400" fill="#9aa19d" text-anchor="start">Search plate…</text>
+<rect x="12" y="74" width="378" height="46" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="20" y="88" font-size="8" font-weight="800" fill="#4a4f4c" text-anchor="start">Add vehicle  (form, S10·F)</text>
+<text x="20" y="96" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Plate number</text>
+<rect x="20" y="99" width="150" height="13" rx="3" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="24" y="108" font-size="6" font-weight="400" fill="#9aa19d" text-anchor="start">ABC 123</text>
+<rect x="178" y="99" width="60" height="14" rx="4" fill="#4a4f4c" stroke="#4a4f4c" stroke-width="1"/>
+<text x="208.0" y="108.4" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">Add vehicle</text>
+<rect x="12" y="126" width="378" height="126" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<rect x="20" y="134" width="34" height="10" rx="2" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="37.0" y="141.2" font-size="6" font-weight="800" fill="#4a4f4c" text-anchor="middle">ABC 123</text>
+<rect x="60" y="137" width="100" height="4" rx="2" fill="#d9ddda"/>
+<rect x="330" y="132" width="52" height="14" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="356.0" y="141.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Add permit</text>
+<rect x="20" y="150" width="362" height="48" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1"/>
+<text x="25" y="158" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">TYPE</text>
+<text x="85.33333333333334" y="158" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">STATUS</text>
+<text x="145.66666666666669" y="158" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">VALID FROM</text>
+<text x="212.03333333333336" y="158" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start">VALID UNTIL</text>
+<text x="278.40000000000003" y="158" font-size="5" font-weight="800" fill="#9aa19d" text-anchor="start"></text>
+<line x1="20" y1="162" x2="382" y2="162" stroke="#d9ddda"/>
+<rect x="25" y="169.0" width="38.03333333333333" height="4" rx="2" fill="#d9ddda"/>
+<rect x="85.33333333333334" y="166.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="100.93333333333334" y="172.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">STATUS</text>
+<rect x="145.66666666666669" y="169.0" width="42.25666666666667" height="4" rx="2" fill="#d9ddda"/>
+<rect x="212.03333333333336" y="169.0" width="42.25666666666667" height="4" rx="2" fill="#d9ddda"/>
+<rect x="278.40000000000003" y="165.0" width="36" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="296.40000000000003" y="173.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Suspend</text>
+<rect x="318.40000000000003" y="165.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="343.40000000000003" y="173.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Cancel permit</text>
+<line x1="20" y1="180" x2="382" y2="180" stroke="#d9ddda"/>
+<rect x="25" y="187.0" width="38.03333333333333" height="4" rx="2" fill="#d9ddda"/>
+<rect x="85.33333333333334" y="184.5" width="31.200000000000003" height="9" rx="4.5" fill="#f3f4f3" stroke="#9aa19d" stroke-width="1"/>
+<text x="100.93333333333334" y="190.9" font-size="5.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">STATUS</text>
+<rect x="145.66666666666669" y="187.0" width="42.25666666666667" height="4" rx="2" fill="#d9ddda"/>
+<rect x="212.03333333333336" y="187.0" width="42.25666666666667" height="4" rx="2" fill="#d9ddda"/>
+<rect x="278.40000000000003" y="183.0" width="36" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="296.40000000000003" y="191.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Suspend</text>
+<rect x="318.40000000000003" y="183.0" width="50" height="12" rx="4" fill="#fff" stroke="#4a4f4c" stroke-width="1"/>
+<text x="343.40000000000003" y="191.4" font-size="6.5" font-weight="700" fill="#4a4f4c" text-anchor="middle">Cancel permit</text>
+<rect x="20" y="204" width="362" height="40" rx="4" fill="#fff" stroke="#9aa19d" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="26" y="214" font-size="6" font-weight="700" fill="#4a4f4c" text-anchor="start">Add permit form: type ▾ · valid from · valid until · Save</text>
+<text x="26" y="228" font-size="5.5" font-weight="400" fill="#9aa19d" text-anchor="start">Cancel permit asks a second question first</text>
+</svg>
