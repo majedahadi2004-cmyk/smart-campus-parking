@@ -186,15 +186,15 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Content-Type: application/json</span>
 
 {
-  "plate_number": "tst-p7794",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T17:41:26.505217+00:00"
+  "plate_number": "tst-p0701",
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T17:47:37.231374+00:00"
 }</pre><pre class="res"><span class="ok">→ 201 Created</span>
 {
-  "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
-  "plate_number": "TST-P7794",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T17:41:26.505217+00:00",
+  "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+  "plate_number": "TST-P0701",
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T17:47:37.231374+00:00",
   "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
   "profiles": {
     "display_name": "Test Staff"
@@ -203,10 +203,10 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Authorization: Bearer &lt;staff access token&gt;</span></pre><pre class="res"><span class="ok">→ 200 OK</span>
 [
   {
-    "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
-    "plate_number": "TST-P7794",
-    "valid_from": "2026-12-08T15:41:26.505217+00:00",
-    "valid_until": "2026-12-08T17:41:26.505217+00:00",
+    "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+    "plate_number": "TST-P0701",
+    "valid_from": "2026-12-08T15:47:37.231374+00:00",
+    "valid_until": "2026-12-08T17:47:37.231374+00:00",
     "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
     "profiles": {
       "display_name": "Test Staff"
@@ -219,8 +219,8 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 
 {
   "plate_number": "",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T17:41:26.505217+00:00"
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T17:47:37.231374+00:00"
 }</pre><pre class="res"><span class="bad">→ 400 Bad Request</span>
 {
   "detail": "plate_number: Enter a plate number, for example TST-1274.",
@@ -228,7 +228,7 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 400,
     "code": "bad_request",
     "message": "plate_number: Enter a plate number, for example TST-1274.",
-    "request_id": "21ed4e8c",
+    "request_id": "ec692ce0",
     "fields": {
       "plate_number": "Enter a plate number, for example TST-1274."
     }
@@ -237,9 +237,9 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Content-Type: application/json</span>
 
 {
-  "plate_number": "TST-P7794",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T17:41:26.505217+00:00"
+  "plate_number": "TST-P0701",
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T17:47:37.231374+00:00"
 }</pre><pre class="res"><span class="bad">→ 401 Unauthorized</span>
 {
   "detail": "Sign in first: the request has no access token.",
@@ -247,7 +247,7 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 401,
     "code": "not_signed_in",
     "message": "Sign in first: the request has no access token.",
-    "request_id": "f0376506"
+    "request_id": "34807bd0"
   }
 }</pre></div></div></div>
 <div class="grid2"><div><div class="ex"><div class="ex-h"><b>Ends before it starts</b> · staff</div><pre class="req"><span class="m">POST</span> /api/passes
@@ -255,9 +255,9 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Content-Type: application/json</span>
 
 {
-  "plate_number": "TST-P7794",
-  "valid_from": "2026-12-08T17:41:26.505217+00:00",
-  "valid_until": "2026-12-08T15:41:26.505217+00:00"
+  "plate_number": "TST-P0701",
+  "valid_from": "2026-12-08T17:47:37.231374+00:00",
+  "valid_until": "2026-12-08T15:47:37.231374+00:00"
 }</pre><pre class="res"><span class="bad">→ 400 Bad Request</span>
 {
   "detail": "valid_until must be after valid_from.",
@@ -265,7 +265,7 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 400,
     "code": "bad_request",
     "message": "valid_until must be after valid_from.",
-    "request_id": "eb41c2ba",
+    "request_id": "215f5bd8",
     "fields": {
       "body": "valid_until must be after valid_from."
     }
@@ -275,7 +275,7 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Content-Type: application/json</span>
 
 {
-  "plate_number": "TST-A7794"
+  "plate_number": "TST-A0701"
 }</pre><pre class="res"><span class="bad">→ 403 Forbidden</span>
 {
   "detail": "Only admin accounts can do this.",
@@ -283,7 +283,7 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 403,
     "code": "forbidden",
     "message": "Only admin accounts can do this.",
-    "request_id": "27624227"
+    "request_id": "74201404"
   }
 }</pre></div></div></div>
 <div class="grid2"><div><div class="ex"><div class="ex-h"><b>Second pass for same plate</b> · security · business rule</div><pre class="req"><span class="m">POST</span> /api/passes
@@ -291,34 +291,34 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <span class="c">Content-Type: application/json</span>
 
 {
-  "plate_number": "TST-P7794",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T17:41:26.505217+00:00"
+  "plate_number": "TST-P0701",
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T17:47:37.231374+00:00"
 }</pre><pre class="res"><span class="bad">→ 409 Conflict</span>
 {
-  "detail": "TST-P7794 already has a current pass (id 05f3bd67-5405-48bf-9a9a-702efc6546ad). Extend it instead.",
+  "detail": "TST-P0701 already has a current pass (id 2c14d712-d20a-4e0a-8b65-212ad657ca1b). Extend it instead.",
   "error": {
     "status": 409,
     "code": "conflict",
-    "message": "TST-P7794 already has a current pass (id 05f3bd67-5405-48bf-9a9a-702efc6546ad). Extend it instead.",
-    "request_id": "13e58249"
+    "message": "TST-P0701 already has a current pass (id 2c14d712-d20a-4e0a-8b65-212ad657ca1b). Extend it instead.",
+    "request_id": "65d02de4"
   }
-}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Extend the pass</b> · security</div><pre class="req"><span class="m">PATCH</span> /api/passes/05f3bd67-5405-48bf-9a9a-702efc6546ad
+}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Extend the pass</b> · security</div><pre class="req"><span class="m">PATCH</span> /api/passes/2c14d712-d20a-4e0a-8b65-212ad657ca1b
 <span class="c">Authorization: Bearer &lt;security access token&gt;</span>
 <span class="c">Content-Type: application/json</span>
 
 {
-  "valid_until": "2026-12-08T18:41:26.505217+00:00"
+  "valid_until": "2026-12-08T18:47:37.231374+00:00"
 }</pre><pre class="res"><span class="ok">→ 200 OK</span>
 {
-  "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
-  "plate_number": "TST-P7794",
-  "valid_from": "2026-12-08T15:41:26.505217+00:00",
-  "valid_until": "2026-12-08T18:41:26.505217+00:00",
+  "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+  "plate_number": "TST-P0701",
+  "valid_from": "2026-12-08T15:47:37.231374+00:00",
+  "valid_until": "2026-12-08T18:47:37.231374+00:00",
   "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
   "profiles": null
 }</pre></div></div></div>
-<div class="grid2"><div><div class="ex"><div class="ex-h"><b>Admin adds a permit</b> · admin</div><pre class="req"><span class="m">POST</span> /api/vehicles/90f69be5-528d-4b95-a1aa-d585b4b6a78c/permits
+<div class="grid2"><div><div class="ex"><div class="ex-h"><b>Admin adds a permit</b> · admin</div><pre class="req"><span class="m">POST</span> /api/vehicles/972e0118-b698-49c5-ac32-4068bf2d13cc/permits
 <span class="c">Authorization: Bearer &lt;admin access token&gt;</span>
 <span class="c">Content-Type: application/json</span>
 
@@ -328,13 +328,13 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
   "valid_until": "2027-12-08"
 }</pre><pre class="res"><span class="ok">→ 201 Created</span>
 {
-  "id": "f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
-  "vehicle_id": "90f69be5-528d-4b95-a1aa-d585b4b6a78c",
+  "id": "485b5b6d-9a49-45e8-a276-8a356fe93c81",
+  "vehicle_id": "972e0118-b698-49c5-ac32-4068bf2d13cc",
   "permit_type": "student",
   "status": "active",
   "valid_from": "2026-12-08",
   "valid_until": "2027-12-08"
-}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Unknown permit type</b> · admin</div><pre class="req"><span class="m">POST</span> /api/vehicles/90f69be5-528d-4b95-a1aa-d585b4b6a78c/permits
+}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Unknown permit type</b> · admin</div><pre class="req"><span class="m">POST</span> /api/vehicles/972e0118-b698-49c5-ac32-4068bf2d13cc/permits
 <span class="c">Authorization: Bearer &lt;admin access token&gt;</span>
 <span class="c">Content-Type: application/json</span>
 
@@ -349,13 +349,13 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 400,
     "code": "bad_request",
     "message": "permit_type: Input should be 'student', 'faculty' or 'staff'",
-    "request_id": "bf98d487",
+    "request_id": "da578457",
     "fields": {
       "permit_type": "Input should be 'student', 'faculty' or 'staff'"
     }
   }
 }</pre></div></div></div>
-<div class="grid2"><div><div class="ex"><div class="ex-h"><b>Reactivate cancelled permit</b> · admin · business rule</div><pre class="req"><span class="m">PATCH</span> /api/permits/f9cfd22e-f641-4184-b03f-6ac6d16fc3b6
+<div class="grid2"><div><div class="ex"><div class="ex-h"><b>Reactivate cancelled permit</b> · admin · business rule</div><pre class="req"><span class="m">PATCH</span> /api/permits/485b5b6d-9a49-45e8-a276-8a356fe93c81
 <span class="c">Authorization: Bearer &lt;admin access token&gt;</span>
 <span class="c">Content-Type: application/json</span>
 
@@ -368,9 +368,9 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 409,
     "code": "conflict",
     "message": "This permit is cancelled. Add a new permit instead.",
-    "request_id": "b377fde9"
+    "request_id": "4efabd32"
   }
-}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Review that does not exist</b> · security</div><pre class="req"><span class="m">POST</span> /api/reviews/7c221a01-98c7-46dd-84f2-e124d8d71e53/decision
+}</pre></div></div><div><div class="ex"><div class="ex-h"><b>Review that does not exist</b> · security</div><pre class="req"><span class="m">POST</span> /api/reviews/55f0cc07-578a-41dd-93a2-80d9688b9eea/decision
 <span class="c">Authorization: Bearer &lt;security access token&gt;</span>
 <span class="c">Content-Type: application/json</span>
 
@@ -378,12 +378,12 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
   "decision": "deny"
 }</pre><pre class="res"><span class="bad">→ 404 Not Found</span>
 {
-  "detail": "Review 7c221a01-98c7-46dd-84f2-e124d8d71e53 was not found.",
+  "detail": "Review 55f0cc07-578a-41dd-93a2-80d9688b9eea was not found.",
   "error": {
     "status": 404,
     "code": "not_found",
-    "message": "Review 7c221a01-98c7-46dd-84f2-e124d8d71e53 was not found.",
-    "request_id": "dbea367b"
+    "message": "Review 55f0cc07-578a-41dd-93a2-80d9688b9eea was not found.",
+    "request_id": "1a8fe27b"
   }
 }</pre></div></div></div>
 <div class="grid2"><div><div class="ex"><div class="ex-h"><b>Admin removes own access</b> · admin · role-controlled action</div><pre class="req"><span class="m">PATCH</span> /api/staff/7dcd1457-5d8f-45e9-9d73-a45f902bcc3a
@@ -399,20 +399,20 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
     "status": 403,
     "code": "forbidden",
     "message": "You cannot change your own role or access.",
-    "request_id": "313b19ef"
+    "request_id": "c56a6b60"
   }
 }</pre></div></div><div></div></div>
 
 <!-- 05 -->
 <h2 class="page"><span class="n">05</span>Database, ERD alignment and secure coding</h2>
 <h3>Schema and migrations</h3>
-<p>The database is the Task 5 ERD, unchanged in Task 7: 8 tables, 6 enum types, the same keys and constraints. <code>database/README.md</code> gives two orders: a <b>fresh set-up</b> (<code>schema.sql</code> → <code>security.sql</code> → the four function scripts → sample data → test accounts) and the <b>migration history</b> applied to the live project (9 scripts from 4 November to 8 December 2026). <code>security.sql</code> was copied from the live project's catalogue (<code>pg_policies</code>), so it is exactly what runs today.</p>
+<p>The database is the Task 5 ERD, unchanged in Task 7: 8 tables, 6 enum types, the same keys and constraints. <code>database/README.md</code> gives two orders: a <b>fresh set-up</b> (<code>schema.sql</code> → <code>security.sql</code> → <code>tighten_vehicle_policies.sql</code> → the four function scripts → sample data → test accounts) and the <b>migration history</b> applied to the live project (10 scripts from 4 November to 8 December 2026). <code>security.sql</code> was copied from the live project's catalogue (<code>pg_policies</code>) on 8 December, just before migration 10.</p>
 <table class="tight">
   <thead><tr><th style="width:28%">Change in Task 7</th><th>Detail</th></tr></thead>
   <tbody>
     <tr><td>Tables and columns</td><td>None. The API uses the ERD tables as they are; one column name in the first draft (<code>visitor_passes.created_at</code>, not in the ERD) was caught by the live run and removed from the code.</td></tr>
     <tr><td>Test accounts</td><td>3 logins in Supabase Auth and 3 rows in <code>profiles</code> (Section 02).</td></tr>
-    <tr><td>Gap found, fix proposed</td><td>Reading the live policies showed that the database lets the <code>staff</code> role add and change vehicles and permits, while the app and the API allow only admins. The API already blocks it (403, tested). <code>database/tighten_vehicle_policies.sql</code> makes the database match; it changes no data and <b>is ready but not yet applied</b>.</td></tr>
+    <tr><td>Gap found and fixed</td><td>Reading the live policies showed that the database lets the <code>staff</code> role add and change vehicles and permits, while the app and the API allow only admins. The API already blocks it (403, tested). <code>database/tighten_vehicle_policies.sql</code> makes the database match; it changes no data and was <b>applied on 8 December 2026</b> (migration 10). The 23 live checks were run again afterwards and all passed.</td></tr>
   </tbody>
 </table>
 
@@ -462,17 +462,17 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <tr><td>7</td><td>No sign-in</td><td>nobody</td><td><code>POST /api/passes</code></td><td>401</td><td>401</td><td><span class="ok">✔</span></td></tr>
 <tr><td>8</td><td>Invalid token</td><td>nobody</td><td><code>GET /api/me</code></td><td>401</td><td>401</td><td><span class="ok">✔</span></td></tr>
 <tr><td>9</td><td>Second pass for same plate</td><td>security</td><td><code>POST /api/passes</code></td><td>409</td><td>409</td><td><span class="ok">✔</span></td></tr>
-<tr><td>10</td><td>Extend the pass</td><td>security</td><td><code>PATCH /api/passes/05f3bd67-5405-48bf-9a9a-702ef…</code></td><td>200</td><td>200</td><td><span class="ok">✔</span></td></tr>
+<tr><td>10</td><td>Extend the pass</td><td>security</td><td><code>PATCH /api/passes/2c14d712-d20a-4e0a-8b65-212ad…</code></td><td>200</td><td>200</td><td><span class="ok">✔</span></td></tr>
 <tr><td>11</td><td>Staff adds a vehicle</td><td>staff</td><td><code>POST /api/vehicles</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
 <tr><td>12</td><td>Admin adds a vehicle</td><td>admin</td><td><code>POST /api/vehicles</code></td><td>201</td><td>201</td><td><span class="ok">✔</span></td></tr>
 <tr><td>13</td><td>Same plate again</td><td>admin</td><td><code>POST /api/vehicles</code></td><td>409</td><td>409</td><td><span class="ok">✔</span></td></tr>
-<tr><td>14</td><td>Admin adds a permit</td><td>admin</td><td><code>POST /api/vehicles/90f69be5-528d-4b95-a1aa-d58…</code></td><td>201</td><td>201</td><td><span class="ok">✔</span></td></tr>
-<tr><td>15</td><td>Unknown permit type</td><td>admin</td><td><code>POST /api/vehicles/90f69be5-528d-4b95-a1aa-d58…</code></td><td>400</td><td>400</td><td><span class="ok">✔</span></td></tr>
-<tr><td>16</td><td>Security cancels a permit</td><td>security</td><td><code>PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6…</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
-<tr><td>17</td><td>Admin cancels the permit</td><td>admin</td><td><code>PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6…</code></td><td>200</td><td>200</td><td><span class="ok">✔</span></td></tr>
-<tr><td>18</td><td>Reactivate cancelled permit</td><td>admin</td><td><code>PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6…</code></td><td>409</td><td>409</td><td><span class="ok">✔</span></td></tr>
-<tr><td>19</td><td>Staff decides a review</td><td>staff</td><td><code>POST /api/reviews/712f7faa-3d0c-4a15-a33a-84f2…</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
-<tr><td>20</td><td>Review that does not exist</td><td>security</td><td><code>POST /api/reviews/7c221a01-98c7-46dd-84f2-e124…</code></td><td>404</td><td>404</td><td><span class="ok">✔</span></td></tr>
+<tr><td>14</td><td>Admin adds a permit</td><td>admin</td><td><code>POST /api/vehicles/972e0118-b698-49c5-ac32-406…</code></td><td>201</td><td>201</td><td><span class="ok">✔</span></td></tr>
+<tr><td>15</td><td>Unknown permit type</td><td>admin</td><td><code>POST /api/vehicles/972e0118-b698-49c5-ac32-406…</code></td><td>400</td><td>400</td><td><span class="ok">✔</span></td></tr>
+<tr><td>16</td><td>Security cancels a permit</td><td>security</td><td><code>PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a35…</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
+<tr><td>17</td><td>Admin cancels the permit</td><td>admin</td><td><code>PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a35…</code></td><td>200</td><td>200</td><td><span class="ok">✔</span></td></tr>
+<tr><td>18</td><td>Reactivate cancelled permit</td><td>admin</td><td><code>PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a35…</code></td><td>409</td><td>409</td><td><span class="ok">✔</span></td></tr>
+<tr><td>19</td><td>Staff decides a review</td><td>staff</td><td><code>POST /api/reviews/b26dcb98-a70a-4b34-b5c4-051f…</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
+<tr><td>20</td><td>Review that does not exist</td><td>security</td><td><code>POST /api/reviews/55f0cc07-578a-41dd-93a2-80d9…</code></td><td>404</td><td>404</td><td><span class="ok">✔</span></td></tr>
 <tr><td>21</td><td>Security lists staff</td><td>security</td><td><code>GET /api/staff</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>
 <tr><td>22</td><td>Admin lists staff</td><td>admin</td><td><code>GET /api/staff</code></td><td>200</td><td>200</td><td><span class="ok">✔</span></td></tr>
 <tr><td>23</td><td>Admin removes own access</td><td>admin</td><td><code>PATCH /api/staff/7dcd1457-5d8f-45e9-9d73-a45f90…</code></td><td>403</td><td>403</td><td><span class="ok">✔</span></td></tr>

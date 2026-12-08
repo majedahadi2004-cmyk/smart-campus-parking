@@ -175,13 +175,13 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <!-- 05 -->
 <h2 class="page"><span class="n">05</span>Database, ERD alignment and secure coding</h2>
 <h3>Schema and migrations</h3>
-<p>The database is the Task 5 ERD, unchanged in Task 7: 8 tables, 6 enum types, the same keys and constraints. <code>database/README.md</code> gives two orders: a <b>fresh set-up</b> (<code>schema.sql</code> → <code>security.sql</code> → the four function scripts → sample data → test accounts) and the <b>migration history</b> applied to the live project (9 scripts from 4 November to 8 December 2026). <code>security.sql</code> was copied from the live project's catalogue (<code>pg_policies</code>), so it is exactly what runs today.</p>
+<p>The database is the Task 5 ERD, unchanged in Task 7: 8 tables, 6 enum types, the same keys and constraints. <code>database/README.md</code> gives two orders: a <b>fresh set-up</b> (<code>schema.sql</code> → <code>security.sql</code> → <code>tighten_vehicle_policies.sql</code> → the four function scripts → sample data → test accounts) and the <b>migration history</b> applied to the live project (10 scripts from 4 November to 8 December 2026). <code>security.sql</code> was copied from the live project's catalogue (<code>pg_policies</code>) on 8 December, just before migration 10.</p>
 <table class="tight">
   <thead><tr><th style="width:28%">Change in Task 7</th><th>Detail</th></tr></thead>
   <tbody>
     <tr><td>Tables and columns</td><td>None. The API uses the ERD tables as they are; one column name in the first draft (<code>visitor_passes.created_at</code>, not in the ERD) was caught by the live run and removed from the code.</td></tr>
     <tr><td>Test accounts</td><td>3 logins in Supabase Auth and 3 rows in <code>profiles</code> (Section 02).</td></tr>
-    <tr><td>Gap found, fix proposed</td><td>Reading the live policies showed that the database lets the <code>staff</code> role add and change vehicles and permits, while the app and the API allow only admins. The API already blocks it (403, tested). <code>database/tighten_vehicle_policies.sql</code> makes the database match; it changes no data and <b>is ready but not yet applied</b>.</td></tr>
+    <tr><td>Gap found and fixed</td><td>Reading the live policies showed that the database lets the <code>staff</code> role add and change vehicles and permits, while the app and the API allow only admins. The API already blocks it (403, tested). <code>database/tighten_vehicle_policies.sql</code> makes the database match; it changes no data and was <b>applied on 8 December 2026</b> (migration 10). The {{TOTAL}} live checks were run again afterwards and all passed.</td></tr>
   </tbody>
 </table>
 

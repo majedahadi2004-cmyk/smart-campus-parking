@@ -1,6 +1,8 @@
 -- Smart Campus Parking: row-level security, the role check and the database
 -- functions, copied from the live Supabase project on 8 December 2026
--- (pg_policies and pg_get_functiondef). Part 2 of a fresh setup; run after schema.sql.
+-- (pg_policies and pg_get_functiondef). Part 2 of a fresh setup; run after schema.sql,
+-- then tighten_vehicle_policies.sql (applied later the same day: vehicles and
+-- permits became admin-only, replacing the four *_staff insert/update policies below).
 --
 -- How access works:
 --   * Every table has row-level security on. Nothing is readable or writable

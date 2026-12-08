@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-08T15:41:26.505217+00:00",
+  "run_at": "2026-12-08T15:47:37.231374+00:00",
   "results": [
     {
       "step": "Service is up",
@@ -33,18 +33,18 @@
       "who": "staff",
       "request": "POST /api/passes",
       "body": {
-        "plate_number": "tst-p7794",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T17:41:26.505217+00:00"
+        "plate_number": "tst-p0701",
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T17:47:37.231374+00:00"
       },
       "expected": 201,
       "got": 201,
       "ok": true,
       "response": {
-        "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
-        "plate_number": "TST-P7794",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T17:41:26.505217+00:00",
+        "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+        "plate_number": "TST-P0701",
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T17:47:37.231374+00:00",
         "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
         "profiles": {
           "display_name": "Test Staff"
@@ -61,10 +61,20 @@
       "ok": true,
       "response": [
         {
+          "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+          "plate_number": "TST-P0701",
+          "valid_from": "2026-12-08T15:47:37.231374+00:00",
+          "valid_until": "2026-12-08T17:47:37.231374+00:00",
+          "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
+          "profiles": {
+            "display_name": "Test Staff"
+          }
+        },
+        {
           "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
           "plate_number": "TST-P7794",
           "valid_from": "2026-12-08T15:41:26.505217+00:00",
-          "valid_until": "2026-12-08T17:41:26.505217+00:00",
+          "valid_until": "2026-12-08T18:41:26.505217+00:00",
           "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
           "profiles": {
             "display_name": "Test Staff"
@@ -88,8 +98,8 @@
       "request": "POST /api/passes",
       "body": {
         "plate_number": "",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T17:41:26.505217+00:00"
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T17:47:37.231374+00:00"
       },
       "expected": 400,
       "got": 400,
@@ -100,7 +110,7 @@
           "status": 400,
           "code": "bad_request",
           "message": "plate_number: Enter a plate number, for example TST-1274.",
-          "request_id": "21ed4e8c",
+          "request_id": "ec692ce0",
           "fields": {
             "plate_number": "Enter a plate number, for example TST-1274."
           }
@@ -112,9 +122,9 @@
       "who": "staff",
       "request": "POST /api/passes",
       "body": {
-        "plate_number": "TST-P7794",
-        "valid_from": "2026-12-08T17:41:26.505217+00:00",
-        "valid_until": "2026-12-08T15:41:26.505217+00:00"
+        "plate_number": "TST-P0701",
+        "valid_from": "2026-12-08T17:47:37.231374+00:00",
+        "valid_until": "2026-12-08T15:47:37.231374+00:00"
       },
       "expected": 400,
       "got": 400,
@@ -125,7 +135,7 @@
           "status": 400,
           "code": "bad_request",
           "message": "valid_until must be after valid_from.",
-          "request_id": "eb41c2ba",
+          "request_id": "215f5bd8",
           "fields": {
             "body": "valid_until must be after valid_from."
           }
@@ -137,9 +147,9 @@
       "who": "nobody",
       "request": "POST /api/passes",
       "body": {
-        "plate_number": "TST-P7794",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T17:41:26.505217+00:00"
+        "plate_number": "TST-P0701",
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T17:47:37.231374+00:00"
       },
       "expected": 401,
       "got": 401,
@@ -150,7 +160,7 @@
           "status": 401,
           "code": "not_signed_in",
           "message": "Sign in first: the request has no access token.",
-          "request_id": "f0376506"
+          "request_id": "34807bd0"
         }
       }
     },
@@ -168,7 +178,7 @@
           "status": 401,
           "code": "not_signed_in",
           "message": "The access token is not valid or has expired. Sign in again.",
-          "request_id": "2fcf3d8e"
+          "request_id": "41ecd342"
         }
       }
     },
@@ -177,38 +187,38 @@
       "who": "security",
       "request": "POST /api/passes",
       "body": {
-        "plate_number": "TST-P7794",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T17:41:26.505217+00:00"
+        "plate_number": "TST-P0701",
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T17:47:37.231374+00:00"
       },
       "expected": 409,
       "got": 409,
       "ok": true,
       "response": {
-        "detail": "TST-P7794 already has a current pass (id 05f3bd67-5405-48bf-9a9a-702efc6546ad). Extend it instead.",
+        "detail": "TST-P0701 already has a current pass (id 2c14d712-d20a-4e0a-8b65-212ad657ca1b). Extend it instead.",
         "error": {
           "status": 409,
           "code": "conflict",
-          "message": "TST-P7794 already has a current pass (id 05f3bd67-5405-48bf-9a9a-702efc6546ad). Extend it instead.",
-          "request_id": "13e58249"
+          "message": "TST-P0701 already has a current pass (id 2c14d712-d20a-4e0a-8b65-212ad657ca1b). Extend it instead.",
+          "request_id": "65d02de4"
         }
       }
     },
     {
       "step": "Extend the pass",
       "who": "security",
-      "request": "PATCH /api/passes/05f3bd67-5405-48bf-9a9a-702efc6546ad",
+      "request": "PATCH /api/passes/2c14d712-d20a-4e0a-8b65-212ad657ca1b",
       "body": {
-        "valid_until": "2026-12-08T18:41:26.505217+00:00"
+        "valid_until": "2026-12-08T18:47:37.231374+00:00"
       },
       "expected": 200,
       "got": 200,
       "ok": true,
       "response": {
-        "id": "05f3bd67-5405-48bf-9a9a-702efc6546ad",
-        "plate_number": "TST-P7794",
-        "valid_from": "2026-12-08T15:41:26.505217+00:00",
-        "valid_until": "2026-12-08T18:41:26.505217+00:00",
+        "id": "2c14d712-d20a-4e0a-8b65-212ad657ca1b",
+        "plate_number": "TST-P0701",
+        "valid_from": "2026-12-08T15:47:37.231374+00:00",
+        "valid_until": "2026-12-08T18:47:37.231374+00:00",
         "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
         "profiles": null
       }
@@ -218,7 +228,7 @@
       "who": "staff",
       "request": "POST /api/vehicles",
       "body": {
-        "plate_number": "TST-A7794"
+        "plate_number": "TST-A0701"
       },
       "expected": 403,
       "got": 403,
@@ -229,7 +239,7 @@
           "status": 403,
           "code": "forbidden",
           "message": "Only admin accounts can do this.",
-          "request_id": "27624227"
+          "request_id": "74201404"
         }
       }
     },
@@ -238,15 +248,15 @@
       "who": "admin",
       "request": "POST /api/vehicles",
       "body": {
-        "plate_number": "TST-A7794"
+        "plate_number": "TST-A0701"
       },
       "expected": 201,
       "got": 201,
       "ok": true,
       "response": {
-        "id": "90f69be5-528d-4b95-a1aa-d585b4b6a78c",
-        "plate_number": "TST-A7794",
-        "created_at": "2026-12-08T15:42:02.519104+00:00",
+        "id": "972e0118-b698-49c5-ac32-4068bf2d13cc",
+        "plate_number": "TST-A0701",
+        "created_at": "2026-12-08T15:48:14.82438+00:00",
         "vehicle_permits": []
       }
     },
@@ -255,25 +265,25 @@
       "who": "admin",
       "request": "POST /api/vehicles",
       "body": {
-        "plate_number": "TST-A7794"
+        "plate_number": "TST-A0701"
       },
       "expected": 409,
       "got": 409,
       "ok": true,
       "response": {
-        "detail": "TST-A7794 is already registered.",
+        "detail": "TST-A0701 is already registered.",
         "error": {
           "status": 409,
           "code": "conflict",
-          "message": "TST-A7794 is already registered.",
-          "request_id": "1da4eb79"
+          "message": "TST-A0701 is already registered.",
+          "request_id": "95117f32"
         }
       }
     },
     {
       "step": "Admin adds a permit",
       "who": "admin",
-      "request": "POST /api/vehicles/90f69be5-528d-4b95-a1aa-d585b4b6a78c/permits",
+      "request": "POST /api/vehicles/972e0118-b698-49c5-ac32-4068bf2d13cc/permits",
       "body": {
         "permit_type": "student",
         "valid_from": "2026-12-08",
@@ -283,8 +293,8 @@
       "got": 201,
       "ok": true,
       "response": {
-        "id": "f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
-        "vehicle_id": "90f69be5-528d-4b95-a1aa-d585b4b6a78c",
+        "id": "485b5b6d-9a49-45e8-a276-8a356fe93c81",
+        "vehicle_id": "972e0118-b698-49c5-ac32-4068bf2d13cc",
         "permit_type": "student",
         "status": "active",
         "valid_from": "2026-12-08",
@@ -294,7 +304,7 @@
     {
       "step": "Unknown permit type",
       "who": "admin",
-      "request": "POST /api/vehicles/90f69be5-528d-4b95-a1aa-d585b4b6a78c/permits",
+      "request": "POST /api/vehicles/972e0118-b698-49c5-ac32-4068bf2d13cc/permits",
       "body": {
         "permit_type": "vip",
         "valid_from": "2026-12-01",
@@ -309,7 +319,7 @@
           "status": 400,
           "code": "bad_request",
           "message": "permit_type: Input should be 'student', 'faculty' or 'staff'",
-          "request_id": "bf98d487",
+          "request_id": "da578457",
           "fields": {
             "permit_type": "Input should be 'student', 'faculty' or 'staff'"
           }
@@ -319,7 +329,7 @@
     {
       "step": "Security cancels a permit",
       "who": "security",
-      "request": "PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
+      "request": "PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a356fe93c81",
       "body": {
         "status": "revoked"
       },
@@ -332,14 +342,14 @@
           "status": 403,
           "code": "forbidden",
           "message": "Only admin accounts can do this.",
-          "request_id": "cb41e6a3"
+          "request_id": "e5a79ec4"
         }
       }
     },
     {
       "step": "Admin cancels the permit",
       "who": "admin",
-      "request": "PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
+      "request": "PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a356fe93c81",
       "body": {
         "status": "revoked"
       },
@@ -347,8 +357,8 @@
       "got": 200,
       "ok": true,
       "response": {
-        "id": "f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
-        "vehicle_id": "90f69be5-528d-4b95-a1aa-d585b4b6a78c",
+        "id": "485b5b6d-9a49-45e8-a276-8a356fe93c81",
+        "vehicle_id": "972e0118-b698-49c5-ac32-4068bf2d13cc",
         "permit_type": "student",
         "status": "revoked",
         "valid_from": "2026-12-08",
@@ -358,7 +368,7 @@
     {
       "step": "Reactivate cancelled permit",
       "who": "admin",
-      "request": "PATCH /api/permits/f9cfd22e-f641-4184-b03f-6ac6d16fc3b6",
+      "request": "PATCH /api/permits/485b5b6d-9a49-45e8-a276-8a356fe93c81",
       "body": {
         "status": "active"
       },
@@ -371,14 +381,14 @@
           "status": 409,
           "code": "conflict",
           "message": "This permit is cancelled. Add a new permit instead.",
-          "request_id": "b377fde9"
+          "request_id": "4efabd32"
         }
       }
     },
     {
       "step": "Staff decides a review",
       "who": "staff",
-      "request": "POST /api/reviews/712f7faa-3d0c-4a15-a33a-84f2e77ccc83/decision",
+      "request": "POST /api/reviews/b26dcb98-a70a-4b34-b5c4-051f516e036d/decision",
       "body": {
         "decision": "allow"
       },
@@ -391,14 +401,14 @@
           "status": 403,
           "code": "forbidden",
           "message": "Only admin or security accounts can do this.",
-          "request_id": "db750553"
+          "request_id": "86206f8d"
         }
       }
     },
     {
       "step": "Review that does not exist",
       "who": "security",
-      "request": "POST /api/reviews/7c221a01-98c7-46dd-84f2-e124d8d71e53/decision",
+      "request": "POST /api/reviews/55f0cc07-578a-41dd-93a2-80d9688b9eea/decision",
       "body": {
         "decision": "deny"
       },
@@ -406,12 +416,12 @@
       "got": 404,
       "ok": true,
       "response": {
-        "detail": "Review 7c221a01-98c7-46dd-84f2-e124d8d71e53 was not found.",
+        "detail": "Review 55f0cc07-578a-41dd-93a2-80d9688b9eea was not found.",
         "error": {
           "status": 404,
           "code": "not_found",
-          "message": "Review 7c221a01-98c7-46dd-84f2-e124d8d71e53 was not found.",
-          "request_id": "dbea367b"
+          "message": "Review 55f0cc07-578a-41dd-93a2-80d9688b9eea was not found.",
+          "request_id": "1a8fe27b"
         }
       }
     },
@@ -429,7 +439,7 @@
           "status": 403,
           "code": "forbidden",
           "message": "Only admin accounts can do this.",
-          "request_id": "ddb5ce13"
+          "request_id": "e6543f96"
         }
       }
     },
@@ -461,7 +471,7 @@
           "status": 403,
           "code": "forbidden",
           "message": "You cannot change your own role or access.",
-          "request_id": "313b19ef"
+          "request_id": "c56a6b60"
         }
       }
     }

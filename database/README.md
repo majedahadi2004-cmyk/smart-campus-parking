@@ -9,7 +9,8 @@ dashboard: **SQL Editor → New query → paste → Run**.
 | Step | File | What it does |
 |---|---|---|
 | 1 | `schema.sql` | 6 enum types, 8 tables, keys, indexes, constraints (matches the Task 5 ERD) |
-| 2 | `security.sql` | row-level security on every table, `private.has_role`, all policies |
+| 2 | `security.sql` | row-level security on every table, `private.has_role`, all policies (as of 8 Dec, before step 10 below) |
+| 2b | `tighten_vehicle_policies.sql` | vehicles and permits: admin only |
 | 3 | `record_gate_check.sql` | function the gate service uses to save a check (and open a review) |
 | 4 | `review_plate_correction.sql` | `decide_review`: allow/deny a review, correct the plate |
 | 5 | `review_photos_and_delete.sql` | private `gate-photos` bucket, its policies, `delete_gate_events` |
@@ -30,7 +31,7 @@ dashboard: **SQL Editor → New query → paste → Run**.
 | 7 | Nov 2026 | `review_photos_and_delete.sql` | review photos and admin delete |
 | 8 | 30 Nov 2026 | `hardening_constraints.sql` | unique plate, one review per event, time and count checks |
 | 9 | 8 Dec 2026 | `task5_feedback.sql` | unique lot name, `permit_type` enum |
-| 10 | proposed | `tighten_vehicle_policies.sql` | vehicles/permits: admin only (matches the API) |
+| 10 | 8 Dec 2026 | `tighten_vehicle_policies.sql` | vehicles/permits: admin only (matches the API) |
 
 `demo_lot_capacity.sql` only changes demo lot sizes. `schema.sql` and
 `security.sql` are the end result of all of the above.

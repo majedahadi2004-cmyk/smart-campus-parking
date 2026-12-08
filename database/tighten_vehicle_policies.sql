@@ -1,4 +1,4 @@
--- Task 7 (proposed 8 Dec 2026, NOT yet applied): only admins may add or change
+-- Task 7, applied 8 Dec 2026 in the Supabase SQL Editor: only admins may add or change
 -- vehicles and permits, as the app (Permits tab) and the API (/api/vehicles,
 -- /api/permits) already require. Today the database also lets the "staff" role
 -- do it, so this closes the gap between the two checks.
