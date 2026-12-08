@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Parking – Driver Sign</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --deep:#0c3324; --green:#17734f; --mint:#e6f4ec; --amber:#f2b632; --ink:#14221c; --muted:#5b6b63; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sign { width: 210mm; height: 297mm; display: flex; flex-direction: column; overflow: hidden; }
+
+  .top { background: var(--deep); color: #fff; padding: 15mm 18mm 12mm; position: relative; }
+  .brand { display: flex; align-items: center; gap: 4mm; font-weight: 800; font-size: 15pt; letter-spacing: .3px; }
+  .mark { width: 13mm; height: 13mm; border-radius: 3mm; background: var(--amber); color: var(--deep); display: grid; place-items: center; font-size: 22pt; font-weight: 900; }
+  h1 { font-size: 46pt; line-height: 1.02; margin: 9mm 0 4mm; font-weight: 900; letter-spacing: -1px; }
+  h1 span { color: var(--amber); }
+  .lead { font-size: 17pt; margin: 0; color: #d4e9dd; }
+
+  .middle { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8mm 18mm 6mm; }
+  .qr { width: 100mm; height: 100mm; padding: 5mm; border: 2.5mm solid var(--deep); border-radius: 7mm; background: #fff; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .scan { margin-top: 7mm; font-size: 22pt; font-weight: 800; color: var(--deep); }
+  .url { margin-top: 2mm; font-size: 12.5pt; color: var(--muted); font-family: Consolas, monospace; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; padding: 0 18mm 10mm; flex: none; }
+  .step { background: var(--mint); border-radius: 4mm; padding: 5mm 5mm 5.5mm; }
+  .num { width: 9mm; height: 9mm; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12pt; }
+  .step b { display: block; margin: 3mm 0 1mm; font-size: 13pt; color: var(--deep); }
+  .step p { margin: 0; font-size: 10.5pt; color: var(--muted); line-height: 1.35; }
+
+  .foot { background: var(--green); color: #fff; padding: 6mm 18mm; display: flex; justify-content: space-between; align-items: center; font-size: 11.5pt; }
+  .foot strong { font-size: 13pt; }
+</style>
+</head>
+<body>
+<div class="sign">
+  <section class="top">
+    <div class="brand"><div class="mark">P</div>Campus Parking</div>
+    <h1>Where should<br>I <span>park?</span></h1>
+    <p class="lead">See the free spaces in every campus lot before you drive in.</p>
+  </section>
+
+  <section class="middle">
+    <div class="qr"><img src="qr.svg" alt="QR code linking to the campus parking driver page"></div>
+    <div class="scan">Scan with your phone camera</div>
+    <div class="url">smart-campus-parking-topaz.vercel.app</div>
+  </section>
+
+  <section class="steps">
+    <div class="step"><div class="num">1</div><b>Scan</b><p>Point your camera at the code and tap the link.</p></div>
+    <div class="step"><div class="num">2</div><b>Check</b><p>See how many spaces are free in each lot right now.</p></div>
+    <div class="step"><div class="num">3</div><b>Park</b><p>Go straight to the lot we recommend.</p></div>
+  </section>
+
+  <footer class="foot"><strong>No app. No sign-in.</strong><span>Live space counts for every lot</span></footer>
+</div>
+</body>
+</html>
