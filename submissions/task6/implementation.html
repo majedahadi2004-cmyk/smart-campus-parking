@@ -98,6 +98,7 @@ copy .env.example .env
 </div>
 </div>
 <p><strong>Repository:</strong> <span id="repo">https://github.com/majedahadi2004-cmyk/smart-campus-parking</span> (public)</p>
+<p><strong>Live demo:</strong> https://smart-campus-parking-topaz.vercel.app (hosted on Vercel, added 8 December 2026). The link opens the public driver page (S3); "Staff sign in" leads to S1. The Gate tab's camera checks need the gate service running on the laptop, so they work only in the local demo above.</p>
 
 <!-- 02 COMPONENTS -->
 <h2><span class="n">02</span>Reusable components</h2>
@@ -127,7 +128,7 @@ copy .env.example .env
   <tbody>
     <tr><td><b>S1</b></td><td>Sign in</td><td><code>App.jsx</code></td><td><span class="ok">✔</span> Email and password, error in plain words, no public sign-up, driver link; password reset page</td></tr>
     <tr><td><b>S2</b></td><td>Parking overview</td><td><code>Overview.jsx</code></td><td><span class="ok">✔</span> Free spaces, lots and recommended lot; tabs by role</td></tr>
-    <tr><td><b>S3</b></td><td>Driver availability</td><td><code>Driver.jsx</code></td><td><span class="ok">✔</span> No sign-in, phone layout, "Go to Lot A", refresh</td></tr>
+    <tr><td><b>S3</b></td><td>Driver availability</td><td><code>Driver.jsx</code></td><td><span class="ok">✔</span> No sign-in, opens first, phone layout, "Go to Lot A", refresh</td></tr>
     <tr><td><b>S4</b></td><td>Gate camera</td><td><code>Gate.jsx</code></td><td><span class="ok">✔</span> Capture and check, camera settings, device camera, Demo mode</td></tr>
     <tr><td><b>S5</b></td><td>Gate result</td><td><code>Gate.jsx</code></td><td><span class="ok">✔</span> Decision, reason and step-by-step timeline</td></tr>
     <tr><td><b>S6</b></td><td>Review queue</td><td><code>ReviewQueue.jsx</code></td><td><span class="ok">✔</span> Oldest first, photo, confidence, reason; admin delete</td></tr>
@@ -140,7 +141,7 @@ copy .env.example .env
 </table>
 
 <!-- 04 FORMS -->
-<h2 class="page"><span class="n">04</span>Forms, validation and feedback</h2>
+<h2><span class="n">04</span>Forms, validation and feedback</h2>
 <p class="lead">Every form checks its input before anything is sent. Each error is written under its own field, the field turns red, the error is linked to the field for screen readers, and the keyboard jumps to the first problem. Saving locks the button and changes its label; success and failure are both written out.</p>
 <table>
   <thead><tr><th style="width:15%">Form</th><th style="width:37%">Rules checked</th><th>Error text (examples)</th><th style="width:20%">On success</th></tr></thead>
