@@ -213,6 +213,18 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 2026-12-08 17:41:58 INFO id=27624227 POST /api/vehicles -> 403 763ms user=436ef5cd</pre>
 <p class="small">One line per request in <code>python/logs/api.log</code> (rotated at 1 MB, ignored by Git): request ID, method, path without the query string, status, time, and the first 8 characters of the user ID. Never logged: tokens, passwords, emails, plates, request bodies, database messages. A test checks that a plate and a token do not appear in the log.</p>
 
+<h3>Hardware: status and plan</h3>
+<p>The charter (Task 1) and the feasibility study (Task 3) plan a scaled pilot: one model gate and a model board with two lots of 50 spaces. Task 7 is software only; the server side is ready for the hardware, but the model is not built yet.</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Part</th><th style="width:16%">Status</th><th>How it connects to the server</th></tr></thead>
+  <tbody>
+    <tr><td>ESP32-CAM (gate camera)</td><td>Working</td><td>Joins the Wi-Fi and serves a photo at <code>/capture</code>. The Gate screen takes that photo and sends it to <code>POST /check-permission</code>, which reads the plate, applies the rules and saves the gate event. Without the board, the mock camera (<code>/mock-camera/capture</code>, synthetic TST- plates) or the device's own camera is used.</td></tr>
+    <tr><td>ESP32 with servo barrier</td><td>Planned</td><td>Will open the model barrier when a gate check answers ALLOW and keep it down for DENY or REVIEW.</td></tr>
+    <tr><td>4 entry/exit sensors and a small display</td><td>Planned</td><td>One entry and one exit sensor per lot. The database is ready: each detection becomes a row in <code>sensor_events</code> (lot, entry or exit), from which the lot counts and the driver page are updated. A sensor route on the API will be added when the board is built; the display will show the free spaces.</td></tr>
+    <tr><td>Model board (gate and two lots)</td><td>Planned</td><td>Holds the camera, barrier and sensors for the final demonstration.</td></tr>
+  </tbody>
+</table>
+
 <!-- 06 -->
 <h2><span class="n">06</span>Tests and demonstration</h2>
 <h3>Automated tests (no network)</h3>
