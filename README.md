@@ -4,7 +4,7 @@ CSCI490 (Information Systems Development) senior project by Majed Abdelhadi (122
 
 This is the single project note. It replaces the old `HANDOFF.md`, `database/README.md` and `python/README.md`. Read it before changing anything, and update it after any change, because more than one assistant works on this project.
 
-Last updated: 17 November 2026.
+Last updated: 8 December 2026.
 
 ## Contents
 
@@ -44,7 +44,10 @@ The vault root is the `Senior Project` folder.
 | `Smart Campus Parking/package.json` | Lets `npm start` run the app from the project folder |
 | `Smart Campus Parking/app/` | React + Vite web app (all staff screens and the driver view) |
 | `Smart Campus Parking/database/` | Supabase notes and SQL scripts |
-| `Smart Campus Parking/python/` | Reserved for the Python server (permission check, plate reading, forecast) |
+| `Smart Campus Parking/python/` | Python gate service (FastAPI): permission check, plate reading, `/api` routes for staff actions, tests |
+| `Smart Campus Parking/hardware/` | ESP32-CAM setup guide and Wi-Fi settings file (`wifi_secrets.h`, not committed) |
+| `Smart Campus Parking/submissions/` | Course deliverables, one folder per task (`task1` … `task7`, `sign`): HTML sources and the PDFs handed in |
+| `Smart Campus Parking/Task N/` | Local copies of what was submitted for each task (not committed) |
 
 Keep each part in its own folder. Python code, its dependency file and its notes belong in `python/`, separate from the React app.
 
@@ -111,18 +114,20 @@ Source files are in `app/src/`:
 - **Permits** (UC-09, admin): search plates, add vehicles and permits, suspend, reactivate, cancel.
 - **Staff** (UC-10, admin): change role, set active or inactive (not for your own account), add a profile for a login made in Supabase.
 
+- **Live site:** https://smart-campus-parking-topaz.vercel.app (Vercel). The driver view opens by default; staff sign in at `#/signin`. A printable driver sign with a QR code to the site is in `submissions/sign/`.
+- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. 75 tests pass.
+- **Test accounts:** `test.admin`, `test.staff` and `test.security` (passwords only in `python/.env`).
+
 **Not connected yet**
 
-- ESP32-CAM, permission-check service, entry/exit sensors and the barrier.
+- Entry/exit sensors, the barrier servo, the spaces display and the model board (planned, see the Task 7 document's hardware section). The ESP32-CAM works with the gate service; without it, the mock camera is used.
 - Occupancy shown is the value stored in Supabase, not a live sensor count.
 - In the lot model, the database stores only a count per lot, so which bays look occupied is only an example.
 
 **Planned**
 
 - A one-step "invite staff" form. Creating a login needs Supabase's secret key, so it must run in a Supabase Edge Function or the FastAPI service. Today the admin invites the user in Supabase, then adds the profile in the Staff tab.
-- Photos for the review screen. The app does not store camera photos yet.
 - Sensor input, automatic occupancy updates and the occupancy forecast.
-- A driver view on phones.
 
 ## Database
 
@@ -157,7 +162,7 @@ The database matches the ERD. [`database/match_erd.sql`](database/match_erd.sql)
 
 `inspect` was added on 13 Nov 2026 by [`database/add_inspect_decision.sql`](database/add_inspect_decision.sql).
 
-The app reads only `profiles`, `parking_lots` and `gate_events`.
+The full schema and the row-level security are in `database/schema.sql` and `database/security.sql`; `database/README.md` explains the order to run the files.
 
 **Sample data:** [`database/seed_sample_data.sql`](database/seed_sample_data.sql) loads made-up data. Every plate starts with `TST-` and every sample gate event's reason ends with `[sample]`. The script deletes its old rows first, so it can be run again. Gate events are random, busier in campus daytime (UTC+2), so each run gives different times, plates and outcomes. Run `add_inspect_decision.sql` before it on a new database.
 
@@ -191,9 +196,9 @@ Rules:
 
 - The service must check the Supabase token and the admin role on the server. Hiding a button in the browser is not security.
 - The camera and the service must allow requests from the web app's address (CORS).
-- The web app does not store images.
+- Review photos are kept in the private `gate-photos` bucket and deleted once the review is decided (30 days at most).
 
-No camera or service address has been set yet. The next step is to build this service in `python/` (FastAPI). It should read the plate, check permits and visitor passes, and save the result in `gate_events`.
+The service is built (`python/app/main.py`); see the Python commands under "Run the web app".
 
 ## Planned tools
 
@@ -289,11 +294,11 @@ Design choices to keep consistent in code:
 
 ## Next steps
 
-1. Update `Smart Campus Parking Deliverables.docx` to match the app if the professor needs it: 50 spaces per lot, and the `inspect` gate decision (UC-04 and UC-06 flows, gate result screen, ERD data dictionary for `gate_events.decision`).
-2. Create a security account (Supabase invite, then the Staff tab) and test the app as security: only Overview, Reviews and Visitor passes should show.
-3. Prepare the DFD, the traceability matrix and test records the guide requires.
-4. Build the FastAPI permission-check service in `python/` and connect it to the Gate tab.
-5. Connect the sensors and switch to automatic occupancy updates.
+1. Submit Task 7 (`Task 7/api_documentation.pdf`, the edited screencast, and the repository link in the submission text box).
+2. Hardware phase: ESP32 with the servo barrier, 4 entry/exit sensors and the spaces display, the model board, and a sensor route that writes `sensor_events`.
+3. Prepare the DFD, the traceability matrix, the test records and the technical report the guide requires.
+4. Apply any feedback on Tasks 4, 6 and 7.
+5. Final presentation: include the approved AI-use statement.
 6. Turn on leaked password protection in Supabase (Authentication → Policies), flagged by the security advisor.
 
 ## Change log
@@ -328,3 +333,10 @@ Design choices to keep consistent in code:
 - 13 Nov 2026: Added `BUILD_PROMPT.md`, a step-by-step prompt for another assistant to build the storyboard screens (tabs, Gate, Activity, Reviews, Driver view, Visitor passes, Permits, Staff). It lists the three database changes those screens need.
 - 13 Nov 2026: Added a "Set a new password" screen to `app/src/App.jsx`. It opens when a Supabase password-reset link is used, and saves the new password with `supabase.auth.updateUser`.
 - 17 Nov 2026: Tested the Gate tab with this laptop's webcam. The browser captured photos, but the first permission check showed `Failed to fetch` because the Python service allowed only `http://localhost:3000`; the app may also run at `http://127.0.0.1:3000`. Updated `python/.env` so `CORS_ORIGINS` permits both loopback addresses, restarted the service, and confirmed preflight requests from both origins return 200. Subsequent laptop-camera checks reached `POST /check-permission` and returned 200. Both the web app and Python service were stopped after testing.
+- 30 Nov 2026: Task 6 (implementation): first commit of the repository, notes and journey screenshots (review photos blurred); made the repository public; button labels, decision toast and focus ring fixes.
+- 1 Dec 2026: Task 2: low-fidelity wireframes added after feedback. Review photos: the gate service deletes them after the decision or 30 days (`review_photos_and_delete.sql`).
+- 8 Dec 2026: Task 5 feedback: unique lot names and a `permit_type` enum (`task5_feedback.sql`, applied), labelled ERD lines.
+- 8 Dec 2026: Deployed the web app on Vercel. The driver view is now the default page; staff sign in at `#/signin`. Printable A4 driver sign with a QR code (`submissions/sign/`).
+- 8 Dec 2026: Task 1 and 3 feedback: sponsor sign-off page, search time study and stakeholder check. Deliverables now live only under `submissions/`; local notes (`HANDOFF.md`, `BUILD_PROMPT.md`, `PYTHON_PROMPT.md`) are no longer in the repo.
+- 8 Dec 2026: Task 7 (API): `/api` routes for staff actions with role checks, validation, one error format and a request log; three test accounts; `database/schema.sql` and `security.sql` copied from the live project; vehicles and permits made admin-only (`tighten_vehicle_policies.sql`, applied). 75 tests pass. API document `submissions/task7/api_documentation.pdf` (12 pages) with a hardware status and plan section.
+- 8 Dec 2026: Recorded the Task 7 screencast and edited it (secrets blacked out, email blurred, tab switches cut, captions added). The edited copy is in `Task 7/`; the raw recording stays only on this laptop and must not be uploaded.
