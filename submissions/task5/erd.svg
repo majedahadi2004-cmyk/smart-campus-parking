@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 650" font-family="Segoe UI, Arial, sans-serif">
-<style>.tn{font-size:12px;font-weight:800;fill:#fff}.ext{font-size:8.5px;fill:#dfe6e2}.cn{font-size:10.5px;fill:#14221c}.ty{font-size:9.5px;fill:#5b6b63}.tag{font-size:8px;font-weight:800;fill:#8a9891}.pk{fill:#b07a10}.fk{fill:#17734f}.r{fill:none;stroke:#17734f;stroke-width:1.4}.m{stroke:#17734f;stroke-width:1.4}.mc{fill:#fff;stroke:#17734f;stroke-width:1.4}.lb{font-size:9.5px;font-style:italic;fill:#17734f}</style>
+<style>.tn{font-size:12px;font-weight:800;fill:#fff}.ext{font-size:8.5px;fill:#dfe6e2}.cn{font-size:10.5px;fill:#14221c}.ty{font-size:9.5px;fill:#5b6b63}.tag{font-size:8px;font-weight:800;fill:#8a9891}.pk{fill:#b07a10}.uq{fill:#5b6b63}.fk{fill:#17734f}.r{fill:none;stroke:#17734f;stroke-width:1.4}.m{stroke:#17734f;stroke-width:1.4}.mc{fill:#fff;stroke:#17734f;stroke-width:1.4}.lb{font-size:9.5px;font-style:italic;fill:#17734f;paint-order:stroke;stroke:#fff;stroke-width:3px}</style>
 <polyline class="r" points="120,99 120,150"/>
 <line x1="126.0" y1="104.0" x2="114.0" y2="104.0" class="m"/>
 <line x1="126.0" y1="109.0" x2="114.0" y2="109.0" class="m"/>
@@ -45,6 +45,7 @@
 <line x1="260.0" y1="390.0" x2="250.0" y2="390.0" class="m"/>
 <line x1="260.0" y1="384.0" x2="250.0" y2="390.0" class="m"/>
 <circle cx="245.0" cy="390.0" r="4" class="mc"/>
+<text x="223" y="405" class="lb">matched</text>
 <polyline class="r" points="460,95 476,95 476,395 460,395"/>
 <line x1="465.0" y1="89.0" x2="465.0" y2="101.0" class="m"/>
 <circle cx="474.0" cy="95.0" r="4" class="mc"/>
@@ -52,6 +53,7 @@
 <line x1="460.0" y1="395.0" x2="470.0" y2="395.0" class="m"/>
 <line x1="460.0" y1="401.0" x2="470.0" y2="395.0" class="m"/>
 <circle cx="475.0" cy="395.0" r="4" class="mc"/>
+<text x="464" y="215" class="lb" transform="rotate(90 464 215)">matched</text>
 <polyline class="r" points="500,110 490,110 490,450 460,450"/>
 <line x1="495.0" y1="116.0" x2="495.0" y2="104.0" class="m"/>
 <circle cx="486.0" cy="110.0" r="4" class="mc"/>
@@ -59,6 +61,7 @@
 <line x1="460.0" y1="450.0" x2="470.0" y2="450.0" class="m"/>
 <line x1="460.0" y1="456.0" x2="470.0" y2="450.0" class="m"/>
 <circle cx="475.0" cy="450.0" r="4" class="mc"/>
+<text x="494" y="340" class="lb">records</text>
 <polyline class="r" points="600,133 600,190"/>
 <line x1="606.0" y1="138.0" x2="594.0" y2="138.0" class="m"/>
 <line x1="606.0" y1="143.0" x2="594.0" y2="143.0" class="m"/>
@@ -72,6 +75,7 @@
 <line x1="470.0" y1="474.0" x2="470.0" y2="486.0" class="m"/>
 <line x1="495.0" y1="486.0" x2="495.0" y2="474.0" class="m"/>
 <circle cx="486.0" cy="480.0" r="4" class="mc"/>
+<text x="463" y="496" class="lb">reviewed</text>
 <polyline class="r" points="20,215 8,215 8,618 600,618 600,491"/>
 <line x1="15.0" y1="221.0" x2="15.0" y2="209.0" class="m"/>
 <circle cx="6.0" cy="215.0" r="4" class="mc"/>
@@ -160,7 +164,7 @@
 <text x="453" y="224" class="ty" text-anchor="end">uuid</text>
 <text x="267" y="241" class="tag "></text>
 <text x="302" y="241" class="cn">permit_type</text>
-<text x="453" y="241" class="ty" text-anchor="end">text</text>
+<text x="453" y="241" class="ty" text-anchor="end">permit_type</text>
 <rect x="261" y="246" width="198" height="17" fill="#f6f9f7"/>
 <text x="267" y="258" class="tag "></text>
 <text x="302" y="258" class="cn">status</text>
@@ -220,7 +224,7 @@
 <text x="542" y="57" class="cn" font-weight="700">id</text>
 <text x="693" y="57" class="ty" text-anchor="end">uuid</text>
 <rect x="501" y="62" width="198" height="17" fill="#f6f9f7"/>
-<text x="507" y="74" class="tag "></text>
+<text x="507" y="74" class="tag uq">UQ</text>
 <text x="542" y="74" class="cn">name</text>
 <text x="693" y="74" class="ty" text-anchor="end">text</text>
 <text x="507" y="91" class="tag "></text>

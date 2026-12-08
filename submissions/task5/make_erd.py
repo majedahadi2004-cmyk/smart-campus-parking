@@ -1,4 +1,5 @@
-"""Draws erd.svg (crow's-foot notation) from the live Supabase schema, 1 Dec 2026."""
+"""Draws erd.svg (crow's-foot notation) from the live Supabase schema, 1 Dec 2026.
+Updated 8 Dec 2026: every relationship line labelled; permit_type enum; lot name unique."""
 
 from pathlib import Path
 
@@ -11,9 +12,9 @@ TABLES = {
     "profiles": (20, 150, False, [("PK FK", "user_id", "uuid"), ("", "display_name", "text"), ("", "role", "staff_role"), ("", "is_active", "boolean")]),
     "visitor_passes": (20, 330, False, [("PK", "id", "uuid"), ("", "plate_number", "text"), ("", "valid_from", "timestamptz"), ("", "valid_until", "timestamptz"), ("FK", "host_id", "uuid")]),
     "vehicles": (260, 20, False, [("PK", "id", "uuid"), ("", "plate_number", "text"), ("FK", "owner_id", "uuid"), ("", "created_at", "timestamptz")]),
-    "vehicle_permits": (260, 170, False, [("PK", "id", "uuid"), ("FK", "vehicle_id", "uuid"), ("", "permit_type", "text"), ("", "status", "permit_status"), ("", "valid_from", "date"), ("", "valid_until", "date")]),
+    "vehicle_permits": (260, 170, False, [("PK", "id", "uuid"), ("FK", "vehicle_id", "uuid"), ("", "permit_type", "permit_type"), ("", "status", "permit_status"), ("", "valid_from", "date"), ("", "valid_until", "date")]),
     "gate_events": (260, 360, False, [("PK", "id", "uuid"), ("", "plate_number", "text"), ("FK", "lot_id", "uuid"), ("", "decision", "gate_decision"), ("", "confidence", "numeric"), ("", "decision_reason", "text"), ("", "occurred_at", "timestamptz"), ("FK", "vehicle_id", "uuid"), ("FK", "permit_id", "uuid"), ("FK", "visitor_pass_id", "uuid"), ("", "photo_path", "text")]),
-    "parking_lots": (500, 20, False, [("PK", "id", "uuid"), ("", "name", "text"), ("", "capacity", "int"), ("", "occupied_count", "int"), ("", "is_active", "boolean")]),
+    "parking_lots": (500, 20, False, [("PK", "id", "uuid"), ("UQ", "name", "text"), ("", "capacity", "int"), ("", "occupied_count", "int"), ("", "is_active", "boolean")]),
     "sensor_events": (500, 190, False, [("PK", "id", "uuid"), ("FK", "lot_id", "uuid"), ("", "event_type", "sensor_direction"), ("", "created_at", "timestamptz")]),
     "security_reviews": (500, 380, False, [("PK", "id", "uuid"), ("FK", "gate_event_id", "uuid"), ("FK", "reviewer_id", "uuid"), ("", "final_decision", "review_outcome"), ("", "notes", "text"), ("", "reviewed_at", "timestamptz")]),
 }
@@ -26,11 +27,11 @@ RELS = [
     ([(120, 246), (120, 330)], "one", "zero_many", "hosts", (126, 292)),
     ([(360, 116), (360, 170)], "one", "zero_many", "holds", (366, 146)),
     ([(360, 300), (360, 360)], "zero_one", "zero_many", "matched", (366, 334)),
-    ([(220, 390), (260, 390)], "zero_one", "zero_many", "", None),
-    ([(460, 95), (476, 95), (476, 395), (460, 395)], "zero_one", "zero_many", "", None),
-    ([(500, 110), (490, 110), (490, 450), (460, 450)], "zero_one", "zero_many", "", None),
+    ([(220, 390), (260, 390)], "zero_one", "zero_many", "matched", (223, 405)),
+    ([(460, 95), (476, 95), (476, 395), (460, 395)], "zero_one", "zero_many", "matched", (464, 215, 90)),
+    ([(500, 110), (490, 110), (490, 450), (460, 450)], "zero_one", "zero_many", "records", (494, 340)),
     ([(600, 133), (600, 190)], "one", "zero_many", "counts", (606, 165)),
-    ([(460, 480), (500, 480)], "one", "zero_one", "", None),
+    ([(460, 480), (500, 480)], "one", "zero_one", "reviewed", (463, 496)),
     ([(20, 215), (8, 215), (8, 618), (600, 618), (600, 491)], "zero_one", "zero_many", "decides", (300, 612)),
 ]
 
@@ -53,7 +54,7 @@ def box(name, x, y, external, cols):
         ry = y + HEAD + i * ROW + 13
         if i % 2:
             out.append(f'<rect x="{x + 1}" y="{y + HEAD + i * ROW + 1}" width="{BOXW - 2}" height="{ROW}" fill="#f6f9f7"/>')
-        cls = "pk" if "PK" in tag else ("fk" if tag else "")
+        cls = "pk" if "PK" in tag else ("uq" if tag == "UQ" else ("fk" if tag else ""))
         out.append(f'<text x="{x + 7}" y="{ry}" class="tag {cls}">{tag}</text>')
         weight = ' font-weight="700"' if "PK" in tag else ""
         out.append(f'<text x="{x + 42}" y="{ry}" class="cn"{weight}>{col}</text>')
@@ -97,16 +98,17 @@ def main():
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Segoe UI, Arial, sans-serif">',
         "<style>.tn{font-size:12px;font-weight:800;fill:#fff}.ext{font-size:8.5px;fill:#dfe6e2}"
         ".cn{font-size:10.5px;fill:#14221c}.ty{font-size:9.5px;fill:#5b6b63}.tag{font-size:8px;font-weight:800;fill:#8a9891}"
-        ".pk{fill:#b07a10}.fk{fill:#17734f}.r{fill:none;stroke:#17734f;stroke-width:1.4}"
+        ".pk{fill:#b07a10}.uq{fill:#5b6b63}.fk{fill:#17734f}.r{fill:none;stroke:#17734f;stroke-width:1.4}"
         ".m{stroke:#17734f;stroke-width:1.4}.mc{fill:#fff;stroke:#17734f;stroke-width:1.4}"
-        ".lb{font-size:9.5px;font-style:italic;fill:#17734f}</style>",
+        ".lb{font-size:9.5px;font-style:italic;fill:#17734f;paint-order:stroke;stroke:#fff;stroke-width:3px}</style>",
     ]
     for pts, a, b, label, pos in RELS:
         parts.append('<polyline class="r" points="' + " ".join(f"{x},{y}" for x, y in pts) + '"/>')
         parts += end_mark(pts[0], pts[1], a)
         parts += end_mark(pts[-1], pts[-2], b)
         if label:
-            parts.append(f'<text x="{pos[0]}" y="{pos[1]}" class="lb">{label}</text>')
+            rot = f' transform="rotate({pos[2]} {pos[0]} {pos[1]})"' if len(pos) > 2 else ""
+            parts.append(f'<text x="{pos[0]}" y="{pos[1]}" class="lb"{rot}>{label}</text>')
     for name, (x, y, ext, cols) in TABLES.items():
         parts += box(name, x, y, ext, cols)
     parts.append("</svg>")
