@@ -242,8 +242,8 @@ npm run dev            <span class="c"># http://localhost:3000, staff sign-in at
 <ol class="script">
   <li>Show <code>python/.env.example</code> and <code>.gitignore</code>: secrets are not in Git. Start the API, open <code>http://localhost:8000/docs</code> to show the endpoint list.</li>
   <li>Run <code>tools\api_demo.py</code> in a second window; scroll the PASS lines (201, 400, 401, 403, 409).</li>
-  <li>Web app, sign in as <b>test.staff</b>: create a visitor pass (saved, shown in the list); try the same plate again (Extend offered, from the 409); note that the Permits and Staff tabs are not shown for this role.</li>
-  <li>Sign in as <b>test.security</b>: copy the address of a waiting case, decide it (it leaves the queue), then paste the address back: it shows as decided and cannot be decided again.</li>
+  <li>Web app, sign in as <b>test.staff</b>: create a visitor pass (saved, shown in the list); note that the Permits and Staff tabs are not shown for this role.</li>
+  <li>Sign in as <b>test.security</b>: open a waiting case and deny it (it leaves the queue); open Visitor passes to show the pass the staff account created is saved and visible to security too.</li>
   <li>Sign in as <b>test.admin</b>: add a vehicle and permit, cancel it; in Staff, show that your own row cannot be changed.</li>
   <li>Show <code>python/logs/api.log</code>: one line per request, no plates or tokens. Run <code>pytest -q</code>: 75 passed.</li>
 </ol>
