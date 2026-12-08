@@ -307,7 +307,7 @@ Design choices to keep consistent in code:
 - 13 Nov 2026: Added `database/seed_sample_data.sql` and loaded the sample data (all plates `TST-`). Checked by row count.
 - 13 Nov 2026: Rewrote the Database section with the real columns and sample data.
 - 13 Nov 2026: Checked the app against the new schema. Signed in as admin: lot counts, the Lot A recommendation, both lot models and the 8 latest gate events match Supabase, with no console errors.
-- 13 Nov 2026: Added `.claude/launch.json` in the vault root so the app can be started from Claude's browser pane.
+- 13 Nov 2026: Added a launch config in the vault root so the app can be started from a browser preview.
 - 13 Nov 2026: Added the `inspect` gate decision (`database/add_inspect_decision.sql`, applied). The app shows it as a blue pill and accepts it from the permission service.
 - 13 Nov 2026: `seed_sample_data.sql` now makes 200 random gate events over 7 days (allow, deny, review, inspect), and a security review for every review and inspect event. Re-ran it: 127 allow, 18 deny, 27 review, 28 inspect; 55 reviews, 8 open.
 - 13 Nov 2026: Started building the storyboard screens from `BUILD_PROMPT.md`. The app now has a top bar with tabs per role (hash routes such as `#/gate`). Code is split into `app/src/screens/`, `app/src/components/ui.jsx` and `app/src/lib/`. `AdminGatePanel.jsx` was replaced by `screens/Gate.jsx`.
