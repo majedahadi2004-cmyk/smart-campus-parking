@@ -91,9 +91,10 @@ def test_unknown_lot_is_400(client_with):
     assert response.status_code == 400
 
 
-def test_bad_lot_id_is_422(client_with):
+def test_bad_lot_id_is_400_with_field(client_with):
     response = client_with(FakeDB()).post("/check-plate", json={"plate_number": "X", "confidence": 0.9, "lot_id": "abc"}, headers={"Authorization": "Bearer good"})
-    assert response.status_code == 422
+    assert response.status_code == 400
+    assert "lot_id" in response.json()["error"]["fields"]
 
 
 def test_cors_allows_the_web_app():

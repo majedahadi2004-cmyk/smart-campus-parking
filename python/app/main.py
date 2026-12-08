@@ -20,13 +20,15 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
-from . import retention
+from . import errors, retention
+from .api import router as api_router
 from .auth import get_db, require_admin
 from .db import Database, DatabaseError
 from .rules import decide, normalize_plate, resolve_plate
 from .settings import get_settings
 
 settings = get_settings()
+errors.setup_logging(settings.log_file)
 
 
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
@@ -47,6 +49,7 @@ def load_reader():
 async def lifespan(app: FastAPI):
     app.state.reader = await run_in_threadpool(load_reader) if settings.plate_reader else None
     async with httpx.AsyncClient(timeout=15) as client:
+        app.state.http = client
         app.state.db = Database(settings, client) if settings.database_ready else None
         cleanup = None
         if app.state.db is not None and settings.photo_cleanup_minutes > 0:
@@ -58,14 +61,21 @@ async def lifespan(app: FastAPI):
             cleanup.cancel()
 
 
-app = FastAPI(title="Smart Campus Parking gate service", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="Smart Campus Parking API",
+    version="0.2.0",
+    description="Gate checks and the staff web app's core actions. Every /api route needs a signed-in, active staff account.",
+    lifespan=lifespan,
+)
+errors.install(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
-    expose_headers=["X-Test-Photo"],
+    expose_headers=["X-Test-Photo", "X-Request-ID", "Location"],
 )
+app.include_router(api_router)
 
 
 class CheckResult(BaseModel):

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Server-Side Business Logic and API</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto; }
+  pre { font-family: Consolas, monospace; font-size: 7.6pt; line-height: 1.38; background: #0f2a1f; color: #e3f1e8; padding: 3mm 3.5mm; border-radius: 2.5mm; white-space: pre-wrap; word-break: break-word; margin: 0 0 3mm; break-inside: avoid; }
+  pre .c { color: #8fc5a6; }
+  pre .m { color: #f2b632; font-weight: 700; }
+  pre .ok { color: #7ee2a8; font-weight: 700; }
+  pre .bad { color: #ff9b8a; font-weight: 700; }
+  code { font-family: Consolas, monospace; font-size: 8.4pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  td code { font-size: 7.8pt; }
+  .ex { break-inside: avoid; margin-bottom: 1mm; }
+  .ex-h { font-size: 8.6pt; color: var(--deep); margin: 0 0 1mm; }
+  .ex .req { margin-bottom: 0; border-radius: 2.5mm 2.5mm 0 0; }
+  .ex .res { background: #16382a; border-radius: 0 0 2.5mm 2.5mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .verb { display: inline-block; min-width: 11mm; text-align: center; font: 700 7.4pt Consolas, monospace; border-radius: 1mm; padding: .3mm 1mm; color: #fff; background: #17734f; }
+  .verb.post { background: #1f5fa8; } .verb.patch { background: #a86a1f; }
+  .ok { color: #17734f; font-weight: 800; } .bad { color: #b3261e; font-weight: 800; }
+  .tight td, .tight th { padding: 1.2mm 1.6mm; font-size: 8pt; }
+  ol.script li { margin-bottom: 1.4mm; font-size: 9pt; }
+  .flow5 { grid-template-columns: repeat(5, 1fr); gap: 2mm; }
+  .flow5 div { font-size: 8pt; padding: 8.5mm 2.5mm 2.5mm; }
+  .flow5 b { font-size: 8.8pt; }
+  ul.sm li { font-size: 9pt; margin-bottom: .6mm; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 7 · Week 11 · CLO 3</p>
+  <h1 class="cover-title">Server-Side Logic<br><span>and API</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: the staff app's core actions moved behind a secured Python API that checks sign-in, role and input on the server, saves to the ERD database, and answers every error in one format.</p>
+  <div class="plate"><div class="flag"></div><div class="num">/api</div></div>
+  <p class="plate-cap">FastAPI on Supabase PostgreSQL · role checks + row-level security</p>
+  <div class="cover-points">
+    <div><b>15</b>API endpoints added</div>
+    <div><b>3</b>roles enforced</div>
+    <div><b>{{PASSED}}/{{TOTAL}}</b>live checks passed</div>
+    <div><b>75</b>automated tests pass</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>8 December 2026</div>
+  </div>
+</section>
+
+<!-- 01 -->
+<h2 class="first"><span class="n">01</span>What was built</h2>
+<p class="lead">Until Task 6, only the gate checks went through the Python service; the staff screens wrote straight to Supabase from the browser, protected only by row-level security. In Task 7 every core staff action goes through new <code>/api</code> routes on the same FastAPI service. The server checks who is calling, what their role allows and whether the data is valid before anything is saved, and the database checks the role again.</p>
+<div class="flow flow5">
+  <div><b>Sign-in</b>The browser sends the user's Supabase access token as <code>Authorization: Bearer</code>. No token or a bad one: <strong>401</strong>.</div>
+  <div><b>Role</b>The server loads the user's profile. Inactive account or wrong role: <strong>403</strong>.</div>
+  <div><b>Validation</b>A pydantic model checks every field; unknown fields are refused. Bad input: <strong>400</strong> naming the field.</div>
+  <div><b>Business rule</b>For example one current pass per plate, cancelled permits stay cancelled: <strong>404 / 409</strong>.</div>
+  <div><b>Save</b>Sent to PostgREST <em>as the user</em>, so the row-level security policies apply too. Saved: <strong>201</strong> or <strong>200</strong>.</div>
+</div>
+<table class="tight">
+  <thead><tr><th style="width:22%">Use case</th><th style="width:30%">Screen</th><th>What now runs on the server</th></tr></thead>
+  <tbody>
+    <tr><td>UC-08 Visitor passes</td><td>S9 Visitor passes</td><td>Issue a pass with the caller as host; refuse a second current pass for the same plate (409) and offer Extend; extend only to a later time.</td></tr>
+    <tr><td>UC-04 Permits</td><td>S10 Permits</td><td>Register a vehicle (unique plate), add a permit (type from the enum, end on or after start), suspend, reactivate or cancel; a cancelled permit cannot be reactivated.</td></tr>
+    <tr><td>UC-06 Security review</td><td>S7 Review decision</td><td>Allow or deny an open case and correct the plate; a case can be decided once (409 for the second officer).</td></tr>
+    <tr><td>UC-10 Staff accounts</td><td>S11 Staff</td><td>Add a staff profile, change role or access; an admin cannot change their own role or access.</td></tr>
+    <tr><td>Gate checks (Task 6)</td><td>S5 Gate</td><td>Unchanged: <code>/check-plate</code> and <code>/check-permission</code>, admin only, now with the same error format and log.</td></tr>
+  </tbody>
+</table>
+<p class="small">Read-only views (Overview, Activity, the review queue list and photos) still read through Supabase with row-level security, as in Task 6. The public driver page is unchanged and still on Vercel.</p>
+
+<h3>Code added (repository <code>majedahadi2004-cmyk/smart-campus-parking</code>)</h3>
+<table class="tight">
+  <thead><tr><th style="width:32%">File</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>python/app/api.py</code></td><td>The 15 <code>/api</code> routes, their input models and business rules.</td></tr>
+    <tr><td><code>python/app/auth.py</code></td><td><code>current_staff</code> (401) and <code>require_role(...)</code> (403), used by every route.</td></tr>
+    <tr><td><code>python/app/userdb.py</code></td><td>Database calls as the signed-in user; maps database error codes to 400/403/404/409 without SQL details.</td></tr>
+    <tr><td><code>python/app/errors.py</code></td><td>One JSON error format, request IDs, and the request log.</td></tr>
+    <tr><td><code>app/src/lib/api.js</code></td><td>The web app's client: adds the token, turns error answers into messages on screen.</td></tr>
+    <tr><td><code>python/tests/test_rest_api.py</code></td><td>38 API tests with a fake database (part of 75 tests in total).</td></tr>
+    <tr><td><code>python/tools/api_demo.py</code></td><td>Runs {{TOTAL}} checks against the running service and the real database (Section 06).</td></tr>
+    <tr><td><code>python/tools/seed_test_accounts.py</code></td><td>Creates the three synthetic test accounts.</td></tr>
+    <tr><td><code>database/schema.sql</code>, <code>security.sql</code>, <code>README.md</code></td><td>Full schema, live security policies, and the migration order (Section 05).</td></tr>
+  </tbody>
+</table>
+
+<!-- 02 -->
+<h2><span class="n">02</span>Prerequisites, set-up and test accounts</h2>
+<table class="tight">
+  <thead><tr><th style="width:26%">Needed</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>Python 3.12</td><td>Virtual environment in <code>python/.venv</code>: <code>python -m venv .venv</code>, then <code>.venv\Scripts\python -m pip install -r requirements.txt</code>. The plate reader (<code>requirements-vision.txt</code>) is only needed for photo checks.</td></tr>
+    <tr><td>Node.js 24 + npm</td><td>Web app in <code>app/</code>: <code>npm install</code>, <code>npm run dev</code> (port 3000).</td></tr>
+    <tr><td>Supabase project</td><td>Database built with the scripts in Section 05.</td></tr>
+    <tr><td><code>python/.env</code></td><td>Copied from <code>.env.example</code>: <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code> (secret, server only), <code>SUPABASE_PUBLISHABLE_KEY</code> (public), <code>CORS_ORIGINS</code>, <code>LOG_FILE</code>, gate settings. Git ignores this file.</td></tr>
+    <tr><td><code>app/.env.local</code></td><td><code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>, and optionally <code>VITE_API_URL</code> (default <code>http://localhost:8000</code>).</td></tr>
+  </tbody>
+</table>
+<h3>Run it</h3>
+<pre><span class="c"># 1. the API (python folder)</span>
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+<span class="c">#    interactive endpoint list: http://localhost:8000/docs</span>
+
+<span class="c"># 2. the web app (app folder)</span>
+npm run dev            <span class="c"># http://localhost:3000, staff sign-in at #/signin</span>
+
+<span class="c"># 3. tests (python folder)</span>
+.venv\Scripts\python -m pytest -q                 <span class="c"># 75 tests, no network needed</span>
+.venv\Scripts\python tools\api_demo.py            <span class="c"># {{TOTAL}} checks on the real database</span></pre>
+
+<h3>Synthetic test accounts</h3>
+<p>Made by <code>tools/seed_test_accounts.py</code> with made-up addresses (<code>example.com</code> is reserved for examples, so no mail is ever sent). Each run sets new random passwords and writes them only to <code>python/.env</code>; they are never printed, shown in this document or committed.</p>
+<table class="tight">
+  <thead><tr><th>Email</th><th>Role</th><th>Can</th><th>Cannot (403)</th></tr></thead>
+  <tbody>
+    <tr><td><code>test.admin@example.com</code></td><td>admin</td><td>Everything below, plus vehicles, permits, staff accounts and gate checks</td><td>Change their own role or access</td></tr>
+    <tr><td><code>test.security@example.com</code></td><td>security</td><td>Visitor passes, decide reviews</td><td>Vehicles, permits, staff accounts, gate checks</td></tr>
+    <tr><td><code>test.staff@example.com</code></td><td>staff</td><td>Visitor passes</td><td>Reviews, vehicles, permits, staff accounts, gate checks</td></tr>
+  </tbody>
+</table>
+<p class="small">All test data uses <code>TST-</code> plates, which are clearly not real plates. The demo script picks a fresh random <code>TST-P….</code> / <code>TST-A….</code> plate each run.</p>
+
+<!-- 03 -->
+<h2><span class="n">03</span>Endpoints</h2>
+<p>Base address <code>http://localhost:8000</code>. Every <code>/api</code> route needs <code>Authorization: Bearer &lt;Supabase access token&gt;</code> of an active staff account. Bodies are JSON; times are ISO 8601 with a time zone, dates are <code>YYYY-MM-DD</code>; plates are trimmed and capitalised by the server (2–16 letters, digits, spaces or dashes).</p>
+<table class="tight">
+  <thead><tr><th style="width:9%">Method</th><th style="width:27%">Path</th><th style="width:17%">Roles</th><th style="width:6%">OK</th><th style="width:16%">Errors</th><th>Use</th></tr></thead>
+  <tbody>
+{{ENDPOINTS}}
+  </tbody>
+</table>
+<h3>Request bodies</h3>
+<table class="tight">
+  <thead><tr><th style="width:34%">Endpoint</th><th>Fields (all required unless marked)</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST /api/passes</code></td><td><code>plate_number</code>, <code>valid_from</code>, <code>valid_until</code> (after start and in the future). Host is always the caller; a <code>host_id</code> field is refused.</td></tr>
+    <tr><td><code>PATCH /api/passes/{id}</code></td><td><code>valid_until</code>, later than the current end.</td></tr>
+    <tr><td><code>POST /api/vehicles</code></td><td><code>plate_number</code>.</td></tr>
+    <tr><td><code>POST /api/vehicles/{id}/permits</code></td><td><code>permit_type</code> (<code>student</code>, <code>faculty</code>, <code>staff</code>), <code>valid_from</code>, <code>valid_until</code> (on or after start). Status starts <code>active</code>.</td></tr>
+    <tr><td><code>PATCH /api/permits/{id}</code></td><td><code>status</code>: <code>active</code>, <code>suspended</code> or <code>revoked</code> (cancelled, final).</td></tr>
+    <tr><td><code>POST /api/reviews/{id}/decision</code></td><td><code>decision</code> (<code>allow</code> or <code>deny</code>); optional <code>note</code> (≤ 500 characters), <code>corrected_plate</code>.</td></tr>
+    <tr><td><code>POST /api/staff</code></td><td><code>user_id</code> (an existing login's UUID), <code>display_name</code> (1–120), <code>role</code>.</td></tr>
+    <tr><td><code>PATCH /api/staff/{user_id}</code></td><td><code>role</code> and/or <code>is_active</code>; at least one.</td></tr>
+  </tbody>
+</table>
+<h3>Error format (every endpoint)</h3>
+<pre>{
+  "detail": "plate_number: Enter a plate number, for example TST-1274.",
+  "error": {
+    "status": 400, "code": "bad_request",
+    "message": "plate_number: Enter a plate number, for example TST-1274.",
+    "fields": { "plate_number": "Enter a plate number, for example TST-1274." },
+    "request_id": "21ed4e8c"
+  }
+}</pre>
+<p class="small">Codes: 400 <code>bad_request</code> (input), 401 <code>not_signed_in</code> (with <code>WWW-Authenticate: Bearer</code>), 403 <code>forbidden</code>, 404 <code>not_found</code>, 409 <code>conflict</code>, 502 <code>database_error</code>, 503 <code>unavailable</code>, 500 for anything unexpected (logged, no details returned). <code>request_id</code> is also sent as the <code>X-Request-ID</code> header and appears in the log line, so a reported error can be found in the log. Creates return <code>201</code> with a <code>Location</code> header.</p>
+
+<!-- 04 -->
+<h2><span class="n">04</span>Sample requests and responses</h2>
+<p class="lead">These are the real answers from the run on the live database on 8 December 2026 (<code>submissions/task7/demo_results.json</code>). Access tokens are replaced by a placeholder.</p>
+<div class="grid2"><div>{{S_CREATE}}</div><div>{{S_READ}}</div></div>
+<div class="grid2"><div>{{S_EMPTY}}</div><div>{{S_NOAUTH}}</div></div>
+<div class="grid2"><div>{{S_ORDER}}</div><div>{{S_ROLE}}</div></div>
+<div class="grid2"><div>{{S_DUP}}</div><div>{{S_EXTEND}}</div></div>
+<div class="grid2"><div>{{S_PERMIT}}</div><div>{{S_TYPE}}</div></div>
+<div class="grid2"><div>{{S_CANCEL}}</div><div>{{S_REVIEW}}</div></div>
+<div class="grid2"><div>{{S_SELF}}</div><div></div></div>
+
+<!-- 05 -->
+<h2 class="page"><span class="n">05</span>Database, ERD alignment and secure coding</h2>
+<h3>Schema and migrations</h3>
+<p>The database is the Task 5 ERD, unchanged in Task 7: 8 tables, 6 enum types, the same keys and constraints. <code>database/README.md</code> gives two orders: a <b>fresh set-up</b> (<code>schema.sql</code> → <code>security.sql</code> → the four function scripts → sample data → test accounts) and the <b>migration history</b> applied to the live project (9 scripts from 4 November to 8 December 2026). <code>security.sql</code> was copied from the live project's catalogue (<code>pg_policies</code>), so it is exactly what runs today.</p>
+<table class="tight">
+  <thead><tr><th style="width:28%">Change in Task 7</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>Tables and columns</td><td>None. The API uses the ERD tables as they are; one column name in the first draft (<code>visitor_passes.created_at</code>, not in the ERD) was caught by the live run and removed from the code.</td></tr>
+    <tr><td>Test accounts</td><td>3 logins in Supabase Auth and 3 rows in <code>profiles</code> (Section 02).</td></tr>
+    <tr><td>Gap found, fix proposed</td><td>Reading the live policies showed that the database lets the <code>staff</code> role add and change vehicles and permits, while the app and the API allow only admins. The API already blocks it (403, tested). <code>database/tighten_vehicle_policies.sql</code> makes the database match; it changes no data and <b>is ready but not yet applied</b>.</td></tr>
+  </tbody>
+</table>
+
+<h3>Authentication and authorisation</h3>
+<ul class="sm">
+  <li><b>Sign-in</b> is Supabase Auth (email and password, bcrypt-hashed by Supabase). The server never sees a password: it receives the access token and asks Supabase Auth who it belongs to on every request, so expired or revoked tokens fail with 401.</li>
+  <li><b>Roles</b> come from <code>profiles</code> on every request (not from the browser), so a role change or <i>Set inactive</i> takes effect immediately. <code>require_role("admin")</code> etc. guard each route.</li>
+  <li><b>Two locks:</b> the route's role check, then row-level security, because the API forwards the user's own token instead of using the secret key. A bug in one layer is still caught by the other.</li>
+  <li><b>Rules that are about the caller</b> are server-side only: the pass host is always the caller; an admin cannot lock themselves out; a review is decided once.</li>
+</ul>
+
+<h3>Secure coding</h3>
+<table class="tight">
+  <thead><tr><th style="width:24%">Area</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Secrets</td><td>The secret key and test passwords live only in <code>python/.env</code>, which Git ignores (<code>.gitignore</code>: <code>.env</code>, <code>.env.*</code>); <code>.env.example</code> lists names only. The browser and Vercel hold only the public key.</td></tr>
+    <tr><td>Validation</td><td>pydantic models: types, lengths, enums, date order, plate pattern; <code>extra="forbid"</code> refuses unknown fields (so a client cannot set <code>host_id</code> or <code>status</code> itself). IDs in paths are checked as UUIDs. The browser still validates too, for quick feedback, but the server does not trust it.</td></tr>
+    <tr><td>Injection</td><td>No SQL is built from text. Values go to PostgREST as URL parameters or JSON bodies and to functions as typed arguments, which PostgreSQL treats as data (parameterised). The search box strips everything but letters, digits, spaces and dashes.</td></tr>
+    <tr><td>Errors</td><td>Database errors are mapped by code (e.g. 23505 → 409, 42501 → 403) to plain messages; SQL text, table internals and stack traces are never returned.</td></tr>
+    <tr><td>CORS</td><td>Only the local app and the Vercel site may call the API from a browser; methods limited to GET, POST, PATCH.</td></tr>
+  </tbody>
+</table>
+
+<h3>Logging without sensitive data</h3>
+<pre>2026-12-08 17:41:35 INFO id=62a9d662 POST /api/passes -> 201 1746ms user=436ef5cd
+2026-12-08 17:41:41 INFO id=21ed4e8c POST /api/passes -> 400 900ms user=436ef5cd
+2026-12-08 17:41:49 INFO id=2fcf3d8e GET /api/me -> 401 379ms user=-
+2026-12-08 17:41:52 INFO id=13e58249 POST /api/passes -> 409 1369ms user=aa1b9fc1
+2026-12-08 17:41:58 INFO id=27624227 POST /api/vehicles -> 403 763ms user=436ef5cd</pre>
+<p class="small">One line per request in <code>python/logs/api.log</code> (rotated at 1 MB, ignored by Git): request ID, method, path without the query string, status, time, and the first 8 characters of the user ID. Never logged: tokens, passwords, emails, plates, request bodies, database messages. A test checks that a plate and a token do not appear in the log.</p>
+
+<!-- 06 -->
+<h2><span class="n">06</span>Tests and demonstration</h2>
+<h3>Automated tests (no network)</h3>
+<p><code>pytest</code>: <b>75 passed</b> (38 API tests in <code>test_api.py</code> and <code>test_rest_api.py</code>, plus the permit rules, plate reader and photo retention tests from earlier tasks). The API tests use a fake database and cover: 201 and saved for valid data; 400 with the field named for empty, malformed, out-of-order and extra fields; 401 for no token, a bad token and a non-Bearer header; 403 for each wrong role and an inactive account; 404/409 business rules; one error shape with request ID; no plate or token in the log.</p>
+<h3>Live run on the real database</h3>
+<p><code>tools/api_demo.py</code> signs in as the three test accounts and calls the running service. Result: <b>{{PASSED}} of {{TOTAL}} passed</b>. The pass created in step 3 was read back in step 4, so the data was really saved; failed requests saved nothing.</p>
+<table class="tight">
+  <thead><tr><th style="width:4%">#</th><th style="width:26%">Check</th><th style="width:9%">As</th><th>Request</th><th style="width:7%">Expect</th><th style="width:6%">Got</th><th style="width:4%"></th></tr></thead>
+  <tbody>
+{{RESULTS}}
+  </tbody>
+</table>
+
+<h3>Screencast script (about 5 minutes)</h3>
+<ol class="script">
+  <li>Show <code>python/.env.example</code> and <code>.gitignore</code>: secrets are not in Git. Start the API, open <code>http://localhost:8000/docs</code> to show the endpoint list.</li>
+  <li>Run <code>tools\api_demo.py</code> in a second window; scroll the PASS lines (201, 400, 401, 403, 409).</li>
+  <li>Web app, sign in as <b>test.staff</b>: create a visitor pass (saved, shown in the list); try the same plate again (Extend offered, from the 409); note that the Permits and Staff tabs are not shown for this role.</li>
+  <li>Sign in as <b>test.security</b>: decide a waiting review; open the same case again: it shows as decided.</li>
+  <li>Sign in as <b>test.admin</b>: add a vehicle and permit, cancel it; in Staff, show that your own row cannot be changed.</li>
+  <li>Show <code>python/logs/api.log</code>: one line per request, no plates or tokens. Run <code>pytest -q</code>: 75 passed.</li>
+</ol>
+
+<!-- 07 -->
+<h2><span class="n">07</span>Team, sources and AI use</h2>
+<table>
+  <thead><tr><th style="width:30%">Team member</th><th>Contribution</th></tr></thead>
+  <tbody><tr><td><strong>Majed Abdelhadi</strong><br>12234947</td><td>Sole member: decided which use cases move to the server and their rules (one current pass per plate, cancelled permits stay cancelled, no self-lockout, decide once), approved the synthetic test accounts, ran and checked the tests and the live demo, and this document.</td></tr></tbody>
+</table>
+<div class="refs">
+<p>FastAPI. (2026). <em>Security, dependencies and handling errors.</em> https://fastapi.tiangolo.com</p>
+<p>Pydantic. (2026). <em>Validators and strict models.</em> https://docs.pydantic.dev</p>
+<p>Supabase. (2026). <em>Row level security, Auth admin API and PostgREST API.</em> https://supabase.com/docs</p>
+<p>PostgREST. (2026). <em>Tables and views, error codes.</em> https://postgrest.org</p>
+<p>OWASP. (2023). <em>API Security Top 10</em> (broken object-level and function-level authorisation, mass assignment). https://owasp.org/API-Security/</p>
+<p>Libraries (licences): FastAPI (MIT), pydantic (MIT), httpx (BSD-3), uvicorn (BSD-3), pytest (MIT); web app as in Task 6.</p>
+</div>
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the business rules and the choices in this task (moving the staff actions to the server, the role rules, synthetic test accounts, a screencast demo) are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code (the API routes, role checks, error format, logging, tests and the test-account and demo scripts), ran the tests and the live checks, read the live database policies, and laid out this document. The student directed and reviewed every change, tested the app and is responsible for the content.</div>
+
+</body>
+</html>

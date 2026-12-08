@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../supabaseClient.js'
+import { api } from '../lib/api.js'
 import { roleLabel } from '../lib/format.js'
 import { EmptyState, ErrorBanner, FormField, LoadingState, PageHeader, focusFirstError } from '../components/ui.jsx'
 
@@ -25,12 +25,14 @@ function AddStaffPanel({ onSaved, onClose }) {
     setError('')
     if (Object.keys(errors).length) return focusFirstError(errors, ['staff-user-id', 'staff-name'])
     setBusy(true)
-    const { error: insertError } = await supabase.from('profiles').insert({ user_id: id, display_name: name.trim(), role, is_active: true })
-    setBusy(false)
-    if (!insertError) return onSaved()
-    if (insertError.code === '23503') setError('No login with this ID exists yet. Create or invite the user in Supabase first.')
-    else if (insertError.code === '23505') setError('This user already has a staff profile.')
-    else setError(insertError.message)
+    try {
+      await api('/staff', { method: 'POST', body: { user_id: id, display_name: name.trim(), role } })
+      onSaved()
+    } catch (err) {
+      setError(err.message) // the server says which problem it is (no such login, already a profile, ...)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -42,7 +44,7 @@ function AddStaffPanel({ onSaved, onClose }) {
           <li>In the Supabase dashboard, open <strong>Authentication → Users → Add user → Send invitation</strong> and enter their email. They get an email to set a password.</li>
           <li>Copy the new user’s <strong>User UID</strong> from that list and paste it below with their name and role.</li>
         </ol>
-        A one-step invite form needs a Supabase Edge Function or the planned FastAPI service.
+        Saving the profile goes through the server, which checks that you are an admin.
       </div>
       <form onSubmit={submit} noValidate aria-label="Add staff profile">
         <div className="form-grid">
@@ -76,9 +78,12 @@ export default function Staff({ user }) {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error: queryError } = await supabase.from('profiles').select('user_id, display_name, role, is_active').order('display_name')
-    if (queryError) setError(queryError.message)
-    else { setError(''); setProfiles(data ?? []) }
+    try {
+      setProfiles(await api('/staff'))
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
     setLoading(false)
   }, [])
 
@@ -88,10 +93,14 @@ export default function Staff({ user }) {
     if (profile.user_id === user.id) return
     setBusyId(profile.user_id)
     setRowError('')
-    const { error: updateError } = await supabase.from('profiles').update(changes).eq('user_id', profile.user_id)
-    setBusyId(null)
-    if (updateError) setRowError(updateError.message)
-    else load()
+    try {
+      await api(`/staff/${profile.user_id}`, { method: 'PATCH', body: changes })
+      load()
+    } catch (err) {
+      setRowError(err.message)
+    } finally {
+      setBusyId(null)
+    }
   }
 
   return (

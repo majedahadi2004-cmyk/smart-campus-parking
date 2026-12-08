@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
+import { api } from '../lib/api.js'
 import { cleanReason, formatClock, formatDateOnly, formatDateTime, monthYear, normalizePlate, one, percent, todayLocal } from '../lib/format.js'
 import { deleteGateChecks, photoLinks } from '../lib/gateChecks.js'
 import { navigate } from '../lib/routes.js'
 import { ConfirmBox, DecisionTag, ErrorBanner, LoadingState, Toast } from '../components/ui.jsx'
-
-const NO_SUCH_REVIEW = '00000000-0000-0000-0000-000000000000'
-
-// True once database/review_plate_correction.sql has been run. Calling the
-// function for a review that does not exist fails inside the function when it
-// is installed, and fails with "function not found" (PGRST202) when it is not.
-async function hasDecideReview() {
-  const { error } = await supabase.rpc('decide_review', { review_id: NO_SUCH_REVIEW, decision: 'deny', note: null, corrected_plate: null })
-  return !error || error.code !== 'PGRST202'
-}
 
 function describePermit(plate, permit) {
   const today = todayLocal()
@@ -50,7 +41,7 @@ export default function ReviewDecision({ reviewId, user, isAdmin = false }) {
   const [plate, setPlate] = useState('')
   const [note, setNote] = useState('')
   const [match, setMatch] = useState(null)
-  const [canCorrect, setCanCorrect] = useState(false)
+  const canCorrect = true // decide_review (database/review_plate_correction.sql) is installed
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [toast, setToast] = useState('')
@@ -58,14 +49,11 @@ export default function ReviewDecision({ reviewId, user, isAdmin = false }) {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const [{ data, error: queryError }, correctable] = await Promise.all([
-      supabase
-        .from('security_reviews')
-        .select('id, final_decision, notes, reviewed_at, gate_events(id, plate_number, confidence, decision, decision_reason, occurred_at, photo_path, parking_lots(name))')
-        .eq('id', reviewId)
-        .maybeSingle(),
-      hasDecideReview(),
-    ])
+    const { data, error: queryError } = await supabase
+      .from('security_reviews')
+      .select('id, final_decision, notes, reviewed_at, gate_events(id, plate_number, confidence, decision, decision_reason, occurred_at, photo_path, parking_lots(name))')
+      .eq('id', reviewId)
+      .maybeSingle()
     if (queryError) setError(queryError.message)
     else if (!data) setError('This review could not be found.')
     else {
@@ -75,7 +63,6 @@ export default function ReviewDecision({ reviewId, user, isAdmin = false }) {
       const path = one(data.gate_events)?.photo_path
       setPhoto(path ? (await photoLinks([path]))[path] || '' : '')
     }
-    setCanCorrect(correctable)
     setLoading(false)
   }, [reviewId])
 
@@ -103,32 +90,20 @@ export default function ReviewDecision({ reviewId, user, isAdmin = false }) {
     const event = one(review.gate_events)
     const corrected = normalizePlate(plate)
     const trimmedNote = note.trim() || null
-    let saved
-    if (canCorrect) {
-      const { data, error: rpcError } = await supabase.rpc('decide_review', {
-        review_id: review.id,
-        decision,
-        note: trimmedNote,
-        corrected_plate: corrected && corrected !== event.plate_number ? corrected : null,
+    // The server checks the role (admin or security) and saves the decision.
+    // 409 means another officer decided the case first.
+    let saved = true
+    try {
+      await api(`/reviews/${review.id}/decision`, {
+        method: 'POST',
+        body: { decision, note: trimmedNote, corrected_plate: corrected && corrected !== event.plate_number ? corrected : null },
       })
-      if (rpcError) {
+    } catch (err) {
+      if (err.status !== 409) {
         setSaving(false)
-        return setSaveError(rpcError.message)
+        return setSaveError(err.message)
       }
-      saved = data === true
-    } else {
-      // Only an open review is updated, so two officers cannot both decide it.
-      const { data, error: updateError } = await supabase
-        .from('security_reviews')
-        .update({ final_decision: decision, notes: trimmedNote, reviewer_id: user.id, reviewed_at: new Date().toISOString() })
-        .eq('id', review.id)
-        .is('final_decision', null)
-        .select('id')
-      if (updateError) {
-        setSaving(false)
-        return setSaveError(updateError.message)
-      }
-      saved = data.length > 0
+      saved = false
     }
     setSaving(false)
     setToast(saved

@@ -1,0 +1,234 @@
+"""Tests for the /api routes with a fake database (no network).
+
+They show the rules of the brief: valid data is saved (201), bad input is
+rejected (400), no sign-in is 401, the wrong role is 403, and every error has
+the same JSON shape.
+"""
+
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main
+from app.api import user_db
+from app.auth import get_db
+from app.userdb import HTTPException
+
+USERS = {  # token -> (user id, role, active)
+    "admin-token": ("aaaaaaaa-0000-0000-0000-000000000001", "admin", True),
+    "security-token": ("bbbbbbbb-0000-0000-0000-000000000002", "security", True),
+    "staff-token": ("cccccccc-0000-0000-0000-000000000003", "staff", True),
+    "inactive-token": ("dddddddd-0000-0000-0000-000000000004", "admin", False),
+}
+VEHICLE = "11111111-1111-1111-1111-111111111111"
+PERMIT = "22222222-2222-2222-2222-222222222222"
+REVIEW = "33333333-3333-3333-3333-333333333333"
+
+
+class FakeAuthDB:
+    async def user_id_for_token(self, token):
+        return USERS.get(token, (None,))[0]
+
+    async def profile(self, user_id):
+        for uid, role, active in USERS.values():
+            if uid == user_id:
+                return {"role": role, "is_active": active}
+        return None
+
+
+class FakeUserDB:
+    """Stands in for PostgREST: keeps rows in memory."""
+
+    def __init__(self):
+        self.tables = {"visitor_passes": [], "vehicles": [{"id": VEHICLE, "plate_number": "TST-1274"}],
+                       "vehicle_permits": [{"id": PERMIT, "status": "active"}], "profiles": []}
+        self.decided = set()
+
+    async def select(self, table, params):
+        rows = self.tables[table]
+        if "id" in params:
+            rows = [r for r in rows if r["id"] == params["id"][3:]]
+        if "plate_number" in params and params["plate_number"].startswith("eq."):
+            rows = [r for r in rows if r["plate_number"] == params["plate_number"][3:]]
+        return rows
+
+    async def insert(self, table, row, select="*", messages=None):
+        if table == "vehicles" and any(r["plate_number"] == row["plate_number"] for r in self.tables[table]):
+            raise HTTPException(409, messages["23505"])
+        row = {"id": f"new-{len(self.tables[table]) + 1}", **row}
+        self.tables[table].append(row)
+        return row
+
+    async def update(self, table, match, changes, select="*"):
+        key = "user_id" if table == "profiles" else "id"
+        rows = [r for r in self.tables[table] if r.get(key) == match[key][3:]]
+        for r in rows:
+            r.update(changes)
+        return rows
+
+    async def rpc(self, function, args):
+        if args["review_id"] in self.decided:
+            return False
+        self.decided.add(args["review_id"])
+        return True
+
+
+@pytest.fixture
+def api():
+    store = FakeUserDB()
+    main.app.dependency_overrides[get_db] = lambda: FakeAuthDB()
+    main.app.dependency_overrides[user_db] = lambda: store
+    client = TestClient(main.app)
+    client.store = store
+    yield client
+    main.app.dependency_overrides.clear()
+
+
+def as_(role):
+    return {"Authorization": f"Bearer {role}-token"}
+
+
+def times(hours_from=0, hours_until=4):
+    now = datetime.now(timezone.utc)
+    return (now + timedelta(hours=hours_from)).isoformat(), (now + timedelta(hours=hours_until)).isoformat()
+
+
+# ----- 201: valid data is saved -----
+
+def test_create_pass_is_201_and_saved(api):
+    start, end = times()
+    response = api.post("/api/passes", json={"plate_number": " tst-9001 ", "valid_from": start, "valid_until": end}, headers=as_("staff"))
+    assert response.status_code == 201
+    body = response.json()
+    assert body["plate_number"] == "TST-9001"
+    assert body["host_id"] == USERS["staff-token"][0]
+    assert response.headers["Location"] == f"/api/passes/{body['id']}"
+    assert api.store.tables["visitor_passes"][0]["plate_number"] == "TST-9001"
+
+
+def test_admin_adds_vehicle_and_permit(api):
+    response = api.post("/api/vehicles", json={"plate_number": "abc 123"}, headers=as_("admin"))
+    assert response.status_code == 201 and response.json()["plate_number"] == "ABC 123"
+    response = api.post(f"/api/vehicles/{VEHICLE}/permits", json={"permit_type": "student", "valid_from": "2026-12-01", "valid_until": "2027-11-30"}, headers=as_("admin"))
+    assert response.status_code == 201
+    assert response.json()["status"] == "active"
+
+
+def test_security_decides_review_once(api):
+    first = api.post(f"/api/reviews/{REVIEW}/decision", json={"decision": "allow", "corrected_plate": "tst-1274"}, headers=as_("security"))
+    assert first.status_code == 200 and first.json()["saved"] is True
+    second = api.post(f"/api/reviews/{REVIEW}/decision", json={"decision": "deny"}, headers=as_("admin"))
+    assert second.status_code == 409
+
+
+# ----- 400: bad input is rejected, with the field named -----
+
+@pytest.mark.parametrize("payload,field", [
+    ({"plate_number": "", "valid_from": times()[0], "valid_until": times()[1]}, "plate_number"),
+    ({"plate_number": "TST-9001!", "valid_from": times()[0], "valid_until": times()[1]}, "plate_number"),
+    ({"plate_number": "TST-9001", "valid_from": times()[0]}, "valid_until"),
+    ({"plate_number": "TST-9001", "valid_from": "tomorrow", "valid_until": times()[1]}, "valid_from"),
+    ({"plate_number": "TST-9001", "valid_from": times()[0], "valid_until": times()[1], "host_id": "x"}, "host_id"),
+])
+def test_bad_pass_is_400(api, payload, field):
+    response = api.post("/api/passes", json=payload, headers=as_("staff"))
+    assert response.status_code == 400
+    assert field in response.json()["error"]["fields"]
+    assert api.store.tables["visitor_passes"] == []
+
+
+def test_pass_ending_before_it_starts_is_400(api):
+    start, end = times(4, 1)
+    response = api.post("/api/passes", json={"plate_number": "TST-9001", "valid_from": start, "valid_until": end}, headers=as_("staff"))
+    assert response.status_code == 400
+    assert "after valid_from" in response.json()["detail"]
+
+
+def test_permit_with_unknown_type_is_400(api):
+    response = api.post(f"/api/vehicles/{VEHICLE}/permits", json={"permit_type": "vip", "valid_from": "2026-12-01", "valid_until": "2027-11-30"}, headers=as_("admin"))
+    assert response.status_code == 400 and "permit_type" in response.json()["error"]["fields"]
+
+
+def test_bad_id_in_path_is_400(api):
+    response = api.patch("/api/permits/not-an-id", json={"status": "suspended"}, headers=as_("admin"))
+    assert response.status_code == 400
+
+
+# ----- 401: no valid sign-in -----
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer expired"}, {"Authorization": "Basic abc"}])
+def test_no_sign_in_is_401(api, headers):
+    response = api.post("/api/vehicles", json={"plate_number": "TST-1"}, headers=headers)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "not_signed_in"
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+
+
+# ----- 403: signed in, but the role does not allow it -----
+
+@pytest.mark.parametrize("method,path,payload,role", [
+    ("post", "/api/vehicles", {"plate_number": "TST-1"}, "staff"),
+    ("post", "/api/vehicles", {"plate_number": "TST-1"}, "security"),
+    ("patch", f"/api/permits/{PERMIT}", {"status": "revoked"}, "security"),
+    ("post", f"/api/reviews/{REVIEW}/decision", {"decision": "allow"}, "staff"),
+    ("get", "/api/staff", None, "security"),
+    ("post", "/api/staff", {"user_id": VEHICLE, "display_name": "X", "role": "admin"}, "staff"),
+    ("get", "/api/passes", None, "inactive"),
+])
+def test_wrong_role_is_403(api, method, path, payload, role):
+    kwargs = {"headers": as_(role)}
+    if payload is not None:
+        kwargs["json"] = payload
+    response = getattr(api, method)(path, **kwargs)
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "forbidden"
+    assert api.store.tables["vehicle_permits"][0]["status"] == "active"
+
+
+def test_admin_cannot_change_own_access(api):
+    me = USERS["admin-token"][0]
+    response = api.patch(f"/api/staff/{me}", json={"is_active": False}, headers=as_("admin"))
+    assert response.status_code == 403
+
+
+# ----- business rules -----
+
+def test_second_current_pass_is_409(api):
+    start, end = times()
+    api.post("/api/passes", json={"plate_number": "TST-9001", "valid_from": start, "valid_until": end}, headers=as_("staff"))
+    response = api.post("/api/passes", json={"plate_number": "tst-9001", "valid_from": start, "valid_until": end}, headers=as_("security"))
+    assert response.status_code == 409 and "Extend" in response.json()["detail"]
+
+
+def test_duplicate_vehicle_is_409(api):
+    response = api.post("/api/vehicles", json={"plate_number": "TST-1274"}, headers=as_("admin"))
+    assert response.status_code == 409 and response.json()["detail"] == "TST-1274 is already registered."
+
+
+def test_cancelled_permit_stays_cancelled(api):
+    assert api.patch(f"/api/permits/{PERMIT}", json={"status": "revoked"}, headers=as_("admin")).status_code == 200
+    assert api.patch(f"/api/permits/{PERMIT}", json={"status": "active"}, headers=as_("admin")).status_code == 409
+
+
+def test_missing_pass_is_404(api):
+    response = api.patch(f"/api/passes/{REVIEW}", json={"valid_until": times()[1]}, headers=as_("staff"))
+    assert response.status_code == 404
+
+
+# ----- error format and logging -----
+
+def test_errors_have_one_shape_and_a_request_id(api):
+    response = api.post("/api/vehicles", json={"plate_number": ""}, headers=as_("admin"))
+    error = response.json()["error"]
+    assert set(error) >= {"status", "code", "message", "request_id"}
+    assert response.headers["X-Request-ID"] == error["request_id"]
+
+
+def test_log_has_no_token_or_plate(api, caplog):
+    caplog.set_level("INFO", logger="api")
+    start, end = times()
+    api.post("/api/passes", json={"plate_number": "SECRET-77", "valid_from": start, "valid_until": end}, headers=as_("staff"))
+    text = caplog.text
+    assert "POST /api/passes -> 201" in text
+    assert "SECRET-77" not in text and "staff-token" not in text

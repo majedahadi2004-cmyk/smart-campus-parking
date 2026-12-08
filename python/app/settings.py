@@ -14,6 +14,9 @@ class Settings(BaseSettings):
 
     supabase_url: str = ""
     supabase_service_key: str = ""
+    # The public (publishable) key. The /api routes send it with the signed-in
+    # user's own token, so the database's row-level security applies to them too.
+    supabase_publishable_key: str = ""
     cors_origins: str = "http://localhost:3000"
     confidence_threshold: float = Field(default=0.70, ge=0, le=1)
     spot_check_rate: float = Field(default=0.0, ge=0, le=1)
@@ -26,6 +29,8 @@ class Settings(BaseSettings):
     # this many days at most. The sweep runs at start-up and every N minutes (0 = off).
     photo_retention_days: int = Field(default=30, ge=1)
     photo_cleanup_minutes: int = Field(default=60, ge=0)
+    # One line per API request (no tokens, plates or request bodies). Empty = console only.
+    log_file: str = "logs/api.log"
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -39,6 +44,8 @@ class Settings(BaseSettings):
             return "missing python/.env values"
         if key.startswith("sb_publishable_"):
             return "SUPABASE_SERVICE_KEY is the publishable key; use the secret key (sb_secret_...)"
+        if not self.supabase_publishable_key.strip():
+            return "SUPABASE_PUBLISHABLE_KEY is missing (the publishable key from app/.env.local)"
         return None
 
     @property

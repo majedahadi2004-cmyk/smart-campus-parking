@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../supabaseClient.js'
+import { api } from '../lib/api.js'
 import { PLATE_PATTERN, formatDateOnly, formatDay, normalizePlate, todayLocal } from '../lib/format.js'
 import { EmptyState, ErrorBanner, FormField, LoadingState, PageHeader, PlateBox, SuccessLine, focusFirstError } from '../components/ui.jsx'
 
@@ -35,12 +35,14 @@ function AddPermitForm({ vehicle, onSaved, onCancel }) {
     setError('')
     if (Object.keys(errors).length) return focusFirstError(errors, [ids.from, ids.until])
     setBusy(true)
-    const { error: insertError } = await supabase
-      .from('vehicle_permits')
-      .insert({ vehicle_id: vehicle.id, permit_type: type, status: 'active', valid_from: from, valid_until: until })
-    setBusy(false)
-    if (insertError) setError(insertError.message)
-    else onSaved()
+    try {
+      await api(`/vehicles/${vehicle.id}/permits`, { method: 'POST', body: { permit_type: type, valid_from: from, valid_until: until } })
+      onSaved()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -77,11 +79,15 @@ function VehicleBlock({ vehicle, highlight, onChanged }) {
   async function setStatus(permit, status) {
     setBusyId(permit.id)
     setError('')
-    const { error: updateError } = await supabase.from('vehicle_permits').update({ status }).eq('id', permit.id)
-    setBusyId(null)
-    setConfirmingId(null)
-    if (updateError) setError(updateError.message)
-    else onChanged()
+    try {
+      await api(`/permits/${permit.id}`, { method: 'PATCH', body: { status } })
+      onChanged()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusyId(null)
+      setConfirmingId(null)
+    }
   }
 
   return (
@@ -147,15 +153,12 @@ export default function Permits() {
 
   const load = useCallback(async () => {
     setLoading(true)
-    let request = supabase
-      .from('vehicles')
-      .select('id, plate_number, created_at, vehicle_permits(id, permit_type, status, valid_from, valid_until)')
-      .order('plate_number')
-      .limit(100)
-    if (query) request = request.ilike('plate_number', `%${query.replace(/[%_]/g, '')}%`)
-    const { data, error: queryError } = await request
-    if (queryError) setError(queryError.message)
-    else { setError(''); setVehicles(data ?? []) }
+    try {
+      setVehicles(await api(query ? `/vehicles?plate=${encodeURIComponent(query)}` : '/vehicles'))
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
     setLoading(false)
   }, [query])
 
@@ -175,14 +178,12 @@ export default function Permits() {
     setAddBusy(true)
     setAddError('')
     setNotice('')
-    const { data: existing, error: findError } = await supabase.from('vehicles').select('id').eq('plate_number', plate).maybeSingle()
-    if (findError) { setAddBusy(false); return setAddError(findError.message) }
-    if (existing) {
-      setNotice(`${plate} is already registered, so it is shown below.`)
-    } else {
-      const { error: insertError } = await supabase.from('vehicles').insert({ plate_number: plate })
-      if (insertError) { setAddBusy(false); return setAddError(insertError.message) }
+    try {
+      await api('/vehicles', { method: 'POST', body: { plate_number: plate } })
       setNotice(`${plate} added. Add its permit below.`)
+    } catch (err) {
+      if (err.status !== 409) { setAddBusy(false); return setAddError(err.message) }
+      setNotice(`${plate} is already registered, so it is shown below.`)
     }
     setAddBusy(false)
     setNewPlate('')

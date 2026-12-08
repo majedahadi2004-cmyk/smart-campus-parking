@@ -22,3 +22,6 @@ PYTHON_PROMPT.md
 # Final submission copies kept on this laptop; the repo holds them under submissions/
 /Task */
 *_original.pdf
+
+# API request log
+python/logs/

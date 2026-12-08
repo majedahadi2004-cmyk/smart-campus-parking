@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '../supabaseClient.js'
+import { api } from '../lib/api.js'
 import { PLATE_PATTERN, formatDateTime, normalizePlate, one, toDateTimeInput } from '../lib/format.js'
 import { EmptyState, ErrorBanner, FormField, LoadingState, PageHeader, PlateBox, SuccessLine, focusFirstError } from '../components/ui.jsx'
 
@@ -45,28 +45,20 @@ function NewPassForm({ user, onSaved, onClose }) {
     setError('')
     if (Object.keys(errors).length) return focusFirstError(errors, ['pass-plate', 'pass-from', 'pass-until'])
     setBusy(true)
-    // UC-08 5b: a plate that already has a current pass gets an Extend offer instead.
-    const { data: current, error: findError } = await supabase
-      .from('visitor_passes')
-      .select('id, plate_number, valid_from, valid_until, host_id')
-      .eq('plate_number', cleanPlate)
-      .gte('valid_until', new Date().toISOString())
-      .order('valid_until', { ascending: false })
-      .limit(1)
-    if (findError) { setBusy(false); return setError(findError.message) }
-    if (current?.length) {
+    // The server records the signed-in user as host and checks the times again.
+    try {
+      await api('/passes', { method: 'POST', body: { plate_number: cleanPlate, valid_from: new Date(from).toISOString(), valid_until: new Date(until).toISOString() } })
+      onSaved(`Visitor pass for ${cleanPlate} saved.`)
+    } catch (err) {
+      // UC-08 5b: a plate that already has a current pass gets an Extend offer instead.
+      if (err.status === 409) {
+        const current = await api(`/passes/current?plate=${encodeURIComponent(cleanPlate)}`).catch(() => null)
+        if (current) setExisting(current)
+        else setError(err.message)
+      } else setError(err.message)
+    } finally {
       setBusy(false)
-      return setExisting(current[0])
     }
-    const { error: insertError } = await supabase.from('visitor_passes').insert({
-      plate_number: cleanPlate,
-      valid_from: new Date(from).toISOString(),
-      valid_until: new Date(until).toISOString(),
-      host_id: user.id,
-    })
-    setBusy(false)
-    if (insertError) setError(insertError.message)
-    else onSaved(`Visitor pass for ${cleanPlate} saved.`)
   }
 
   async function extend() {
@@ -74,10 +66,14 @@ function NewPassForm({ user, onSaved, onClose }) {
     if (newEnd <= new Date(existing.valid_until)) return setError('Choose an end time later than the current pass ends to extend it.')
     setBusy(true)
     setError('')
-    const { error: updateError } = await supabase.from('visitor_passes').update({ valid_until: newEnd.toISOString() }).eq('id', existing.id)
-    setBusy(false)
-    if (updateError) setError(updateError.message)
-    else onSaved(`Pass for ${existing.plate_number} extended to ${formatDateTime(newEnd)}.`)
+    try {
+      await api(`/passes/${existing.id}`, { method: 'PATCH', body: { valid_until: newEnd.toISOString() } })
+      onSaved(`Pass for ${existing.plate_number} extended to ${formatDateTime(newEnd)}.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -121,16 +117,12 @@ export default function VisitorPasses({ user }) {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const now = new Date().toISOString()
-    let query = supabase
-      .from('visitor_passes')
-      .select('id, plate_number, valid_from, valid_until, host_id, profiles(display_name)')
-      .order('valid_from', { ascending: false })
-      .limit(200)
-    if (filter === 'active') query = query.lte('valid_from', now).gte('valid_until', now)
-    const { data, error: queryError } = await query
-    if (queryError) setError(queryError.message)
-    else { setError(''); setPasses(data ?? []) }
+    try {
+      setPasses(await api(filter === 'active' ? '/passes?active=true' : '/passes'))
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
     setLoading(false)
   }, [filter])
 
