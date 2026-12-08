@@ -1,0 +1,36 @@
+/* Shared style for the printable feedback forms (Task 1 and Task 3), 8 Dec 2026. */
+@page { size: A4; margin: 15mm 16mm 16mm; }
+:root { --ink:#14221c; --muted:#5b6b63; --deep:#0c3324; --green:#17734f; --mint:#e6f4ec; --line:#cfdcd4; --amber:#f2b632; --soft:#f6f9f7; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+.kicker { font-size: 8.5pt; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--green); margin: 0 0 1.5mm; }
+h1 { font-size: 21pt; line-height: 1.15; margin: 0 0 2mm; color: var(--deep); }
+h2 { font-size: 13pt; margin: 6mm 0 2mm; color: var(--deep); }
+h3 { font-size: 11pt; margin: 4mm 0 1.5mm; color: var(--deep); }
+p { margin: 0 0 2mm; }
+.lead { color: var(--muted); font-size: 10.5pt; margin-bottom: 4mm; }
+.head { border-bottom: 2.5px solid var(--deep); padding-bottom: 3mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; }
+.head .meta { font-size: 8.5pt; color: var(--muted); text-align: right; line-height: 1.5; white-space: nowrap; }
+.box { border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 4mm; margin: 0 0 3mm; background: var(--soft); }
+.box.mint { background: var(--mint); border-color: #bfdcca; }
+.box.amber { background: #fff6df; border-color: #f0d68c; }
+ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
+li { margin: 0 0 .8mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; }
+th, td { border: 1px solid var(--line); padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+th { background: var(--deep); color: #fff; font-size: 8.5pt; font-weight: 700; }
+td { font-size: 9.5pt; }
+.rows td { height: 8.2mm; }
+.tall td { height: 16mm; }
+.scale { white-space: nowrap; color: var(--muted); font-size: 9pt; }
+.write { border-bottom: 1px solid #9fb0a6; height: 7mm; margin-bottom: 1.5mm; }
+.field { display: grid; grid-template-columns: 34mm 1fr; gap: 3mm; align-items: end; margin-bottom: 2mm; }
+.field span { font-size: 9pt; color: var(--muted); }
+.field i { display: block; border-bottom: 1px solid #9fb0a6; height: 7mm; }
+.sig td { height: 15mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.small { font-size: 8.5pt; color: var(--muted); }
+.check { display: inline-block; width: 3.6mm; height: 3.6mm; border: 1px solid #6f8278; border-radius: .6mm; vertical-align: -.5mm; margin-right: 1.2mm; }

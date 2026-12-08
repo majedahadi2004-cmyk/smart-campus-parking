@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stakeholder Usability Check</title>
+<link rel="stylesheet" href="../kit.css">
+</head>
+<body>
+<!-- ============ 1. Guide ============ -->
+<section class="page">
+  <div class="head">
+    <div>
+      <p class="kicker">CSCI490 · Task 3 · Stakeholder validation</p>
+      <h1>Stakeholder usability check</h1>
+    </div>
+    <div class="meta">Smart Campus Parking System<br>Run by: Majed Abdelhadi · 12234947<br>Planned in Task 3 for Week 13</div>
+  </div>
+
+  <p class="lead">Task 3 found the problem by <b>observation only</b>. This check asks real users directly: <b>2–3 drivers and 1 security officer</b> try the working system and say whether it solves their problem. About 10 minutes per person.</p>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>Drivers: anyone who drives to campus (students or staff). The officer: someone who checks cars at the gate.</li>
+    <li>Have the live site ready: <b>smart-campus-parking-topaz.vercel.app</b> (or the printed QR sign). For the officer, sign in as admin on your laptop with at least one case waiting in Reviews.</li>
+    <li>Print one <b>driver form</b> per driver, one <b>officer form</b> and one <b>summary page</b>.</li>
+  </ul>
+
+  <h2>Read this to each person</h2>
+  <div class="box mint">"I'm testing a student project that shows free parking spaces and helps security check cars at the gate. I'm testing the system, not you. It takes about 10 minutes, it's voluntary, you can stop any time, and I won't write down your name or plate number. Please think out loud while you use it."</div>
+
+  <h2>How to run it</h2>
+  <ol>
+    <li>Give the task in the form, then <b>watch without helping</b>. Note where they hesitate or get stuck.</li>
+    <li>Tick whether they finished the task alone, with a hint, or not at all.</li>
+    <li>Ask the rating questions (1 = strongly disagree, 5 = strongly agree), then the open questions. Write their words, short.</li>
+    <li>Thank them. Fill in the summary page the same day.</li>
+  </ol>
+
+  <h2>What happens with the results</h2>
+  <p>The summary goes into Task 3 (stakeholder evidence) next to the observation findings, and into the final report. Problems people hit become fixes in the app, each linked to its requirement (FR-xx). If people disagree with a Task 3 finding, the document is corrected, not the answers.</p>
+
+  <h2>What each part checks</h2>
+  <table>
+    <thead><tr><th style="width:24%">Who</th><th>Task</th><th style="width:22%">Requirements</th></tr></thead>
+    <tbody>
+      <tr><td>Drivers</td><td>Find which lot to park in, using only the phone, without signing in</td><td>FR-15, FR-16 · UC-02</td></tr>
+      <tr><td>Security officer</td><td>Open a waiting gate check, look at the photo, correct the plate if needed and allow or deny it</td><td>FR-12, FR-13 · UC-09</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 2. Driver form ============ -->
+<section class="page">
+  <div class="head">
+    <div>
+      <p class="kicker">Driver form · one per driver</p>
+      <h1 style="font-size:16pt">Driver check</h1>
+    </div>
+    <div class="meta">Participant: D ___ &nbsp;&nbsp; Date: ____________<br>Drives to campus: <span class="check"></span>daily <span class="check"></span>weekly <span class="check"></span>sometimes</div>
+  </div>
+
+  <h3>Task: "You are about to drive to campus at 8 am. Use your phone to decide which lot to go to."</h3>
+  <table>
+    <thead><tr><th style="width:40%">Step</th><th style="width:14%">Alone</th><th style="width:14%">With hint</th><th style="width:14%">Not done</th><th>Time (s)</th></tr></thead>
+    <tbody class="rows">
+      <tr><td>Opens the site (QR or link)</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Says which lot is recommended</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Says how many spaces are free there</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="small">Where did they hesitate or get stuck?</p>
+  <div class="write"></div><div class="write"></div>
+
+  <h3>Ratings (circle one)</h3>
+  <table>
+    <tbody>
+      <tr><td>1. Finding a space on campus at peak times is a real problem for me.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>2. The page was quick and easy to understand.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>3. I would trust the free-space numbers enough to drive to the lot it recommends.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>4. I would check this page before driving to campus.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Open questions</h3>
+  <p class="small">5. How long does it usually take you to find a space at peak times? (minutes)</p>
+  <div class="write"></div>
+  <p class="small">6. What do you do now when your first lot is full?</p>
+  <div class="write"></div>
+  <p class="small">7. What was missing or confusing on the page?</p>
+  <div class="write"></div><div class="write"></div>
+  <p class="small">8. Where would you expect to find the QR code or link?</p>
+  <div class="write"></div>
+</section>
+
+<!-- ============ 3. Officer form ============ -->
+<section class="page">
+  <div class="head">
+    <div>
+      <p class="kicker">Security officer form</p>
+      <h1 style="font-size:16pt">Security officer check</h1>
+    </div>
+    <div class="meta">Participant: S ___ &nbsp;&nbsp; Date: ____________<br>Years checking cars at the gate: ______</div>
+  </div>
+
+  <h3>Task: "A car's plate could not be read clearly. Decide whether it may enter."</h3>
+  <table>
+    <thead><tr><th style="width:40%">Step</th><th style="width:14%">Alone</th><th style="width:14%">With hint</th><th style="width:14%">Not done</th><th>Time (s)</th></tr></thead>
+    <tbody class="rows">
+      <tr><td>Finds the waiting case in Reviews</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Reads the plate from the photo and corrects it if needed</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Checks the permit match and presses Allow or Deny</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Finds the decision afterwards in Activity</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="small">Where did they hesitate or get stuck?</p>
+  <div class="write"></div><div class="write"></div>
+
+  <h3>Ratings (circle one)</h3>
+  <table>
+    <tbody>
+      <tr><td>1. Checking permit stickers by eye is slow or error-prone today.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>2. The review screen gave me enough to decide (photo, plate, permit, reason).</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>3. I stay in control: the system never refuses an unclear car on its own.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+      <tr><td>4. I would use this at the gate instead of the current process.</td><td class="scale">1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; 5</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Open questions</h3>
+  <p class="small">5. How do you check cars and visitors today, and what goes wrong most often?</p>
+  <div class="write"></div><div class="write"></div>
+  <p class="small">6. What would you need before trusting the system at a real gate?</p>
+  <div class="write"></div>
+  <p class="small">7. What was missing or confusing on the screens?</p>
+  <div class="write"></div><div class="write"></div>
+</section>
+
+<!-- ============ 4. Summary ============ -->
+<section class="page">
+  <div class="head">
+    <div>
+      <p class="kicker">Fill in after all sessions</p>
+      <h1 style="font-size:16pt">Summary of results</h1>
+    </div>
+    <div class="meta">Sessions held from ____________ to ____________</div>
+  </div>
+
+  <h3>Task completion</h3>
+  <table>
+    <thead><tr><th style="width:18%">Participant</th><th style="width:22%">Role</th><th style="width:20%">Task done alone?</th><th style="width:14%">Time (s)</th><th>Main problem seen</th></tr></thead>
+    <tbody class="rows">
+      <tr><td>D1</td><td>Driver</td><td></td><td></td><td></td></tr>
+      <tr><td>D2</td><td>Driver</td><td></td><td></td><td></td></tr>
+      <tr><td>D3</td><td>Driver</td><td></td><td></td><td></td></tr>
+      <tr><td>S1</td><td>Security officer</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ratings (average of 1–5)</h3>
+  <table>
+    <thead><tr><th>Statement</th><th style="width:16%">Drivers</th><th style="width:16%">Officer</th></tr></thead>
+    <tbody class="rows">
+      <tr><td>The problem is real (Q1)</td><td></td><td></td></tr>
+      <tr><td>Easy to understand / enough to decide (Q2)</td><td></td><td></td></tr>
+      <tr><td>Trust / stays in control (Q3)</td><td></td><td></td></tr>
+      <tr><td>Would use it (Q4)</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Do the results confirm the Task 3 findings?</h3>
+  <table>
+    <thead><tr><th style="width:44%">Task 3 finding (from observation)</th><th style="width:16%">Confirmed?</th><th>What people said</th></tr></thead>
+    <tbody class="tall">
+      <tr><td>Drivers circle lots for a long time at peak (about 10 min)</td><td><span class="check"></span>yes <span class="check"></span>no</td><td></td></tr>
+      <tr><td>Drivers cannot tell which lot has space before entering</td><td><span class="check"></span>yes <span class="check"></span>no</td><td></td></tr>
+      <tr><td>Checking permits by eye is slow for security</td><td><span class="check"></span>yes <span class="check"></span>no</td><td></td></tr>
+      <tr><td>Officers must keep the final say on unclear cases</td><td><span class="check"></span>yes <span class="check"></span>no</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Changes to make (link each to a requirement)</h3>
+  <table>
+    <thead><tr><th style="width:8%">#</th><th>Change</th><th style="width:16%">FR</th><th style="width:16%">Done?</th></tr></thead>
+    <tbody class="rows">
+      <tr><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+</body>
+</html>
