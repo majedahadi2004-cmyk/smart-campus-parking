@@ -91,7 +91,7 @@ export default function Driver() {
 
         <button type="button" className="refresh-button driver-refresh" onClick={load} disabled={loading}><RefreshIcon />{loading ? 'Refreshing…' : 'Refresh'}</button>
         <p className="driver-updated">{sinceText(updated, now)}</p>
-        <p className="driver-updated"><a className="driver-link" href="#/">Staff sign in</a></p>
+        <p className="driver-updated"><a className="driver-link" href="#/signin">Staff sign in</a></p>
       </div>
     </main>
   )

@@ -272,6 +272,8 @@ export default function App() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
       setAuthError(/invalid login credentials/i.test(error.message) ? 'Wrong email or password. Please try again.' : error.message)
+    } else if (route.tab === 'signin') {
+      navigate('overview')
     }
     setBusy(false)
   }
@@ -279,6 +281,7 @@ export default function App() {
   async function signOut() {
     await supabase.auth.signOut()
     setProfile(null)
+    navigate('signin')
   }
 
   if (!supabaseConfigReady) {
@@ -286,8 +289,11 @@ export default function App() {
   }
   // The driver view needs no sign-in, so it comes before every account check.
   if (route.tab === 'driver') return <Driver />
-  if (booting) return <main className="notice-page"><div className="empty-state"><span className="spinner" />Opening your parking dashboard…</div></main>
-  if (!session) return <Login onLogin={signIn} busy={busy} error={authError} />
+  if (booting) return <main className="notice-page"><div className="empty-state"><span className="spinner" />Loading…</div></main>
+  // Drivers far outnumber staff, so opening the site without a page in the
+  // address shows the driver view. Staff sign in at #/signin; a link to a staff
+  // page (for example #/reviews) also asks for sign-in first.
+  if (!session) return route.tab ? <Login onLogin={signIn} busy={busy} error={authError} /> : <Driver />
   if (recovering) return <SetNewPassword onDone={() => setRecovering(false)} />
   if (profileError) return <main className="notice-page"><section className="notice-card"><p className="eyebrow">ACCOUNT ACCESS</p><h1>We couldn’t load your staff profile</h1><p>{profileError}</p><button className="quiet-button" onClick={signOut}>Sign out</button></section></main>
   if (!profile) return <main className="notice-page"><div className="empty-state"><span className="spinner" />Checking your staff profile…</div></main>
