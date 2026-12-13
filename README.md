@@ -21,7 +21,7 @@ Last updated: 8 December 2026.
 
 ## Project summary
 
-The prototype has one model gate and two parking lots, **Lot A** and **Lot B**, with 4 spaces each (8 in total), matching the physical model in `hardware/model/` (50 each until 13 Dec 2026).
+The prototype has one model gate and two parking lots, **Lot A** and **Lot B**, with 50 spaces each (100 in total).
 
 - **Drivers** see how many spaces are free in each lot and which lot is recommended.
 - **At the gate**, the ESP32-CAM captures the license plate. The system checks it against permits and visitor passes and records **allow**, **deny** or **review**. The gate opens only after an allow.
@@ -143,7 +143,7 @@ The database matches the ERD. [`database/match_erd.sql`](database/match_erd.sql)
 | Table | Columns | Sample rows |
 |---|---|---|
 | `profiles` | `user_id`, `display_name`, `role` (`admin`, `staff` or `security`), `is_active` | 1 (the admin) |
-| `parking_lots` | `id`, `name`, `capacity`, `occupied_count`, `is_active` | 2: Lot A and Lot B, 4 spaces each (`model_lot_capacity.sql`) |
+| `parking_lots` | `id`, `name`, `capacity`, `occupied_count`, `is_active` | 2: Lot A 23 of 50 taken, Lot B 41 of 50 taken |
 | `vehicles` | `id`, `plate_number`, `owner_id`, `created_at` | 12 |
 | `vehicle_permits` | `id`, `vehicle_id`, `permit_type`, `status`, `valid_from`, `valid_until` (dates) | 12 (active, suspended, revoked, one expired) |
 | `visitor_passes` | `id`, `plate_number`, `valid_from`, `valid_until`, `host_id` | 4 |
@@ -173,7 +173,7 @@ The full schema and the row-level security are in `database/schema.sql` and `dat
 
 **Duplicate sensor events:** `sensor_events.event_id` was removed to match the ERD, so duplicates are no longer blocked. Add a de-duplication key back when the sensors are connected.
 
-[`database/demo_lot_capacity.sql`](database/demo_lot_capacity.sql) set both lots to 50 spaces; it is replaced by [`database/model_lot_capacity.sql`](database/model_lot_capacity.sql) (4 each, the physical model). Don't run the old one.
+[`database/demo_lot_capacity.sql`](database/demo_lot_capacity.sql) sets both lots to 50 spaces. `match_erd.sql` now does this too, so it is not needed any more.
 
 Put reviewed migrations, seed data and schema notes in `database/`. Database credentials stay in `app/.env.local`.
 
@@ -248,7 +248,7 @@ What each deliverable needs:
 
 ## Design deliverables
 
-Note: the submitted deliverables were written for the earlier five-space design. The project later used 50 spaces per lot, and since 13 Dec 2026 uses 4 per lot to match the physical model.
+Note: the submitted deliverables were written for the earlier five-space design. The project now uses 50 spaces per lot.
 
 The submitted file is `Smart Campus Parking Deliverables.docx`.
 
@@ -340,5 +340,5 @@ Design choices to keep consistent in code:
 - 8 Dec 2026: Task 1 and 3 feedback: sponsor sign-off page, search time study and stakeholder check. Deliverables now live only under `submissions/`; local notes (`HANDOFF.md`, `BUILD_PROMPT.md`, `PYTHON_PROMPT.md`) are no longer in the repo.
 - 8 Dec 2026: Task 7 (API): `/api` routes for staff actions with role checks, validation, one error format and a request log; three test accounts; `database/schema.sql` and `security.sql` copied from the live project; vehicles and permits made admin-only (`tighten_vehicle_policies.sql`, applied). 75 tests pass. API document `submissions/task7/api_documentation.pdf` (12 pages) with a hardware status and plan section.
 - 8 Dec 2026: Recorded the Task 7 screencast and edited it (secrets blacked out, email blurred, tab switches cut, captions added). The edited copy is in `Task 7/`; the raw recording stays only on this laptop and must not be uploaded.
-- 13 Dec 2026: Physical model plan in `hardware/model/`: printable board template (A2 or 9 A4 tiles, 8 bays, gate with camera, servo barrier and lights), controller layout, wire routes and a generated wire list (`wiring.md`), parts, pin plan and power.
-- 13 Dec 2026: Lot A and Lot B set to 4 spaces each to match the model (`database/model_lot_capacity.sql`, approved by the project owner); both start empty. The seed script now uses 2 and 3 occupied.
+- 13 Dec 2026: Physical model plan in `hardware/model/`: printable board template (A2 or 9 A4 tiles, 8 bays, gate with camera, servo barrier and lights), controller layout, wire routes and a generated wire list (`wiring.md`), parts checklist, pin plan and power.
+- 13 Dec 2026: Tried Lot A and Lot B at 4 spaces each for the model, then went back to 50 each (23 and 41 taken) the same day, because the course tasks use the 50-space lots. `database/model_lot_capacity.sql` is kept as an optional script for model demos only.

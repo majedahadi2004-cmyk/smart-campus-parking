@@ -1,6 +1,7 @@
--- Physical model (hardware/model): Lot A and Lot B have 4 spaces each.
--- Applied 13 December 2026 (approved by the project owner). Replaces the 50-space demo setting
--- (demo_lot_capacity.sql and the capacity line in match_erd.sql; do not run those again).
+-- OPTIONAL, for demos on the physical model (hardware/model) only: Lot A and Lot B with 4 spaces each.
+-- Not the normal setting: the course tasks use 50 spaces per lot. It was applied on 13 Dec 2026 and
+-- undone the same day (back to 50, with 23 and 41 taken). To go back after a model demo, run
+-- demo_lot_capacity.sql and the occupancy lines of seed_sample_data.sql.
 -- Both lots start empty; the bay sensors set occupied_count once the model is running.
 -- One statement per lot, so the lot_counts check (occupied_count <= capacity) holds.
 

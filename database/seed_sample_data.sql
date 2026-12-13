@@ -11,9 +11,9 @@ delete from public.vehicle_permits where vehicle_id in (select id from public.ve
 delete from public.vehicles where plate_number like 'TST-%';
 delete from public.sensor_events where lot_id in (select id from public.parking_lots where name in ('Lot A','Lot B'));
 
--- 1. Lot occupancy (out of 4 each, the physical model; see model_lot_capacity.sql)
-update public.parking_lots set occupied_count = 2 where name = 'Lot A';
-update public.parking_lots set occupied_count = 3 where name = 'Lot B';
+-- 1. Lot occupancy (out of 50 each)
+update public.parking_lots set occupied_count = 23 where name = 'Lot A';
+update public.parking_lots set occupied_count = 41 where name = 'Lot B';
 
 -- 2. Vehicles (12 fake plates; owner left empty because drivers have no accounts)
 insert into public.vehicles (plate_number)

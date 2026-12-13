@@ -2,7 +2,7 @@
 -- Applied 4 November 2026. Runs as one transaction: either everything changes or nothing does.
 begin;
 
--- parking_lots: 50 spaces per lot; ERD columns only (later changed to 4 by model_lot_capacity.sql)
+-- parking_lots: 50 spaces per lot; ERD columns only
 update public.parking_lots set capacity = 50
 where name in ('Lot A', 'Lot B') and occupied_count <= 50;
 alter table public.parking_lots drop column created_at, drop column updated_at;
