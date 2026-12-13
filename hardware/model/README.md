@@ -6,32 +6,30 @@ The physical model for the final demo: **8 bays (Lot A 4, Lot B 4)**, one gate w
 
 | File | What it is |
 |---|---|
-| `template_full.pdf` | Whole board on one A2 sheet (594 x 420 mm). Print at a print shop at 100%. |
-| `template_a4.pdf` | Same drawing on 9 A4 pages with 10 mm overlap, for a home printer. Print at 100% ("actual size", not "fit"), trim and tape. |
-| `wiring.md` | Wire list: every run with its colours, length and ESP32 pin, plus how much wire to buy. |
-| `plate_test_sheet.pdf` | One A4 page of test plates (TST-1274, -2507, -2644, -5000) with 4, 5, 6, 8 and 10 mm letters, to find the size the ESP32-CAM reads reliably at your camera distance. Print at 100% and check its 50 mm scale bar. Made by `make_plate_sheet.py`. |
-| `board.svg` | The drawing itself (for a laser cutter or for editing). |
-| `make_template.py` | Draws all of the above. Run `python make_template.py`, then print the two HTML files to PDF with Edge (commands in the Task deliverable skill). |
+| `template_2xA4.pdf` | **Print this.** The board as cut-out pieces on 2 A4 sheets: sheet 1 = Lot A, the gate (lanes, stop line, servo, beams, camera, gate light, main hole) and the display base; sheet 2 = Lot B and a layout plan showing where each piece goes on the cardboard. Print at 100% ("actual size", not "fit"). |
+| `wiring.md` | Wire list: every run with its colours, length and ESP32 pin, plus how much wire is needed. |
+| `make_template.py` | Draws the template and the wire list. Run `python make_template.py`, then print `template_2xA4.html` to PDF with Edge. |
+| `a2_version/` | The earlier one-piece version (A2 sheet or 9 A4 tiles, bigger bays). Kept for reference. |
 
-Check the 100 mm scale bar with a ruler after printing.
+Check the 100 mm scale bar (sheet 1) with a ruler after printing.
 
 ## Scale and layout
 
 - Cars: **1:64 die-cast** (Hot Wheels size, about 75 x 32 mm). Cheap and easy to find.
-- Bay 55 x 95 mm, lanes 50 mm, aisle 150 mm.
-- Left: the road with an entry lane (bottom) and an exit lane (top). The gate is on the entry lane.
-- Middle: Lot A (top row) and Lot B (bottom row) face the aisle. Behind each row is a 15 mm **head wall** that holds the bay sensors and lights.
-- Right: the controller area (ESP32 and power supply) and the title block.
+- Bay 55 x 88 mm, lanes 36 mm, aisle 110 mm. Behind each row of bays is a 12 mm **head wall** strip that holds the bay sensors and lights.
+- **Two layers of cardboard**, each about 40 x 33 cm. The top layer is the parking: the printed pieces are glued on it at the "glue at" positions (mm from its top-left corner), with the aisle drawn between the lots. The bottom layer, 3–4 cm below on spacers, holds the ESP32, power strip, DC jack, capacitor and 3.3 V regulator. These are not printed: place them under the main hole.
+- Left: the gate piece with the entry lane (bottom) and exit lane (top). Middle and right: Lot A (top row) and Lot B (bottom row) facing the aisle.
 
 ## Building the board
 
-1. Base: 5 mm foam board or 3–5 mm MDF, A2. Glue the printed template on (spray glue).
-2. Head walls: strips of foam board 15 mm wide and about 20 mm high along the two head-wall areas.
-3. Drill the marked holes (crosshairs, about 6 mm; 12 mm for the main cable hole in the controller area).
-4. Wiring: cut each run in `wiring.md` to length, label both ends with its number, push it down its hole and run it **under** the board along the purple route on the template (tape or hot-glue it every 10 cm) up through the main cable hole. Screw it into the ESP32 terminal board or the power strip. The lights are chained pixel to pixel (green dotted line).
-5. Raise the board on 2–3 cm feet (bottle caps or wood strips) so wires fit underneath.
-6. Gate: servo next to the entry lane at the "SERVO" mark, arm from a coffee stirrer or a 3D-printed arm (about 55 mm). ESP32-CAM on a 6–8 cm post at the "CAM" mark, facing the stop line.
-7. Plates: real 1:64 plates are too small to read. Print a plate card about **30 x 10 mm** (bold font, a plate that exists in the database, e.g. `TST-1274`) and stick it on the front of each car.
+1. Print `template_2xA4.pdf` at 100% and check the scale bar. Cut the pieces out along the dashed lines.
+2. Top layer: glue each piece onto the cardboard at its "glue at" position (sheet 2 shows the layout). Draw the aisle between the lots.
+3. Head walls: strips of cardboard 12 mm wide and about 20 mm high along the two head-wall areas.
+4. Make the marked holes (crosshairs, about 6 mm; 12 mm for the main hole on the gate piece).
+5. Bottom layer: same size, 3–4 cm below on spacers (bottle caps, cardboard tubes). Put the ESP32 terminal board and power parts under the main hole.
+6. Wiring: cut each run in `wiring.md` to length, label both ends with its number, push it down its hole and run it under the top layer to the main hole (tape it every 10 cm). Screw it into the ESP32 terminal board or the power strip. The lights are chained pixel to pixel in the order printed on them.
+7. Gate: servo at the "SERVO" mark, arm from a coffee stirrer (about 40 mm, across the entry lane). ESP32-CAM on a 6–8 cm post at the "CAM" mark, facing the stop line (about 8 cm from the car's plate).
+8. Plates: real 1:64 plates are too small to read. Print `plate_test_sheet.pdf`, find the smallest letter size the camera reads reliably (start with 5–6 mm letters, cards about 32–39 mm wide), and stick a card on the front of each car.
 
 ## Parts
 
