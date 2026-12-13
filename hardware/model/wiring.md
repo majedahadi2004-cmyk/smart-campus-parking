@@ -8,20 +8,20 @@ twist or tape it, and label both ends with its number.
 
 | # | Run | Wires (colour, job) | Length each | ESP32 side |
 |---|---|---|---|---|
-| 1 | Bay A1 sensor | orange 3.3 V, black GND, yellow OUT | 30 cm | GPIO 34 |
-| 2 | Bay A2 sensor | orange 3.3 V, black GND, yellow OUT | 35 cm | GPIO 35 |
-| 3 | Bay A3 sensor | orange 3.3 V, black GND, yellow OUT | 40 cm | GPIO 36 |
-| 4 | Bay A4 sensor | orange 3.3 V, black GND, yellow OUT | 50 cm | GPIO 39 |
-| 5 | Bay B1 sensor | orange 3.3 V, black GND, yellow OUT | 40 cm | GPIO 32 |
-| 6 | Bay B2 sensor | orange 3.3 V, black GND, yellow OUT | 45 cm | GPIO 33 |
-| 7 | Bay B3 sensor | orange 3.3 V, black GND, yellow OUT | 50 cm | GPIO 25 |
-| 8 | Bay B4 sensor | orange 3.3 V, black GND, yellow OUT | 55 cm | GPIO 26 |
-| 9 | Entry beam sensor | orange 3.3 V, black GND, yellow OUT | 35 cm | GPIO 27 |
-| 10 | Exit beam sensor | orange 3.3 V, black GND, yellow OUT | 25 cm | GPIO 14 |
-| 11 | Servo (barrier) | red 5 V, black GND, yellow signal | 30 cm | GPIO 13 |
+| 1 | Bay A1 sensor | orange 3.3 V, black GND, yellow OUT | 30 cm | GPIO 4 |
+| 2 | Bay A2 sensor | orange 3.3 V, black GND, yellow OUT | 35 cm | GPIO 5 |
+| 3 | Bay A3 sensor | orange 3.3 V, black GND, yellow OUT | 40 cm | GPIO 6 |
+| 4 | Bay A4 sensor | orange 3.3 V, black GND, yellow OUT | 50 cm | GPIO 7 |
+| 5 | Bay B1 sensor | orange 3.3 V, black GND, yellow OUT | 40 cm | GPIO 15 |
+| 6 | Bay B2 sensor | orange 3.3 V, black GND, yellow OUT | 45 cm | GPIO 16 |
+| 7 | Bay B3 sensor | orange 3.3 V, black GND, yellow OUT | 50 cm | GPIO 17 |
+| 8 | Bay B4 sensor | orange 3.3 V, black GND, yellow OUT | 55 cm | GPIO 18 |
+| 9 | Entry beam sensor | orange 3.3 V, black GND, yellow OUT | 35 cm | GPIO 1 |
+| 10 | Exit beam sensor | orange 3.3 V, black GND, yellow OUT | 25 cm | GPIO 2 |
+| 11 | Servo (barrier) | red 5 V, black GND, yellow signal | 30 cm | GPIO 12 |
 | 12 | ESP32-CAM power | red 5 V, black GND | 25 cm | power strip |
-| 13 | Spaces display (OLED) | orange 3.3 V, black GND, green SDA, blue SCL | 30 cm | GPIO 21 (SDA), 22 (SCL) |
-| 14 | Light chain: controller to A4 | red 5 V, black GND, white DATA | 50 cm | GPIO 16 via 330 ohm |
+| 13 | Spaces display (16x2 LCD, I2C) | red 5 V, black GND, green SDA, blue SCL | 30 cm | GPIO 8 (SDA), 9 (SCL) |
+| 14 | Light chain: controller to A4 | red 5 V, black GND, white DATA | 50 cm | GPIO 13 via 330 ohm |
 | 15 | Light chain: A4 to A3 | red 5 V, black GND, white DATA | 20 cm | - |
 | 16 | Light chain: A3 to A2 | red 5 V, black GND, white DATA | 20 cm | - |
 | 17 | Light chain: A2 to A1 | red 5 V, black GND, white DATA | 20 cm | - |
@@ -38,9 +38,9 @@ Every 5 V, 3.3 V and GND wire goes to the power strip, not to the ESP32 pins.
 | Colour | Total |
 |---|---|
 | black | 7.4 m |
-| orange | 4.3 m |
 | yellow | 4.3 m |
-| red | 3.0 m |
+| orange | 4.0 m |
+| red | 3.4 m |
 | white | 2.5 m |
 | green | 0.3 m |
 | blue | 0.3 m |

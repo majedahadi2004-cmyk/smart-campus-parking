@@ -4,11 +4,11 @@
 @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
 body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; color: #111; margin: 0; }
 h1 { font-size: 17pt; margin: 0 0 1mm; color: #176b4b; }
-h2 { font-size: 11.5pt; margin: 6mm 0 2mm; color: #176b4b; border-bottom: 0.4mm solid #176b4b; padding-bottom: 1mm; }
+h2 { font-size: 11.5pt; margin: 4.5mm 0 2mm; color: #176b4b; border-bottom: 0.4mm solid #176b4b; padding-bottom: 1mm; }
 p { margin: 1mm 0 2mm; }
 .sub { color: #555; margin-bottom: 4mm; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
-th, td { border: 0.25mm solid #bbb; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+th, td { border: 0.25mm solid #bbb; padding: 1.1mm 2mm; text-align: left; vertical-align: top; }
 th { background: #eef5f1; font-size: 8.8pt; }
 td.c { width: 7mm; text-align: center; }
 td.q { width: 16mm; white-space: nowrap; }
@@ -22,7 +22,7 @@ tr { page-break-inside: avoid; }
 </style></head><body>
 
 <h1>Model board: parts and wire checklist</h1>
-<div class="sub">Smart Campus Parking · 8 bays (Lot A 4, Lot B 4), one gate · 13 Dec 2026 · goes with the board template and <code>wiring.md</code></div>
+<div class="sub">Smart Campus Parking · 8 bays (Lot A 4, Lot B 4), one gate · 14 Dec 2026 (ESP32-S3) · goes with the board template and <code>wiring.md</code></div>
 
 <p>Tick <b>Have</b> for each part you find in your Arduino kit. The <b>Kit?</b> column says whether a typical Arduino starter kit includes it (<span class="kit">usually</span> / <span class="buy">usually not</span>). Kits differ, so check yours. Anything left unticked goes on the shopping list in section 5.</p>
 
@@ -30,20 +30,21 @@ tr { page-break-inside: avoid; }
 <table>
 <tr><th>Have</th><th>Part</th><th>Qty</th><th>Job</th><th>Kit?</th><th>If you don't have it</th></tr>
 <tr><td class="c"><span class="box"></span></td><td>ESP32-CAM (AI-Thinker) with USB programmer</td><td class="q">1</td><td>Plate photo at the gate</td><td class="kit">already have</td><td>Already working with the gate service</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>ESP32 DevKit, 38-pin (ESP32-WROOM-32)</td><td class="q">1</td><td>Controller: sensors, servo, lights, display, Wi-Fi</td><td class="buy">usually not</td><td>An Arduino Uno can't do this: it has no Wi-Fi and too few pins. Buy an ESP32.</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>ESP32 38-pin screw-terminal expansion board</td><td class="q">1</td><td>Holds the ESP32, wires screw in</td><td class="buy">usually not</td><td>Use a breadboard (the 38-pin ESP32 is wide: use two breadboards side by side)</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>ESP32-S3-N16R8 DevKit (44-pin)</td><td class="q">1</td><td>Controller: sensors, servo, lights, display, Wi-Fi</td><td class="kit">already have</td><td>Pins are in README.md and wiring.md (S3 pin plan)</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>2 breadboards (830 holes) side by side</td><td class="q">2</td><td>Hold the ESP32-S3; the rails are the 5 V, 3.3 V and GND strips</td><td class="kit">have 1, buy 1</td><td>The 38-pin screw-terminal boards don't fit the 44-pin S3</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>IR obstacle sensor FC-51 (or any 3-pin IR obstacle module)</td><td class="q">10</td><td>8 bays + entry beam + exit beam</td><td class="buy">1–2 at most</td><td>Buy a 10-pack. Option for the 2 gate beams: HC-SR04 ultrasonic (usually in kits) on 2 more pins</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>SG90 micro servo</td><td class="q">1</td><td>Barrier arm</td><td class="kit">usually</td><td>MG90S (metal gears) is the same size</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>WS2812B pixels (single PCB pixels, or a 60/m strip cut into pieces)</td><td class="q">9</td><td>8 bay lights + 1 gate light (green / red / amber)</td><td class="buy">usually not</td><td>Kit option: red + green LEDs (2 per bay) with two 74HC595 shift registers and 330 ohm resistors. More wiring, see the note at the end.</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>0.96 in. I2C OLED, SSD1306, 4 pins</td><td class="q">1</td><td>Spaces display "A: 2 free B: 3 free"</td><td class="buy">sometimes</td><td>16x2 LCD <b>with an I2C backpack</b> (often in kits) works the same way on 4 wires</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>16x2 LCD with I2C backpack (address 0x27 or 0x3F)</td><td class="q">1</td><td>Spaces display "A: 2 free B: 3 free"</td><td class="kit">already have</td><td>Runs on 5 V: connect SDA/SCL through the level shifter</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>5V-3.3V level shifter, 4 channels (HW-024)</td><td class="q">1</td><td>LCD SDA/SCL (5 V) to the ESP32-S3 (3.3 V only)</td><td class="buy">usually not</td><td>Spare channels can carry the light data if the lights flicker</td></tr>
 </table>
 
 <h2>2. Power</h2>
 <table>
 <tr><th>Have</th><th>Part</th><th>Qty</th><th>Job</th><th>Kit?</th><th>If you don't have it</th></tr>
-<tr><td class="c"><span class="box"></span></td><td>5 V 3 A power adapter (barrel plug 5.5 x 2.1 mm)</td><td class="q">1</td><td>Powers everything</td><td class="buy">usually not</td><td>Kits often have a 9 V adapter or battery clip: <b>don't use 9 V</b> on the servo, lights or 5 V rail</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>Female DC jack with screw terminals</td><td class="q">1</td><td>Adapter into the power strip</td><td class="buy">usually not</td><td>Cheap; often sold with the adapter</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>AMS1117 3.3 V regulator module</td><td class="q">1</td><td>3.3 V for the 10 sensors and the display</td><td class="kit">often, as the breadboard power module (MB102)</td><td>The MB102 breadboard power module gives 5 V and 3.3 V rails: use it instead of the AMS1117 and the power strip</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>5 V 3 A power adapter (barrel plug 5.5 x 2.5 mm)</td><td class="q">1</td><td>Powers everything</td><td class="buy">usually not</td><td>Kits often have a 9 V adapter or battery clip: <b>don't use 9 V</b> on the servo, lights or 5 V rail</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>DC socket 5.5 x 2.5 mm (solder 2 wires)</td><td class="q">1</td><td>Adapter into the 5 V and GND rails</td><td class="buy">usually not</td><td>Cheap; often sold with the adapter</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>LD1117 3.3 V regulator + two 10 uF capacitors</td><td class="q">1</td><td>3.3 V for the 10 sensors and the level shifter's LV side</td><td class="kit">often, as the breadboard power module (MB102)</td><td>The MB102 breadboard power module gives 5 V and 3.3 V rails: use it instead of the AMS1117 and the power strip</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>Power strip: terminal blocks or lever connectors (Wago 221 style)</td><td class="q">7 points</td><td>Shared 5 V, 3.3 V and GND</td><td class="kit">breadboard rails</td><td>Breadboard power rails work for a demo</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>Capacitor 1000 uF, 10 V or more</td><td class="q">1</td><td>Steadies 5 V for the lights and servo</td><td class="buy">often only 100 uF</td><td>Two or three 470 uF in parallel, or 100 uF if that's all (better than none)</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>Resistor 330 ohm</td><td class="q">1 (+16 for LED option)</td><td>In the light data line</td><td class="kit">usually</td><td>220–470 ohm also fine</td></tr>
@@ -54,9 +55,9 @@ tr { page-break-inside: avoid; }
 <table>
 <tr><th>Have</th><th>Wire, 22 AWG solid core</th><th>Need</th></tr>
 <tr><td class="c"><span class="box"></span></td><td>Black (GND)</td><td class="q">7.4 m</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>Orange (3.3 V)</td><td class="q">4.3 m</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>Orange (3.3 V)</td><td class="q">4.0 m</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>Yellow (sensor and servo signal)</td><td class="q">4.3 m</td></tr>
-<tr><td class="c"><span class="box"></span></td><td>Red (5 V)</td><td class="q">3.0 m</td></tr>
+<tr><td class="c"><span class="box"></span></td><td>Red (5 V)</td><td class="q">3.4 m</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>White (light data)</td><td class="q">2.5 m</td></tr>
 <tr><td class="c"><span class="box"></span></td><td>Green (SDA) and blue (SCL)</td><td class="q">0.3 m each</td></tr>
 </table>
@@ -88,7 +89,7 @@ tr { page-break-inside: avoid; }
 </table>
 
 <h2 style="page-break-before:always">5. Shopping list (fill in after ticking)</h2>
-<p>Likely to buy, even with a full Arduino kit: <b>ESP32 DevKit</b>, <b>10 IR obstacle sensors</b>, <b>WS2812B pixels</b>, <b>5 V 3 A adapter + DC jack</b>, <b>hook-up wire</b>, maybe the <b>OLED</b>, the <b>screw-terminal board</b> and a <b>1000 uF capacitor</b>.</p>
+<p>Likely to buy, even with a full Arduino kit: <b>10 IR obstacle sensors</b>, <b>WS2812B pixels</b>, <b>5 V 3 A adapter + DC socket</b>, <b>hook-up wire</b>, the <b>level shifter</b> and a <b>1000 uF capacitor</b>. The full list for EKT is in <code>shopping_list_EKT.md</code>.</p>
 <table>
 <tr><th style="width:55%">Part</th><th>Qty</th><th>Where / price</th><th>Bought</th></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td class="c"><span class="box"></span></td></tr>
@@ -99,9 +100,9 @@ tr { page-break-inside: avoid; }
 <tr><td>&nbsp;</td><td></td><td></td><td class="c"><span class="box"></span></td></tr>
 </table>
 
-<div class="note"><b>Using kit LEDs instead of WS2812B pixels.</b> Each bay gets a red and a green LED (16 LEDs, 16 x 330 ohm). The ESP32 doesn't have 16 free pins, so chain two 74HC595 shift registers (3 pins: GPIO 16 data, 17 clock, 18 latch). The gate light becomes 3 LEDs on GPIO 19, 23, 4. It works, but it means about 4 times the wires and soldering of the WS2812B chain, which needs just 3 wires.</div>
+<div class="note"><b>Using kit LEDs instead of WS2812B pixels.</b> Each bay gets a red and a green LED (16 LEDs, 16 x 330 ohm). The ESP32 doesn't have 16 free pins, so chain two 74HC595 shift registers (3 pins: GPIO 10 data, 11 clock, 14 latch). The gate light becomes 3 LEDs on GPIO 21, 39, 40. It works, but it means about 4 times the wires and soldering of the WS2812B chain, which needs just 3 wires.</div>
 
-<div class="note"><b>Safety.</b> When you upload code over USB, unscrew the ESP32's VIN wire from the 5 V rail first, so the laptop and the adapter never feed the board at the same time. Join all grounds. Unplug the power before changing wires.</div>
+<div class="note"><b>Safety.</b> When you upload code over USB, unplug the ESP32-S3's 5V wire from the 5 V rail first, so the laptop and the adapter never feed the board at the same time. Join all grounds. Unplug the power before changing wires.</div>
 
 <p class="small">Pin plan, power and wire routes: <code>hardware/model/README.md</code>, <code>wiring.md</code> and the board template.</p>
 </body></html>

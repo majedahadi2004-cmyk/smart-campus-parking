@@ -23,8 +23,8 @@ DISP_W, DISP_H = 50, 30
 AT = {"A": (160, 10), "B": (160, 220), "gate": (10, 120), "display": (20, 75)}
 HUB_LOCAL = (142, 4.5)               # main cable hole, on the gate piece
 HUB = (AT["gate"][0] + HUB_LOCAL[0], AT["gate"][1] + HUB_LOCAL[1])
-BAY_PINS = {"A1": "GPIO 34", "A2": "GPIO 35", "A3": "GPIO 36", "A4": "GPIO 39",
-            "B1": "GPIO 32", "B2": "GPIO 33", "B3": "GPIO 25", "B4": "GPIO 26"}
+BAY_PINS = {"A1": "GPIO 4", "A2": "GPIO 5", "A3": "GPIO 6", "A4": "GPIO 7",          # ESP32-S3-N16R8 DevKit
+            "B1": "GPIO 15", "B2": "GPIO 16", "B3": "GPIO 17", "B4": "GPIO 18"}
 STOP_X, CAM = 60, (140, 85)          # gate piece: stop line, camera post (about 8 cm from the plate)
 GATE_PARTS = {"entry": (58, 85.5), "exit": (48, 4.5), "servo": (72, 85), "cam": CAM,
               "light": (105, 4.5), "hub": HUB_LOCAL}
@@ -107,7 +107,7 @@ def gate():
 def display():
     cut(DISP_W, DISP_H, "DISPLAY base")
     rect(11, 4, 28, 16, fill="#f4f4f4", rx=1.5)
-    text(25, 11, "OLED 0.96 in.", 2.6, "middle", "bold"); text(25, 16, "on a stand", 2.3, "middle", fill="#555")
+    text(25, 11, "16x2 LCD", 2.6, "middle", "bold"); text(25, 16, "on a stand", 2.3, "middle", fill="#555")
     drill(25, 25)
     text(DISP_W / 2, -5, f"glue at {AT['display'][0]}, {AT['display'][1]}", 2.2, "middle", fill="#777")
 
@@ -129,17 +129,17 @@ def home(label, pt, wires, pin):
     runs.append((label, wires, manhattan(pt, HUB), pin)); routes.append(([pt, (pt[0], HUB[1]), HUB], False))
 for bay in sorted(holes):
     home(f"Bay {bay} sensor", holes[bay], IR3, BAY_PINS[bay])
-home("Entry beam sensor", g["entry"], IR3, "GPIO 27")
-home("Exit beam sensor", g["exit"], IR3, "GPIO 14")
-home("Servo (barrier)", g["servo"], ["red 5 V", "black GND", "yellow signal"], "GPIO 13")
+home("Entry beam sensor", g["entry"], IR3, "GPIO 1")
+home("Exit beam sensor", g["exit"], IR3, "GPIO 2")
+home("Servo (barrier)", g["servo"], ["red 5 V", "black GND", "yellow signal"], "GPIO 12")
 home("ESP32-CAM power", g["cam"], ["red 5 V", "black GND"], "power strip")
-home("Spaces display (OLED)", g["display"], ["orange 3.3 V", "black GND", "green SDA", "blue SCL"], "GPIO 21 (SDA), 22 (SCL)")
+home("Spaces display (16x2 LCD, I2C)", g["display"], ["red 5 V", "black GND", "green SDA", "blue SCL"], "GPIO 8 (SDA), 9 (SCL)")
 seq = [(f"A{i}", holes[f"A{i}"]) for i in range(N, 0, -1)] + [("gate light", g["light"])] + \
       [(f"B{i}", holes[f"B{i}"]) for i in range(1, N + 1)]
 prev_name, prev = "controller", HUB
 for name, pt in seq:
     runs.append((f"Light chain: {prev_name} to {name}", ["red 5 V", "black GND", "white DATA"], manhattan(prev, pt),
-                 "GPIO 16 via 330 ohm" if prev == HUB else "-"))
+                 "GPIO 13 via 330 ohm" if prev == HUB else "-"))
     routes.append(([prev, (pt[0], prev[1]), pt], True))
     prev_name, prev = name, pt
 
