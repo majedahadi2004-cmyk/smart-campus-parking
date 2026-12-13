@@ -15,6 +15,7 @@ dashboard: **SQL Editor → New query → paste → Run**.
 | 4 | `review_plate_correction.sql` | `decide_review`: allow/deny a review, correct the plate |
 | 5 | `review_photos_and_delete.sql` | private `gate-photos` bucket, its policies, `delete_gate_events` |
 | 6 | `driver_lot_availability.sql` | `lot_availability()` for the public driver page |
+| 6b | `model_lot_capacity.sql` | Lot A and Lot B: 4 spaces each |
 | 7 | `seed_sample_data.sql` | made-up sample data (plates start with `TST-`) |
 | 8 | `python/tools/seed_test_accounts.py` | three synthetic logins: admin, security, staff |
 
@@ -32,6 +33,7 @@ dashboard: **SQL Editor → New query → paste → Run**.
 | 8 | 30 Nov 2026 | `hardening_constraints.sql` | unique plate, one review per event, time and count checks |
 | 9 | 8 Dec 2026 | `task5_feedback.sql` | unique lot name, `permit_type` enum |
 | 10 | 8 Dec 2026 | `tighten_vehicle_policies.sql` | vehicles/permits: admin only (matches the API) |
+| 11 | 13 Dec 2026 | `model_lot_capacity.sql` | Lot A and Lot B: 4 spaces each, empty (the physical model) |
 
-`demo_lot_capacity.sql` only changes demo lot sizes. `schema.sql` and
+`demo_lot_capacity.sql` (50 spaces) is superseded by `model_lot_capacity.sql`; don't run it. `schema.sql` and
 `security.sql` are the end result of all of the above.

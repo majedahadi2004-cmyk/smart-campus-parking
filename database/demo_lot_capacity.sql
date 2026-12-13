@@ -1,3 +1,4 @@
+-- SUPERSEDED on 13 Dec 2026 by model_lot_capacity.sql (4 spaces each, the physical model). Do not run.
 -- Demo dataset: Lot A and Lot B have 50 spaces each.
 -- Run this in the Supabase SQL Editor.
 -- The guard stops a lot from being set below its current occupied count.
