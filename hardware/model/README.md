@@ -96,5 +96,5 @@ Avoid GPIO 0, 2, 12 and 15 (they affect boot) and 6–11 (flash).
    - `POST /device/lots`: bay states and counts → updates `parking_lots.occupied_count`, adds `sensor_events` rows.
    - `POST /device/gate/entry`: fetches the photo from the ESP32-CAM, runs the existing check and returns the decision.
    - `GET /device/gate/{gate_event_id}`: lets the controller see when security decides a review.
-3. **Database decision (needs approval):** Lots A and B are set to 50 spaces each. For the model either set them to 4 each during demos, or add two model lots. No change is made until you choose.
+3. **Lot sizes:** the course tasks use 50 spaces per lot. For a demo on the model only, run `database/model_lot_capacity.sql` (4 each) and switch back afterwards (see that file).
 4. Tests for the new routes, then update the README and the Task 7 hardware section.
