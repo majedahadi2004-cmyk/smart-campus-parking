@@ -8,6 +8,7 @@ The physical model for the final demo: **8 bays (Lot A 4, Lot B 4)**, one gate w
 |---|---|
 | `template_full.pdf` | Whole board on one A2 sheet (594 x 420 mm). Print at a print shop at 100%. |
 | `template_a4.pdf` | Same drawing on 9 A4 pages with 10 mm overlap, for a home printer. Print at 100% ("actual size", not "fit"), trim and tape. |
+| `wiring.md` | Wire list: every run with its colours, length and ESP32 pin, plus how much wire to buy. |
 | `board.svg` | The drawing itself (for a laser cutter or for editing). |
 | `make_template.py` | Draws all of the above. Run `python make_template.py`, then print the two HTML files to PDF with Edge (commands in the Task deliverable skill). |
 
@@ -25,24 +26,31 @@ Check the 100 mm scale bar with a ruler after printing.
 
 1. Base: 5 mm foam board or 3–5 mm MDF, A2. Glue the printed template on (spray glue).
 2. Head walls: strips of foam board 15 mm wide and about 20 mm high along the two head-wall areas.
-3. Drill the marked holes (crosshairs) and run all wires **under** the board to the controller area.
-4. Raise the board on 2–3 cm feet (bottle caps or wood strips) so wires fit underneath.
-5. Gate: servo next to the entry lane at the "SERVO" mark, arm from a coffee stirrer or a 3D-printed arm (about 55 mm). ESP32-CAM on a 6–8 cm post at the "CAM" mark, facing the stop line.
-6. Plates: real 1:64 plates are too small to read. Print a plate card about **30 x 10 mm** (bold font, a plate that exists in the database, e.g. `TST-1274`) and stick it on the front of each car.
+3. Drill the marked holes (crosshairs, about 6 mm; 12 mm for the main cable hole in the controller area).
+4. Wiring: cut each run in `wiring.md` to length, label both ends with its number, push it down its hole and run it **under** the board along the purple route on the template (tape or hot-glue it every 10 cm) up through the main cable hole. Screw it into the ESP32 terminal board or the power strip. The lights are chained pixel to pixel (green dotted line).
+5. Raise the board on 2–3 cm feet (bottle caps or wood strips) so wires fit underneath.
+6. Gate: servo next to the entry lane at the "SERVO" mark, arm from a coffee stirrer or a 3D-printed arm (about 55 mm). ESP32-CAM on a 6–8 cm post at the "CAM" mark, facing the stop line.
+7. Plates: real 1:64 plates are too small to read. Print a plate card about **30 x 10 mm** (bold font, a plate that exists in the database, e.g. `TST-1274`) and stick it on the front of each car.
 
 ## Parts
 
 | Part | Qty | Job |
 |---|---|---|
 | ESP32 DevKit (38-pin) | 1 | Controller: sensors, servo, lights, display, Wi-Fi to the gate service |
+| ESP32 38-pin screw-terminal expansion board | 1 | Holds the ESP32; wires screw in, nothing to solder on the ESP32 |
 | ESP32-CAM (AI-Thinker), already working | 1 | Plate photo (`/capture`) |
 | IR obstacle sensor FC-51 | 10 | 8 bays + entry beam + exit beam |
 | WS2812B pixels (single PCB pixels or a strip cut up) | 9 | 8 bay lights + 1 gate light |
 | SG90 (or MG90S) micro servo | 1 | Barrier arm |
 | 0.96 in. I2C OLED (SSD1306) | 1 | Spaces display ("A: 2 free  B: 3 free") |
-| 5 V 3 A power supply (barrel jack + adapter) | 1 | Powers everything |
+| 5 V 3 A power supply + female DC jack with screw terminals | 1 | Powers everything |
+| AMS1117 3.3 V regulator module | 1 | Separate 3.3 V for the 10 sensors and the display, so the ESP32's own regulator is not overloaded |
+| Power strip: terminal block or Wago-style lever connectors | 1 set | Shared 5 V, 3.3 V and GND rails |
 | 1000 uF capacitor, 330 ohm resistor | 1 each | Light strip protection |
-| Wires, terminal strip or breadboard, header pins | - | Wiring |
+| 22 AWG solid-core hook-up wire, 6 colours | ~35 m total | All runs (see `wiring.md`; black needs about 11 m) |
+| Female Dupont jumper wires (20 cm) | 1 pack of 40 | Plug onto the sensor, servo and display pins; join to the long runs |
+| Heat-shrink tube, wire labels or masking tape, hot glue | - | Joints, labels, holding wires under the board |
+| Soldering iron and solder | - | Joining wires and the pixels |
 | 1:64 cars | 4–6 | Demo |
 
 Optional: 74AHCT125 level shifter for the light data line (only if the lights flicker).
@@ -62,11 +70,11 @@ Optional: 74AHCT125 level shifter for the light data line (only if the lights fl
 
 Avoid GPIO 0, 2, 12 and 15 (they affect boot) and 6–11 (flash).
 
-**Light order** on the data line (also printed on the template): pixel 0–3 = A1–A4, pixel 4–7 = B1–B4, pixel 8 = gate light.
+**Light order** on the data line (also printed on the template), following the wire route: pixel 0–3 = A4, A3, A2, A1; pixel 4 = gate light; pixel 5–8 = B1–B4.
 
 ## Power
 
-- 5 V 3 A supply to a terminal strip: **5 V** to the servo, the lights, the ESP32 (VIN) and the ESP32-CAM (5V); **3.3 V** from the ESP32's 3V3 pin to the 10 IR sensors (so their outputs are 3.3 V, safe for the ESP32).
+- 5 V 3 A supply into the power strip. **5 V** goes to the servo, the lights, the ESP32 (VIN), the ESP32-CAM (5V) and the 3.3 V regulator. **3.3 V** from the regulator goes to the 10 IR sensors and the display (their outputs are then 3.3 V, safe for the ESP32).
 - All grounds joined (supply, ESP32, ESP32-CAM, servo, lights, sensors).
 - 1000 uF capacitor across 5 V and GND at the light strip; the servo pulls current spikes when it moves.
 - Budget: lights up to 0.55 A, servo up to 0.7 A, ESP32-CAM up to 0.3 A, ESP32 0.25 A: well under 3 A.
