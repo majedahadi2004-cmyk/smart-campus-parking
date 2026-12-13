@@ -9,6 +9,7 @@ The physical model for the final demo: **8 bays (Lot A 4, Lot B 4)**, one gate w
 | `template_full.pdf` | Whole board on one A2 sheet (594 x 420 mm). Print at a print shop at 100%. |
 | `template_a4.pdf` | Same drawing on 9 A4 pages with 10 mm overlap, for a home printer. Print at 100% ("actual size", not "fit"), trim and tape. |
 | `wiring.md` | Wire list: every run with its colours, length and ESP32 pin, plus how much wire to buy. |
+| `plate_test_sheet.pdf` | One A4 page of test plates (TST-1274, -2507, -2644, -5000) with 4, 5, 6, 8 and 10 mm letters, to find the size the ESP32-CAM reads reliably at your camera distance. Print at 100% and check its 50 mm scale bar. Made by `make_plate_sheet.py`. |
 | `board.svg` | The drawing itself (for a laser cutter or for editing). |
 | `make_template.py` | Draws all of the above. Run `python make_template.py`, then print the two HTML files to PDF with Edge (commands in the Task deliverable skill). |
 

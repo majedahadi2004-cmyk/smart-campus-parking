@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Plate test sheet</title>
+<style>
+@page { size: A4; margin: 12mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; color: #111; margin: 0; }
+h1 { font-size: 15pt; color: #176b4b; margin: 0 0 1mm; }
+h3 { font-size: 9.5pt; margin: 0 0 1.5mm; color: #176b4b; }
+.sub { color: #555; margin: 0 0 3mm; }
+.row { margin-bottom: 4mm; break-inside: avoid; }
+.cards { display: flex; flex-wrap: wrap; gap: 0; align-items: flex-start; }
+.cut { border: 0.2mm dashed #999; padding: 2mm; }
+.plate { font-family: "Arial Narrow", Arial, sans-serif; font-weight: 700; line-height: 1; letter-spacing: 0.04em;
+          background: #fff; color: #000; border: solid #000; border-radius: 0.6mm; white-space: nowrap; }
+.bar { display: flex; margin: 1mm 0 0.5mm; } .bar span { width: 10mm; height: 2mm; border: 0.2mm solid #000; box-sizing: border-box; }
+.bar span:nth-child(odd) { background: #000; }
+.box { background: #f4f4f4; border-left: 1mm solid #176b4b; padding: 2mm 3mm; margin: 3mm 0; }
+ol, ul { margin: 1mm 0 1mm 5mm; padding: 0; } li { margin-bottom: 0.6mm; }
+table { border-collapse: collapse; width: 100%; margin-top: 1.5mm; }
+th, td { border: 0.25mm solid #999; padding: 1.6mm; text-align: left; font-size: 8.5pt; } th { background: #eef5f1; }
+h3 .dim { color: #555; font-weight: 400; }
+.small { font-size: 8pt; color: #555; }
+.cols { display: flex; gap: 6mm; } .cols > div { flex: 1; }
+</style></head><body>
+<h1>Plate test sheet for the ESP32-CAM</h1>
+<p class="sub">Smart Campus Parking · model board · print on matte white paper at <b>100% / Actual size</b> (not "Fit to page"), then check the scale bar.</p>
+<div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+<p class="small">Scale bar: 50 mm (five 10 mm blocks). If it isn't 50 mm, the letter sizes below are wrong: reprint at 100%.</p>
+<section class="row"><h3>4 mm letters <span class="dim" data-mm="4"></span></h3><div class="cards"><div class="cut"><div class="plate" style="font-size:5.59mm;padding:1.28mm 1.80mm;border-width:0.30mm">TST-1274</div></div><div class="cut"><div class="plate" style="font-size:5.59mm;padding:1.28mm 1.80mm;border-width:0.30mm">TST-2507</div></div><div class="cut"><div class="plate" style="font-size:5.59mm;padding:1.28mm 1.80mm;border-width:0.30mm">TST-2644</div></div><div class="cut"><div class="plate" style="font-size:5.59mm;padding:1.28mm 1.80mm;border-width:0.30mm">TST-5000</div></div></div></section><section class="row"><h3>5 mm letters <span class="dim" data-mm="5"></span></h3><div class="cards"><div class="cut"><div class="plate" style="font-size:6.98mm;padding:1.60mm 2.25mm;border-width:0.30mm">TST-1274</div></div><div class="cut"><div class="plate" style="font-size:6.98mm;padding:1.60mm 2.25mm;border-width:0.30mm">TST-2507</div></div><div class="cut"><div class="plate" style="font-size:6.98mm;padding:1.60mm 2.25mm;border-width:0.30mm">TST-2644</div></div><div class="cut"><div class="plate" style="font-size:6.98mm;padding:1.60mm 2.25mm;border-width:0.30mm">TST-5000</div></div></div></section><section class="row"><h3>6 mm letters · start here <span class="dim" data-mm="6"></span></h3><div class="cards"><div class="cut"><div class="plate" style="font-size:8.38mm;padding:1.92mm 2.70mm;border-width:0.36mm">TST-1274</div></div><div class="cut"><div class="plate" style="font-size:8.38mm;padding:1.92mm 2.70mm;border-width:0.36mm">TST-2507</div></div><div class="cut"><div class="plate" style="font-size:8.38mm;padding:1.92mm 2.70mm;border-width:0.36mm">TST-2644</div></div><div class="cut"><div class="plate" style="font-size:8.38mm;padding:1.92mm 2.70mm;border-width:0.36mm">TST-5000</div></div></div></section><section class="row"><h3>8 mm letters <span class="dim" data-mm="8"></span></h3><div class="cards"><div class="cut"><div class="plate" style="font-size:11.17mm;padding:2.56mm 3.60mm;border-width:0.48mm">TST-1274</div></div><div class="cut"><div class="plate" style="font-size:11.17mm;padding:2.56mm 3.60mm;border-width:0.48mm">TST-2507</div></div><div class="cut"><div class="plate" style="font-size:11.17mm;padding:2.56mm 3.60mm;border-width:0.48mm">TST-2644</div></div></div></section><section class="row"><h3>10 mm letters <span class="dim" data-mm="10"></span></h3><div class="cards"><div class="cut"><div class="plate" style="font-size:13.97mm;padding:3.20mm 4.50mm;border-width:0.60mm">TST-1274</div></div><div class="cut"><div class="plate" style="font-size:13.97mm;padding:3.20mm 4.50mm;border-width:0.60mm">TST-2507</div></div></div></section>
+<div class="cols"><div>
+<div class="box"><b>How to test</b>
+<ol>
+  <li>Cut out one card of each size along the dashed lines.</li>
+  <li>Hold or tape the card where a car's front would be at the stop line; the camera at your planned distance (start with 10 cm), facing the card straight on, with even light.</li>
+  <li>Gate tab → <b>Capture and check</b> (or open the camera's <code>/capture</code> in a browser to look at the photo first).</li>
+  <li>Write down whether the plate was read right and the confidence shown. Do each size 3 times.</li>
+  <li>Use the <b>smallest size that reads right all 3 times at 70% or more</b>, one size bigger to be safe.</li>
+</ol></div>
+<p class="small">The plates are test plates in the database, so the decision also shows the rules working:</p>
+<ul class="small"><li><b>TST-1274</b>: active permit → allow</li><li><b>TST-2507</b>: permit cancelled → deny</li><li><b>TST-2644</b>: permit expired → inspect</li><li><b>TST-5000</b>: visitor pass ended, not registered → deny</li></ul>
+</div><div>
+<b>Results (confidence %, or ✗ if read wrong)</b>
+<table><tr><th>Letters</th><th>Try 1</th><th>Try 2</th><th>Try 3</th><th>Distance</th></tr><tr><td><b>4 mm</b></td><td></td><td></td><td></td><td></td></tr><tr><td><b>5 mm</b></td><td></td><td></td><td></td><td></td></tr><tr><td><b>6 mm</b></td><td></td><td></td><td></td><td></td></tr><tr><td><b>8 mm</b></td><td></td><td></td><td></td><td></td></tr><tr><td><b>10 mm</b></td><td></td><td></td><td></td><td></td></tr></table>
+<p class="small">Blurry photos at 8–10 cm usually mean the lens is focused too far: turn it gently to refocus, or move the camera back and use a bigger size. Avoid glossy tape over the card (glare).</p>
+</div></div>
+<script>
+document.querySelectorAll('.dim').forEach(function (el) {
+  var plate = el.closest('.row').querySelector('.plate'), r = plate.getBoundingClientRect(), px = 96 / 25.4;
+  el.textContent = '· card ' + Math.round(r.width / px) + ' x ' + Math.round(r.height / px) + ' mm';
+});
+</script>
+</body></html>
