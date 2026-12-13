@@ -25,3 +25,6 @@ PYTHON_PROMPT.md
 
 # API request log
 python/logs/
+
+# Data backups (real data, never commit)
+python/backups/

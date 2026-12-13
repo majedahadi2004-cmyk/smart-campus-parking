@@ -115,7 +115,8 @@ Source files are in `app/src/`:
 - **Staff** (UC-10, admin): change role, set active or inactive (not for your own account), add a profile for a login made in Supabase.
 
 - **Live site:** https://smart-campus-parking-topaz.vercel.app (Vercel). The driver view opens by default; staff sign in at `#/signin`. A printable driver sign with a QR code to the site is in `submissions/sign/`.
-- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. 75 tests pass.
+- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. 79 tests pass.
+- **Release v1.0.0** (Task 8, 13 Dec 2026): tested and tagged; test plan, results, traceability matrix, defect log, deployment and recovery plan in `submissions/task8/release_v1.0.0.pdf`; summary in `RELEASE_NOTES.md`. Live checks: `python/tools/api_demo.py`, `python/tools/e2e_check.py`; data backup: `python/tools/backup_data.py`.
 - **Test accounts:** `test.admin`, `test.staff` and `test.security` (passwords only in `python/.env`).
 
 **Not connected yet**
@@ -294,7 +295,7 @@ Design choices to keep consistent in code:
 
 ## Next steps
 
-1. Submit Task 7 (`Task 7/api_documentation.pdf`, the edited screencast, and the repository link in the submission text box).
+1. Submit Task 8: `Task 8/release_v1.0.0.pdf`, the live URL, the repository link and tag `v1.0.0`, and a demo recording (script in the PDF, section 08). Open defects DEF-03 to DEF-06 are in the PDF.
 2. Hardware phase: ESP32 with the servo barrier, 4 entry/exit sensors and the spaces display, the model board, and a sensor route that writes `sensor_events`.
 3. Prepare the DFD, the traceability matrix, the test records and the technical report the guide requires.
 4. Apply any feedback on Tasks 4, 6 and 7.
@@ -342,3 +343,4 @@ Design choices to keep consistent in code:
 - 8 Dec 2026: Recorded the Task 7 screencast and edited it (secrets blacked out, email blurred, tab switches cut, captions added). The edited copy is in `Task 7/`; the raw recording stays only on this laptop and must not be uploaded.
 - 13 Dec 2026: Physical model plan in `hardware/model/`: printable board template (A2 or 9 A4 tiles, 8 bays, gate with camera, servo barrier and lights), controller layout, wire routes and a generated wire list (`wiring.md`), parts checklist, pin plan and power.
 - 13 Dec 2026: Tried Lot A and Lot B at 4 spaces each for the model, then went back to 50 each (23 and 41 taken) the same day, because the course tasks use the 50-space lots. `database/model_lot_capacity.sql` is kept as an optional script for model demos only.
+- 13 Dec 2026: Task 8 release v1.0.0. Ran 79 automated tests, 23 live API checks and 21 end-to-end/security checks (`python/tools/e2e_check.py`, new). Found and fixed DEF-01 (review notes limited to 500 instead of 2,000 characters in the API) and DEF-02 (API review queue not oldest first); logged DEF-03 to DEF-06 (OCR confidence on one clean photo, gate check 4.1–4.4 s vs 3 s, old UC numbers in Task 7, leaked-password protection off). Added `python/tools/backup_data.py` (backup taken: 434 rows) and `python/backups/` to `.gitignore`. Document `submissions/task8/release_v1.0.0.pdf`, `RELEASE_NOTES.md`, tag `v1.0.0`.

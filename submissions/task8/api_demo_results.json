@@ -1,0 +1,459 @@
+{
+  "run_at": "2026-12-13T16:45:49.518943+00:00",
+  "results": [
+    {
+      "step": "Service is up",
+      "who": "anyone",
+      "request": "GET /health",
+      "body": null,
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": {
+        "status": "ok",
+        "database": "configured",
+        "plate_reader": "yolo + easyocr"
+      }
+    },
+    {
+      "step": "Who am I",
+      "who": "staff",
+      "request": "GET /api/me",
+      "body": null,
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": {
+        "user_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
+        "role": "staff"
+      }
+    },
+    {
+      "step": "Create visitor pass",
+      "who": "staff",
+      "request": "POST /api/passes",
+      "body": {
+        "plate_number": "tst-p9474",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T18:45:49.518943+00:00"
+      },
+      "expected": 201,
+      "got": 201,
+      "ok": true,
+      "response": {
+        "id": "61ce181e-bd79-4510-b4e9-9607e42dd29c",
+        "plate_number": "TST-P9474",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T18:45:49.518943+00:00",
+        "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
+        "profiles": {
+          "display_name": "Test Staff"
+        }
+      }
+    },
+    {
+      "step": "Read it back (saved)",
+      "who": "staff",
+      "request": "GET /api/passes?active=true",
+      "body": null,
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": [
+        {
+          "id": "61ce181e-bd79-4510-b4e9-9607e42dd29c",
+          "plate_number": "TST-P9474",
+          "valid_from": "2026-12-13T16:45:49.518943+00:00",
+          "valid_until": "2026-12-13T18:45:49.518943+00:00",
+          "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
+          "profiles": {
+            "display_name": "Test Staff"
+          }
+        }
+      ]
+    },
+    {
+      "step": "Empty plate",
+      "who": "staff",
+      "request": "POST /api/passes",
+      "body": {
+        "plate_number": "",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T18:45:49.518943+00:00"
+      },
+      "expected": 400,
+      "got": 400,
+      "ok": true,
+      "response": {
+        "detail": "plate_number: Enter a plate number, for example TST-1274.",
+        "error": {
+          "status": 400,
+          "code": "bad_request",
+          "message": "plate_number: Enter a plate number, for example TST-1274.",
+          "request_id": "54d4939a",
+          "fields": {
+            "plate_number": "Enter a plate number, for example TST-1274."
+          }
+        }
+      }
+    },
+    {
+      "step": "Ends before it starts",
+      "who": "staff",
+      "request": "POST /api/passes",
+      "body": {
+        "plate_number": "TST-P9474",
+        "valid_from": "2026-12-13T18:45:49.518943+00:00",
+        "valid_until": "2026-12-13T16:45:49.518943+00:00"
+      },
+      "expected": 400,
+      "got": 400,
+      "ok": true,
+      "response": {
+        "detail": "valid_until must be after valid_from.",
+        "error": {
+          "status": 400,
+          "code": "bad_request",
+          "message": "valid_until must be after valid_from.",
+          "request_id": "932f0cba",
+          "fields": {
+            "body": "valid_until must be after valid_from."
+          }
+        }
+      }
+    },
+    {
+      "step": "No sign-in",
+      "who": "nobody",
+      "request": "POST /api/passes",
+      "body": {
+        "plate_number": "TST-P9474",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T18:45:49.518943+00:00"
+      },
+      "expected": 401,
+      "got": 401,
+      "ok": true,
+      "response": {
+        "detail": "Sign in first: the request has no access token.",
+        "error": {
+          "status": 401,
+          "code": "not_signed_in",
+          "message": "Sign in first: the request has no access token.",
+          "request_id": "7dff076b"
+        }
+      }
+    },
+    {
+      "step": "Invalid token",
+      "who": "nobody",
+      "request": "GET /api/me",
+      "body": null,
+      "expected": 401,
+      "got": 401,
+      "ok": true,
+      "response": {
+        "detail": "The access token is not valid or has expired. Sign in again.",
+        "error": {
+          "status": 401,
+          "code": "not_signed_in",
+          "message": "The access token is not valid or has expired. Sign in again.",
+          "request_id": "bddec04e"
+        }
+      }
+    },
+    {
+      "step": "Second pass for same plate",
+      "who": "security",
+      "request": "POST /api/passes",
+      "body": {
+        "plate_number": "TST-P9474",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T18:45:49.518943+00:00"
+      },
+      "expected": 409,
+      "got": 409,
+      "ok": true,
+      "response": {
+        "detail": "TST-P9474 already has a current pass (id 61ce181e-bd79-4510-b4e9-9607e42dd29c). Extend it instead.",
+        "error": {
+          "status": 409,
+          "code": "conflict",
+          "message": "TST-P9474 already has a current pass (id 61ce181e-bd79-4510-b4e9-9607e42dd29c). Extend it instead.",
+          "request_id": "d4fe9e13"
+        }
+      }
+    },
+    {
+      "step": "Extend the pass",
+      "who": "security",
+      "request": "PATCH /api/passes/61ce181e-bd79-4510-b4e9-9607e42dd29c",
+      "body": {
+        "valid_until": "2026-12-13T19:45:49.518943+00:00"
+      },
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": {
+        "id": "61ce181e-bd79-4510-b4e9-9607e42dd29c",
+        "plate_number": "TST-P9474",
+        "valid_from": "2026-12-13T16:45:49.518943+00:00",
+        "valid_until": "2026-12-13T19:45:49.518943+00:00",
+        "host_id": "436ef5cd-4516-4cc0-a8b1-ae695cf3dff3",
+        "profiles": null
+      }
+    },
+    {
+      "step": "Staff adds a vehicle",
+      "who": "staff",
+      "request": "POST /api/vehicles",
+      "body": {
+        "plate_number": "TST-A9474"
+      },
+      "expected": 403,
+      "got": 403,
+      "ok": true,
+      "response": {
+        "detail": "Only admin accounts can do this.",
+        "error": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "Only admin accounts can do this.",
+          "request_id": "7f03bcac"
+        }
+      }
+    },
+    {
+      "step": "Admin adds a vehicle",
+      "who": "admin",
+      "request": "POST /api/vehicles",
+      "body": {
+        "plate_number": "TST-A9474"
+      },
+      "expected": 201,
+      "got": 201,
+      "ok": true,
+      "response": {
+        "id": "256d26e0-416c-4718-92c0-afff2685b6d4",
+        "plate_number": "TST-A9474",
+        "created_at": "2026-12-13T16:46:22.551896+00:00",
+        "vehicle_permits": []
+      }
+    },
+    {
+      "step": "Same plate again",
+      "who": "admin",
+      "request": "POST /api/vehicles",
+      "body": {
+        "plate_number": "TST-A9474"
+      },
+      "expected": 409,
+      "got": 409,
+      "ok": true,
+      "response": {
+        "detail": "TST-A9474 is already registered.",
+        "error": {
+          "status": 409,
+          "code": "conflict",
+          "message": "TST-A9474 is already registered.",
+          "request_id": "2c8cbce4"
+        }
+      }
+    },
+    {
+      "step": "Admin adds a permit",
+      "who": "admin",
+      "request": "POST /api/vehicles/256d26e0-416c-4718-92c0-afff2685b6d4/permits",
+      "body": {
+        "permit_type": "student",
+        "valid_from": "2026-12-13",
+        "valid_until": "2027-12-13"
+      },
+      "expected": 201,
+      "got": 201,
+      "ok": true,
+      "response": {
+        "id": "9d4907d9-3f6d-43a6-8887-885dde3ec244",
+        "vehicle_id": "256d26e0-416c-4718-92c0-afff2685b6d4",
+        "permit_type": "student",
+        "status": "active",
+        "valid_from": "2026-12-13",
+        "valid_until": "2027-12-13"
+      }
+    },
+    {
+      "step": "Unknown permit type",
+      "who": "admin",
+      "request": "POST /api/vehicles/256d26e0-416c-4718-92c0-afff2685b6d4/permits",
+      "body": {
+        "permit_type": "vip",
+        "valid_from": "2026-12-01",
+        "valid_until": "2027-11-30"
+      },
+      "expected": 400,
+      "got": 400,
+      "ok": true,
+      "response": {
+        "detail": "permit_type: Input should be 'student', 'faculty' or 'staff'",
+        "error": {
+          "status": 400,
+          "code": "bad_request",
+          "message": "permit_type: Input should be 'student', 'faculty' or 'staff'",
+          "request_id": "c1f9495b",
+          "fields": {
+            "permit_type": "Input should be 'student', 'faculty' or 'staff'"
+          }
+        }
+      }
+    },
+    {
+      "step": "Security cancels a permit",
+      "who": "security",
+      "request": "PATCH /api/permits/9d4907d9-3f6d-43a6-8887-885dde3ec244",
+      "body": {
+        "status": "revoked"
+      },
+      "expected": 403,
+      "got": 403,
+      "ok": true,
+      "response": {
+        "detail": "Only admin accounts can do this.",
+        "error": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "Only admin accounts can do this.",
+          "request_id": "90636e9d"
+        }
+      }
+    },
+    {
+      "step": "Admin cancels the permit",
+      "who": "admin",
+      "request": "PATCH /api/permits/9d4907d9-3f6d-43a6-8887-885dde3ec244",
+      "body": {
+        "status": "revoked"
+      },
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": {
+        "id": "9d4907d9-3f6d-43a6-8887-885dde3ec244",
+        "vehicle_id": "256d26e0-416c-4718-92c0-afff2685b6d4",
+        "permit_type": "student",
+        "status": "revoked",
+        "valid_from": "2026-12-13",
+        "valid_until": "2027-12-13"
+      }
+    },
+    {
+      "step": "Reactivate cancelled permit",
+      "who": "admin",
+      "request": "PATCH /api/permits/9d4907d9-3f6d-43a6-8887-885dde3ec244",
+      "body": {
+        "status": "active"
+      },
+      "expected": 409,
+      "got": 409,
+      "ok": true,
+      "response": {
+        "detail": "This permit is cancelled. Add a new permit instead.",
+        "error": {
+          "status": 409,
+          "code": "conflict",
+          "message": "This permit is cancelled. Add a new permit instead.",
+          "request_id": "b7886b61"
+        }
+      }
+    },
+    {
+      "step": "Staff decides a review",
+      "who": "staff",
+      "request": "POST /api/reviews/9c90276d-d8e7-4839-822f-b25dc4b5dc3d/decision",
+      "body": {
+        "decision": "allow"
+      },
+      "expected": 403,
+      "got": 403,
+      "ok": true,
+      "response": {
+        "detail": "Only admin or security accounts can do this.",
+        "error": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "Only admin or security accounts can do this.",
+          "request_id": "54c51d09"
+        }
+      }
+    },
+    {
+      "step": "Review that does not exist",
+      "who": "security",
+      "request": "POST /api/reviews/48b62c7f-9c03-4d6f-8573-fac94a7e4c67/decision",
+      "body": {
+        "decision": "deny"
+      },
+      "expected": 404,
+      "got": 404,
+      "ok": true,
+      "response": {
+        "detail": "Review 48b62c7f-9c03-4d6f-8573-fac94a7e4c67 was not found.",
+        "error": {
+          "status": 404,
+          "code": "not_found",
+          "message": "Review 48b62c7f-9c03-4d6f-8573-fac94a7e4c67 was not found.",
+          "request_id": "6b72c71d"
+        }
+      }
+    },
+    {
+      "step": "Security lists staff",
+      "who": "security",
+      "request": "GET /api/staff",
+      "body": null,
+      "expected": 403,
+      "got": 403,
+      "ok": true,
+      "response": {
+        "detail": "Only admin accounts can do this.",
+        "error": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "Only admin accounts can do this.",
+          "request_id": "21dc281f"
+        }
+      }
+    },
+    {
+      "step": "Admin lists staff",
+      "who": "admin",
+      "request": "GET /api/staff",
+      "body": null,
+      "expected": 200,
+      "got": 200,
+      "ok": true,
+      "response": {
+        "note": "4 staff profiles (names left out of this file)"
+      }
+    },
+    {
+      "step": "Admin removes own access",
+      "who": "admin",
+      "request": "PATCH /api/staff/7dcd1457-5d8f-45e9-9d73-a45f902bcc3a",
+      "body": {
+        "is_active": false
+      },
+      "expected": 403,
+      "got": 403,
+      "ok": true,
+      "response": {
+        "detail": "You cannot change your own role or access.",
+        "error": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "You cannot change your own role or access.",
+          "request_id": "24ca1a24"
+        }
+      }
+    }
+  ]
+}

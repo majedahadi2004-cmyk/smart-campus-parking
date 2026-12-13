@@ -1,0 +1,156 @@
+{
+  "run_at": "2026-12-13T16:47:13.475614+00:00",
+  "results": [
+    {
+      "tc": "TC-INT-01",
+      "title": "Gate service is up with the plate reader and the database",
+      "expected": "status ok, plate reader on, database configured",
+      "actual": "{'status': 'ok', 'database': 'configured', 'plate_reader': 'yolo + easyocr'}",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-01",
+      "title": "Driver (no sign-in) gets free spaces per lot",
+      "expected": "200, Lot A and Lot B with capacity 50 and counts, no personal data",
+      "actual": "200, [{'name': 'Lot A', 'capacity': 50, 'occupied_count': 23}, {'name': 'Lot B', 'capacity': 50, 'occupied_count': 41}]",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-02",
+      "title": "Photo of a car with an active permit at Lot A gate",
+      "expected": "200, decision allow, plate TST-1274, under 3 s (NFR-01)",
+      "actual": "200, review, TST-1274, confidence 0.604, read 484 ms, total 4410 ms",
+      "ok": false,
+      "millis": 4410
+    },
+    {
+      "tc": "TC-E2E-02b",
+      "title": "Same car with a clear plate read (typed check, 95% confidence)",
+      "expected": "200, decision allow for TST-1274 (the permit rule, without OCR)",
+      "actual": "200, allow, TST-1274, Plate matches an active permit, 4137 ms",
+      "ok": true,
+      "millis": 4137
+    },
+    {
+      "tc": "TC-E2E-03",
+      "title": "Photo of a car whose permit was cancelled",
+      "expected": "200, decision deny with a reason",
+      "actual": "200, deny, Permit has been revoked, 4297 ms",
+      "ok": true,
+      "millis": 4297
+    },
+    {
+      "tc": "TC-E2E-04",
+      "title": "Blurred photo goes to a security officer",
+      "expected": "200, decision review (confidence below 70%)",
+      "actual": "200, review, confidence 0.119, 4126 ms",
+      "ok": true,
+      "millis": 4126
+    },
+    {
+      "tc": "TC-SEC-01",
+      "title": "Review photo is kept, in private storage only",
+      "expected": "gate event has a photo path",
+      "actual": "photo_path = 4d78ecd5-e7e3-42c7-aec7-6242d1150a24.jpg",
+      "ok": true
+    },
+    {
+      "tc": "TC-SEC-02",
+      "title": "Review photo cannot be opened without signing in",
+      "expected": "public link and anonymous download both refused (not 200)",
+      "actual": "public link 400, anonymous download 400",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-05",
+      "title": "Security sees the new case in the review queue, oldest first",
+      "expected": "200, the case for the blurred photo is listed, cases ordered oldest first",
+      "actual": "200, 3 open cases, found = True, oldest first = True",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-06",
+      "title": "Security corrects the plate, writes a 1,535-character note and allows the car",
+      "expected": "200, decision saved",
+      "actual": "200, {'review_id': '5c989fc5-6e5c-450e-b49f-b659b8896d8f', 'final_decision': 'allow', 'saved': True}",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-07",
+      "title": "The same case cannot be decided twice",
+      "expected": "409",
+      "actual": "409",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-08",
+      "title": "Admin activity shows every decision just made",
+      "expected": "200 and 4 gate events",
+      "actual": "200, 4 events",
+      "ok": true
+    },
+    {
+      "tc": "TC-SEC-03",
+      "title": "Staff cannot read gate events directly from the database",
+      "expected": "0 rows (row-level security)",
+      "actual": "200, 0 rows",
+      "ok": true
+    },
+    {
+      "tc": "TC-SEC-04",
+      "title": "Anonymous visitor cannot read vehicles",
+      "expected": "0 rows or refused",
+      "actual": "401, - rows",
+      "ok": true
+    },
+    {
+      "tc": "TC-SEC-05",
+      "title": "Anonymous visitor cannot read staff profiles",
+      "expected": "0 rows or refused",
+      "actual": "401, - rows",
+      "ok": true
+    },
+    {
+      "tc": "TC-VAL-01",
+      "title": "A file that is not a photo is refused",
+      "expected": "400 with a message",
+      "actual": "400, {'detail': 'The file is not an image the service can read.', 'error': {'status': 400, 'code': 'bad_request', 'message': ",
+      "ok": true
+    },
+    {
+      "tc": "TC-VAL-02",
+      "title": "A wrong lot ID is refused",
+      "expected": "400",
+      "actual": "400",
+      "ok": true
+    },
+    {
+      "tc": "TC-RBAC-01",
+      "title": "Staff cannot run a gate check (admin only)",
+      "expected": "403",
+      "actual": "403",
+      "ok": true
+    },
+    {
+      "tc": "TC-RBAC-02",
+      "title": "Security cannot run a gate check (admin only)",
+      "expected": "403",
+      "actual": "403",
+      "ok": true
+    },
+    {
+      "tc": "TC-RBAC-03",
+      "title": "No sign-in cannot run a gate check",
+      "expected": "401",
+      "actual": "401",
+      "ok": true
+    },
+    {
+      "tc": "TC-E2E-09",
+      "title": "Admin deletes the test gate records and their photos",
+      "expected": "4 deleted, none left",
+      "actual": "200, deleted 4, left 0",
+      "ok": true
+    }
+  ]
+}

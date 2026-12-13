@@ -232,3 +232,45 @@ def test_log_has_no_token_or_plate(api, caplog):
     text = caplog.text
     assert "POST /api/passes -> 201" in text
     assert "SECRET-77" not in text and "staff-token" not in text
+
+
+# ----- Task 8 defect fixes (DEF-01, DEF-02) -----
+
+def test_review_note_up_to_2000_characters(api):
+    """FR-13: a note of up to 2,000 characters is accepted, longer is refused (was 500)."""
+    ok = api.post(f"/api/reviews/{REVIEW}/decision", json={"decision": "deny", "note": "x" * 2000}, headers=as_("security"))
+    assert ok.status_code == 200
+    too_long = api.post(f"/api/reviews/{REVIEW}/decision", json={"decision": "deny", "note": "x" * 2001}, headers=as_("security"))
+    assert too_long.status_code == 400 and "note" in too_long.json()["error"]["message"]
+
+
+def test_review_queue_is_oldest_first(api):
+    """FR-12: the queue is ordered by when the car was at the gate, oldest first (was by ID)."""
+    seen = {}
+
+    async def select(table, params):
+        seen.update(table=table, **params)
+        return []
+
+    api.store.select = select
+    assert api.get("/api/reviews", headers=as_("security")).status_code == 200
+    assert seen["table"] == "security_reviews"
+    assert seen["order"].startswith("gate_events(occurred_at).asc")
+    assert seen["final_decision"] == "is.null"
+
+
+def test_extend_pass_only_to_a_later_end(api):
+    """FR-09: a pass can be extended only to an end later than its current end."""
+    pass_id = "44444444-4444-4444-4444-444444444444"
+    start, end = times()
+    api.store.tables["visitor_passes"].append({"id": pass_id, "plate_number": "TST-9002", "valid_from": start, "valid_until": end})
+    earlier = api.patch(f"/api/passes/{pass_id}", json={"valid_until": times(0, 1)[1]}, headers=as_("security"))
+    assert earlier.status_code == 400 and "later" in earlier.json()["error"]["message"]
+    later = api.patch(f"/api/passes/{pass_id}", json={"valid_until": times(0, 6)[1]}, headers=as_("security"))
+    assert later.status_code == 200
+
+
+def test_permit_ending_before_it_starts_is_400(api):
+    """FR-06: a permit's end date must be on or after its start date."""
+    response = api.post(f"/api/vehicles/{VEHICLE}/permits", json={"permit_type": "staff", "valid_from": "2027-01-10", "valid_until": "2027-01-09"}, headers=as_("admin"))
+    assert response.status_code == 400

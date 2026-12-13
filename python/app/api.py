@@ -277,7 +277,7 @@ class Outcome(str, Enum):
 
 class Decision(Strict):
     decision: Outcome
-    note: str | None = Field(default=None, max_length=500)
+    note: str | None = Field(default=None, max_length=2000)
     corrected_plate: str | None = Field(default=None, max_length=32)
 
     @field_validator("corrected_plate")
@@ -298,7 +298,7 @@ async def list_reviews(
     _: Staff = Depends(REVIEWERS),
     db: UserDB = Depends(user_db),
 ) -> list[dict]:
-    params = {"select": REVIEW_FIELDS, "order": "id", "limit": "200"}
+    params = {"select": REVIEW_FIELDS, "order": "gate_events(occurred_at).asc,id", "limit": "200"}
     if status == "open":
         params["final_decision"] = "is.null"
     elif status == "decided":

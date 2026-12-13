@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Integrated Release v1.0.0: Testing and Deployment</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto; }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.2pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  td code { font-size: 7.6pt; }
+  pre { font-family: Consolas, monospace; font-size: 7.6pt; line-height: 1.38; background: #0f2a1f; color: #e3f1e8; padding: 3mm 3.5mm; border-radius: 2.5mm; white-space: pre-wrap; margin: 0 0 3mm; break-inside: avoid; }
+  pre .c { color: #8fc5a6; }
+  .ok { color: #17734f; font-weight: 800; } .bad { color: #b3261e; font-weight: 800; } .nr { color: #8a6d00; font-weight: 800; }
+  .tight td, .tight th { padding: 1.1mm 1.5mm; font-size: 7.8pt; }
+  .xs td, .xs th { padding: .9mm 1.3mm; font-size: 7.2pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  ul.sm li, ol.sm li { font-size: 8.8pt; margin-bottom: .6mm; }
+  .flow5 { grid-template-columns: repeat(5, 1fr); gap: 2mm; }
+  .flow5 div { font-size: 8pt; padding: 8.5mm 2.5mm 2.5mm; }
+  .flow5 b { font-size: 8.8pt; }
+  .box { display: inline-block; width: 3mm; height: 3mm; border: .3mm solid #17734f; border-radius: .6mm; text-align: center; line-height: 2.6mm; font-size: 7pt; color: #17734f; font-weight: 800; margin-right: 1mm; }
+  .box.no { border-color: #b3261e; color: #b3261e; }
+  .shot { width: 52mm; border: .3mm solid #ccc; border-radius: 2mm; float: right; margin: 0 0 2mm 4mm; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 8 · Week 13 · CLO 3, CLO 4</p>
+  <h1 class="cover-title">Integrated Release<br><span>v1.0.0</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: the web app, the gate service and the database run together end to end. This document is the test plan and results, the traceability matrix, the defect log, the deployment and recovery plan, and the release notes for the tagged release.</p>
+  <div class="plate"><div class="flag"></div><div class="num">v1.0.0</div></div>
+  <p class="plate-cap">Live: smart-campus-parking-topaz.vercel.app · Repository tag v1.0.0</p>
+  <div class="cover-points">
+    <div><b>{{UNIT_PASS}}/{{UNIT_TOTAL}}</b>automated tests</div>
+    <div><b>{{API_PASS}}/{{API_TOTAL}}</b>live API checks</div>
+    <div><b>{{E2E_PASS}}/{{E2E_TOTAL}}</b>end-to-end and security checks</div>
+    <div><b>6</b>defects logged, 2 fixed</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>13 December 2026</div>
+  </div>
+</section>
+
+<!-- 01 -->
+<h2 class="first"><span class="n">01</span>The integrated system and where to reach it</h2>
+<p class="lead">Release v1.0.0 joins the three parts built in Tasks 5–7. Every primary use case was run end to end against the live database on 13 December 2026 (section 04). Lots A and B have 50 spaces each, as in the earlier tasks.</p>
+<div class="flow flow5">
+  <div><b>Driver</b>Opens the live site (no sign-in). Free spaces per lot and the recommended lot come from the public <code>lot_availability()</code> function.</div>
+  <div><b>Gate</b>The admin's Gate tab sends the ESP32-CAM photo to the gate service: plate read, rules applied, decision saved.</div>
+  <div><b>Security</b>Unclear or flagged cars become open cases; an officer corrects the plate and allows or denies, once.</div>
+  <div><b>Staff actions</b>Passes, vehicles, permits and staff accounts go through the <code>/api</code> routes: sign-in, role and input checked on the server.</div>
+  <div><b>Database</b>Supabase PostgreSQL with row-level security on all 8 tables, a private photo bucket, and Supabase Auth.</div>
+</div>
+<table class="tight">
+  <thead><tr><th style="width:20%">Part</th><th style="width:34%">Where it runs (13 Dec 2026)</th><th>How to reach it</th></tr></thead>
+  <tbody>
+    <tr><td>Web app (React + Vite)</td><td>Vercel, built from the GitHub repository, HTTPS</td><td><b>https://smart-campus-parking-topaz.vercel.app</b> (driver view); staff sign in at <code>#/signin</code></td></tr>
+    <tr><td>Database, sign-in, photo storage</td><td>Supabase cloud project (PostgreSQL, Auth, Storage), HTTPS</td><td>Used by the web app and the gate service; not opened directly by users</td></tr>
+    <tr><td>Gate service (FastAPI)</td><td><b>Documented local environment</b>: the project laptop (Windows 11, Python 3.12), port 8000, next to the ESP32-CAM on the same Wi-Fi</td><td><code>http://localhost:8000</code> (API list at <code>/docs</code>). Set it as the "Permission check service URL" in the Gate tab's camera settings.</td></tr>
+    <tr><td>Source code and tag</td><td>GitHub (public)</td><td>https://github.com/majedahadi2004-cmyk/smart-campus-parking · tag <b>v1.0.0</b></td></tr>
+  </tbody>
+</table>
+<p class="small">Why the gate service is local: it must reach the ESP32-CAM on the local network and runs the plate reader (OpenCV, YOLO, EasyOCR) on the laptop CPU; a free cloud host cannot reach the camera. Its secret database key stays on the laptop. Section 07 gives the exact setup so it can be reproduced.</p>
+
+<!-- 02 -->
+<h2><span class="n">02</span>Test plan</h2>
+<div class="grid2">
+<div>
+<table class="tight">
+  <thead><tr><th style="width:30%">Level</th><th>What and how</th></tr></thead>
+  <tbody>
+    <tr><td>Unit</td><td>Decision rules, plate matching, photo reading, photo retention. <code>pytest</code>, no network.</td></tr>
+    <tr><td>Integration</td><td>(a) Every API route with a fake database (pytest). (b) <code>tools/api_demo.py</code>: 23 calls to the running service and the <b>live</b> database as the three test accounts.</td></tr>
+    <tr><td>End to end</td><td><code>tools/e2e_check.py</code>: real photos through the gate check, the review decided by security, activity read by admin, records deleted, all on the live database.</td></tr>
+    <tr><td>Security</td><td>Sign-in (401), role (403), row-level security from each role and from an anonymous visitor, private photo storage, invalid input (400), no tokens or plates in the log.</td></tr>
+    <tr><td>User acceptance</td><td>The student runs the screens as each role (section 04.4).</td></tr>
+  </tbody>
+</table>
+</div>
+<div>
+<ul class="sm">
+  <li><b>Environment:</b> gate service on the laptop with the plate reader on; live Supabase project; web app on Vercel and on <code>localhost:3000</code>.</li>
+  <li><b>Test data:</b> made-up plates starting <code>TST-</code>; three synthetic accounts (test.admin, test.staff, test.security); 37 synthetic plate photos (<code>python/tests/images</code>). No real people or plates.</li>
+  <li><b>Entry:</b> the service's <code>/health</code> reports the database and plate reader ready.</li>
+  <li><b>Exit (release rule):</b> all automated tests pass; every failed live check has a defect ID with severity and workaround; no open defect breaks a primary use case or exposes data.</li>
+  <li><b>Clean-up:</b> the end-to-end run deletes the gate records it makes (it tests FR-17 at the same time).</li>
+</ul>
+<pre><span class="c"># reproduce (from python/, service running on port 8000)</span>
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python tools\api_demo.py
+.venv\Scripts\python tools\e2e_check.py</pre>
+</div>
+</div>
+
+<!-- 03 -->
+<h2><span class="n">03</span>Results at a glance</h2>
+<table class="tight">
+  <thead><tr><th style="width:26%">Run (13 Dec 2026)</th><th style="width:14%">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Automated tests (pytest)</td><td><span class="ok">{{UNIT_PASS}} / {{UNIT_TOTAL}} pass</span></td><td>75 before this task; 4 added for the defects and requirements found in this task (DEF-01, DEF-02, FR-06, FR-09).</td></tr>
+    <tr><td>Live API checks (api_demo.py)</td><td><span class="ok">{{API_PASS}} / {{API_TOTAL}} pass</span></td><td>Same checks as Task 7, rerun on this release.</td></tr>
+    <tr><td>End-to-end and security (e2e_check.py)</td><td><span class="bad">{{E2E_PASS}} / {{E2E_TOTAL}} pass</span></td><td>First run 16 / 20: two failures were in the test script (wrong field names, fixed), two were real defects (DEF-01, DEF-02, fixed and retested). The remaining failure is DEF-03. Every gate check also took longer than NFR-01 allows (DEF-04).</td></tr>
+    <tr><td>User acceptance (by hand)</td><td>6 pass, 3 not run</td><td>See 04.4. Not run: password-reset email, Activity filters, Gate tab capture from the screen.</td></tr>
+    <tr><td>Web build (<code>npm run build</code>)</td><td><span class="ok">pass</span></td><td>No automated front-end tests exist (limitation L-03).</td></tr>
+  </tbody>
+</table>
+<p class="small">In total {{ALL_PASS}} of {{ALL_TOTAL}} automated and live checks passed. This is not complete testing: section 06 lists what was not tested.</p>
+
+<!-- 04 -->
+<h2 class="page"><span class="n">04</span>Test records</h2>
+<h3>04.1 End-to-end, security, validation and access control (live database)</h3>
+<p class="small">Run by <code>tools/e2e_check.py</code> on {{RUN_DATE}}; the actual results below are copied from its output file (<code>e2e_results.json</code>). Times include the round trips to the Supabase server.</p>
+<table class="xs">
+  <thead><tr><th style="width:15%">Test case</th><th style="width:20%">Steps</th><th style="width:17%">Expected</th><th style="width:26%">Actual</th><th style="width:6%">Result</th><th style="width:8%">Req.</th><th style="width:8%">Defect</th></tr></thead>
+  <tbody>
+{{E2E_ROWS}}
+  </tbody>
+</table>
+
+<h3>04.2 Live API checks (integration, live database)</h3>
+<p class="small">Run by <code>tools/api_demo.py</code> as the three test accounts; expected and actual HTTP status.</p>
+<table class="xs">
+  <thead><tr><th style="width:8%">ID</th><th style="width:24%">Check</th><th style="width:9%">Who</th><th>Request</th><th style="width:7%">Exp.</th><th style="width:7%">Got</th><th style="width:7%">Result</th></tr></thead>
+  <tbody>
+{{API_ROWS}}
+  </tbody>
+</table>
+
+<h3>04.3 Automated tests (unit and integration with a fake database)</h3>
+<table class="tight">
+  <thead><tr><th style="width:20%">File</th><th style="width:18%">Level</th><th>Covers</th><th style="width:10%">Pass</th></tr></thead>
+  <tbody>
+{{UNIT_SUMMARY}}
+  </tbody>
+</table>
+<p class="small">The name of every test is listed in the appendix; the raw result file is <code>unit_results.xml</code>.</p>
+
+<h3>04.4 User acceptance tests (by hand)</h3>
+<img class="shot" src="shots/live_driver_view.jpg" alt="Live driver view on 13 December 2026 showing Lot A recommended with 27 of 50 spaces free and Lot B with 9 free">
+<table class="xs">
+  <thead><tr><th style="width:9%">ID</th><th style="width:32%">Steps</th><th style="width:22%">Expected</th><th style="width:22%">Actual</th><th style="width:7%">Result</th><th>Req.</th></tr></thead>
+  <tbody>
+    <tr><td>UAT-01</td><td>13 Dec: open the live site on a phone-sized window, no sign-in.</td><td>Recommended lot and free spaces per lot</td><td>"Go to Lot A", 27 of 50 free; Lot B 9 free (matches the database: 23 and 41 taken)</td><td><span class="ok">PASS</span></td><td>FR-15</td></tr>
+    <tr><td>UAT-02</td><td>13 Dec: signed out, type the staff link <code>#/staff</code> on the live site.</td><td>Sign-in page, no staff data</td><td>Sign-in page shown</td><td><span class="ok">PASS</span></td><td>FR-01, FR-02</td></tr>
+    <tr><td>UAT-03</td><td>Sign in as test.staff, create a visitor pass.</td><td>Pass saved and listed</td><td>Saved and listed</td><td><span class="ok">PASS</span></td><td>FR-08</td></tr>
+    <tr><td>UAT-04</td><td>As test.staff, look at the tabs.</td><td>No Permits or Staff tab</td><td>Only Overview and Visitor passes</td><td><span class="ok">PASS</span></td><td>FR-02</td></tr>
+    <tr><td>UAT-05</td><td>Sign in as test.security, deny a waiting case, open Visitor passes.</td><td>Case leaves the queue; staff's pass visible</td><td>As expected</td><td><span class="ok">PASS</span></td><td>FR-12, FR-13</td></tr>
+    <tr><td>UAT-06</td><td>Sign in as test.admin, add a vehicle and permit, cancel it; try to change own Staff row.</td><td>Saved; cancelled permit stays visible; own row locked</td><td>As expected</td><td><span class="ok">PASS</span></td><td>FR-04 to FR-07</td></tr>
+    <tr><td>UAT-07</td><td>Request a password reset email and set a new password.</td><td>Email arrives; new password works</td><td>Not run: needs a real mailbox</td><td><span class="nr">NOT RUN</span></td><td>FR-03</td></tr>
+    <tr><td>UAT-08</td><td>Admin Activity tab: filter by decision and period.</td><td>Counts match the database</td><td>Last checked 13 Nov (matched); not re-run for this release</td><td><span class="nr">NOT RUN</span></td><td>FR-14</td></tr>
+    <tr><td>UAT-09</td><td>Gate tab: Capture and check with the ESP32-CAM.</td><td>Result card with decision and reason</td><td>Last checked 17 Nov with the laptop webcam; in this release the same route was tested through the API (TC-E2E-02 to 04)</td><td><span class="nr">NOT RUN</span></td><td>FR-10</td></tr>
+  </tbody>
+</table>
+<p class="small">UAT-01 and UAT-02 were run on 13 Dec 2026 in the browser. UAT-03 to UAT-06 were run by the student on 8 Dec 2026 and recorded in the Task 7 screencast; the web app has not changed since then (last front-end change: 8 Dec, 17:46, before the recording), so the result applies to this release.</p>
+
+<!-- 05 -->
+<h2 class="page"><span class="n">05</span>Requirements traceability matrix</h2>
+<p class="small">Requirement and use-case IDs are those of the Task 3 requirements (FR-01 to FR-18, NFR-01 and NFR-02); screen numbers as in Task 3. Outcome is for release v1.0.0.</p>
+<p class="small">Example chain, as in the brief: <b>FR-08</b> Issue visitor pass → <b>UC-06</b> → <b>API-03</b>: sign in as test.staff, POST /api/passes with a test plate and a 2-hour window; expected 201 and the pass in the list with the staff member as host → <b>PASS</b>.</p>
+<table class="xs">
+  <thead><tr><th style="width:7%">Req.</th><th style="width:25%">Requirement (short)</th><th style="width:9%">Use case</th><th style="width:7%">Screen</th><th>Test cases</th><th style="width:11%">Outcome</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>Staff sign in; wrong details or inactive profile refused</td><td>UC-01</td><td>S1</td><td>test_missing_token_is_401, test_bad_token_is_401, test_no_sign_in_is_401 (3 cases), test_wrong_role_is_403 (inactive account), API-07/08, TC-RBAC-03, UAT-02, UAT-03</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-02</td><td>Each role sees only its screens; refused links go elsewhere</td><td>UC-01, UC-03</td><td>S2</td><td>test_wrong_role_is_403 (7 cases), test_non_admin_is_403, API-11/16/19/21, TC-RBAC-01/02, TC-SEC-03/04/05, UAT-02, UAT-04</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-03</td><td>Password reset by email (≥ 8 characters, twice)</td><td>UC-01</td><td>S1</td><td>UAT-07</td><td><span class="nr">NOT TESTED</span></td></tr>
+    <tr><td>FR-04</td><td>Admin manages staff; never turns off own access</td><td>UC-12</td><td>S11</td><td>test_admin_cannot_change_own_access, API-21/22/23, UAT-06</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-05</td><td>Register vehicle; plate normalised; no duplicates</td><td>UC-04</td><td>S10</td><td>test_admin_adds_vehicle_and_permit, test_duplicate_vehicle_is_409, test_normalize_plate, API-12/13, TC-E2E-02b</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-06</td><td>Permit type student/faculty/staff; end ≥ start</td><td>UC-05</td><td>S10</td><td>test_permit_with_unknown_type_is_400, test_permit_ending_before_it_starts_is_400, API-14/15</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-07</td><td>Suspend, reactivate, cancel; cancelled stays</td><td>UC-05</td><td>S10</td><td>test_cancelled_permit_stays_cancelled, API-16/17/18, UAT-06</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-08</td><td>Visitor pass; end &gt; start; host recorded</td><td>UC-06</td><td>S9</td><td>test_create_pass_is_201_and_saved, test_bad_pass_is_400 (5 cases), test_pass_ending_before_it_starts_is_400, test_second_current_pass_is_409, API-03 to 07, API-09, UAT-03</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-09</td><td>Extend only to a later end</td><td>UC-07</td><td>S9</td><td>test_extend_pass_only_to_a_later_end, API-10</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-10</td><td>Photo in → allow/deny/review/inspect with reason</td><td>UC-08</td><td>S4, S5</td><td>test_reads_synthetic_photos, test_not_an_image_is_rejected, TC-E2E-02/03/04, TC-VAL-01/02, UAT-09</td><td><span class="ok">PASS</span> (DEF-03)</td></tr>
+    <tr><td>FR-11</td><td>Decision rules in order</td><td>UC-08</td><td>S5</td><td>test_rules.py (24 tests), TC-E2E-02b/03/04</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-12</td><td>Open cases oldest first with photo, read, reason</td><td>UC-09</td><td>S6</td><td>test_review_queue_is_oldest_first, TC-E2E-05, UAT-05</td><td><span class="ok">PASS</span> after DEF-02 fix</td></tr>
+    <tr><td>FR-13</td><td>Correct plate (≤ 32), note (≤ 2,000), decide once</td><td>UC-09</td><td>S7</td><td>test_security_decides_review_once, test_review_note_up_to_2000_characters, TC-E2E-06/07, API-19/20, UAT-05</td><td><span class="ok">PASS</span> after DEF-01 fix</td></tr>
+    <tr><td>FR-14</td><td>Save every decision; admin filters by decision and period</td><td>UC-08, UC-10</td><td>S8</td><td>TC-E2E-08 (saved), TC-SEC-03, UAT-08 (filters)</td><td><span class="ok">PASS</span> saving; filters not re-run</td></tr>
+    <tr><td>FR-15</td><td>Driver: free spaces and recommended lot, no sign-in</td><td>UC-02, UC-03</td><td>S3</td><td>TC-E2E-01, UAT-01</td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-16</td><td>Lot counts from entry/exit sensors</td><td>UC-02, UC-03</td><td>–</td><td>none: sensors not built yet (hardware phase)</td><td><span class="nr">NOT BUILT</span></td></tr>
+    <tr><td>FR-17</td><td>Admin deletes test gate records and photos</td><td>UC-11</td><td>S6, S7</td><td>TC-E2E-09</td><td><span class="ok">PASS</span> (confirm dialog not re-run)</td></tr>
+    <tr><td>FR-18</td><td>Review photos private; no allow/deny photos kept</td><td>UC-08, UC-09</td><td>S6, S7</td><td>TC-SEC-01, TC-SEC-02</td><td><span class="ok">PASS</span> (10-minute link not timed)</td></tr>
+    <tr><td>NFR-01</td><td>Gate decision in under 3 s</td><td>UC-08</td><td>S5</td><td>TC-E2E-02/02b/03/04 timings</td><td><span class="bad">FAIL</span> DEF-04</td></tr>
+    <tr><td>NFR-02</td><td>Review photos deleted after the decision or 30 days</td><td>UC-08, UC-09, UC-11</td><td>–</td><td>test_retention.py (8 tests)</td><td><span class="ok">PASS</span> (unit level)</td></tr>
+  </tbody>
+</table>
+
+
+<!-- 06 -->
+<h2><span class="n">06</span>Defects, known issues and limitations</h2>
+<table class="tight">
+  <thead><tr><th style="width:8%">ID</th><th style="width:30%">Defect (found by)</th><th style="width:10%">Severity</th><th style="width:12%">Status</th><th>Workaround / fix</th></tr></thead>
+  <tbody>
+    <tr><td>DEF-01</td><td>The review decision API refused notes over 500 characters; FR-13, the screen and the database allow 2,000 (TC-E2E-06 first run).</td><td>Minor</td><td>Fixed, retested</td><td>Limit set to 2,000 in <code>api.py</code>; regression test added; TC-E2E-06 passes with a 1,535-character note.</td></tr>
+    <tr><td>DEF-02</td><td><code>GET /api/reviews</code> listed open cases by ID, not oldest first (FR-12). The web screen was already correct (code review during TC-E2E-05).</td><td>Minor</td><td>Fixed, retested</td><td>Ordered by the gate event's time; regression test added; TC-E2E-05 checks the order.</td></tr>
+    <tr><td>DEF-03</td><td>A clean synthetic photo of TST-1274 is read correctly but at 60% confidence, so the car goes to review instead of allow (TC-E2E-02).</td><td>Minor</td><td>Open</td><td>Safe failure: the officer allows it in Reviews. Fix: test and tune on real photos and plates; consider a lower threshold only with evidence.</td></tr>
+    <tr><td>DEF-04</td><td>Gate check takes 4.1–4.4 s, over the 3 s of NFR-01. Reading the plate takes about 0.3–0.5 s; the rest is about 10 database round trips of about 0.35 s each to the Supabase server (measured).</td><td>Major (NFR)</td><td>Open</td><td>No workaround on this setup. Fix: one database function per check (one round trip), and host the service and database in nearby regions.</td></tr>
+    <tr><td>DEF-05</td><td>The Task 7 API document uses older use-case numbers (from the first deliverables file) than Task 3; this document uses Task 3's.</td><td>Trivial (docs)</td><td>Open</td><td>Read UC numbers in Task 7 with this mapping: its UC-08 = UC-06/07, UC-04 = UC-04/05, UC-06 = UC-09, UC-10 = UC-12.</td></tr>
+    <tr><td>DEF-06</td><td>Supabase's leaked-password protection is off (flagged by the Supabase security advisor).</td><td>Minor (security)</td><td>Open</td><td>Accounts are created by the admin only (no sign-up); use long passwords. Turn it on in Authentication settings if the plan allows.</td></tr>
+  </tbody>
+</table>
+<h3>Limitations (not defects, but not covered by this release)</h3>
+<ul class="sm">
+  <li><b>L-01 Sensors not built.</b> FR-16 (counts from entry/exit sensors), the barrier servo and the spaces display are the hardware phase; lot counts are the values stored in the database. The model board is designed (<code>hardware/model/</code>) but not built.</li>
+  <li><b>L-02 Synthetic photos only.</b> Plate reading is tested on 37 generated photos, not on real cars or real plates.</li>
+  <li><b>L-03 No automated front-end tests.</b> Screens are checked by hand (04.4) and by the build; a change to the web app needs the UAT steps run again.</li>
+  <li><b>L-04 Gate service is local.</b> The Gate tab works only on the laptop running the service (or with its URL set in Camera settings on the same network).</li>
+  <li><b>L-05 Restore not rehearsed.</b> The backup was taken and checked (section 07); restoring into a fresh project has not been tried.</li>
+  <li><b>L-06 One tester.</b> Acceptance tests were run by the student only; no outside users have tried this release.</li>
+  <li><b>L-07 Not tested:</b> FR-03 password reset email, the Activity filters (re-run), the delete confirmation dialog, the 10-minute expiry of photo links, and load (many cars at once).</li>
+</ul>
+
+<!-- 07 -->
+<h2 class="page"><span class="n">07</span>Deployment, safe configuration and recovery</h2>
+<h3>Setup (reproducible)</h3>
+<div class="grid2">
+<pre><span class="c"># web app (Vercel builds this on every push to main)</span>
+cd app
+npm install
+npm run build            <span class="c"># output in app/dist</span>
+<span class="c"># settings on Vercel and in app/.env.local:</span>
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_PUBLISHABLE_KEY=...   <span class="c"># public by design</span></pre>
+<pre><span class="c"># gate service on the laptop (Windows, Python 3.12)</span>
+cd python
+uv venv .venv --python 3.12
+.venv\Scripts\python -m pip install -r requirements.txt -r requirements-vision.txt
+copy .env.example .env       <span class="c"># fill in URL and secret key</span>
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+<span class="c"># database: run the SQL files in the order in database/README.md</span></pre>
+</div>
+<h3>Safe configuration</h3>
+<ul class="sm">
+  <li>Secrets live only in <code>python/.env</code>, <code>app/.env.local</code> and <code>hardware/gate_camera/wifi_secrets.h</code>; all three are in <code>.gitignore</code> and the repository holds only <code>.example</code> files (checked with <code>git ls-files</code> before tagging).</li>
+  <li>The browser only ever has the publishable key; the secret key is used only by the gate service on the laptop.</li>
+  <li>Row-level security is on for all 8 tables; the <code>/api</code> routes send the user's own token, so the database checks the role a second time (TC-SEC-03 to 05).</li>
+  <li>No public sign-up; accounts are created by the admin. Inactive profiles are refused (401/403).</li>
+  <li>Review photos: private bucket, re-encoded without metadata, deleted after the decision or 30 days; allow/deny photos are never kept.</li>
+  <li>The service allows browser calls only from <code>localhost:3000</code>, <code>127.0.0.1:3000</code> and the Vercel site (CORS). Its request log has no tokens or plates (tested).</li>
+  <li>HTTPS for the web app and Supabase. Test data is synthetic (<code>TST-</code> plates, test accounts).</li>
+</ul>
+<h3>Backup and recovery</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:22%"><b>Structure and rules</b></td><td>In Git: <code>database/schema.sql</code>, <code>security.sql</code>, the function files and every migration, in order (database/README.md).</td></tr>
+    <tr><td><b>Data</b></td><td><code>python/tools/backup_data.py</code> exports all 8 tables to <code>python/backups/&lt;date-time&gt;/</code> with row counts and checksums. Run on 13 Dec 2026 before tagging: 434 rows, every table complete, files read back with the same counts.</td></tr>
+    <tr><td><b>When and where</b></td><td>Before every release and every migration. Keep the last three on the laptop and one copy offline (USB). Backups hold real data, so they are never committed (the folder is in <code>.gitignore</code>) and old ones are deleted.</td></tr>
+    <tr><td><b>Not backed up</b></td><td>Login accounts (Supabase Auth): test accounts are recreated with <code>tools/seed_test_accounts.py</code>, real staff are invited again. Review photos: temporary by design.</td></tr>
+    <tr><td><b>Restore</b></td><td>1) New Supabase project. 2) Run the SQL files in the database/README.md order. 3) Recreate accounts. 4) Import the JSON files table by table (lots, profiles, vehicles, permits, passes, sensor events, gate events, reviews). 5) Put the new URL and keys in <code>app/.env.local</code>, <code>python/.env</code> and Vercel; redeploy. Target: back within about an hour, losing at most what changed since the last backup (estimate, not rehearsed: L-05).</td></tr>
+  </tbody>
+</table>
+
+<!-- 08 -->
+<h2 class="page"><span class="n">08</span>Release v1.0.0</h2>
+<div class="grid2">
+<div>
+<h3>Release notes</h3>
+<ul class="sm">
+  <li><b>Integrated:</b> driver view, gate check, security review, activity, visitor passes, permits and staff accounts, all on the live database with role checks on the server and in the database.</li>
+  <li><b>Fixed:</b> DEF-01 (review notes up to 2,000 characters through the API) and DEF-02 (API review queue oldest first).</li>
+  <li><b>Added:</b> <code>tools/e2e_check.py</code> (end-to-end and security checks), <code>tools/backup_data.py</code> (data backup), 4 automated tests ({{UNIT_TOTAL}} in all).</li>
+  <li><b>Docs:</b> this document; the hardware model plan (<code>hardware/model/</code>, not built).</li>
+  <li><b>Unchanged:</b> the web app (same build as the Task 7 screencast); the database structure. Lots stay at 50 spaces each.</li>
+  <li><b>Known issues:</b> DEF-03 to DEF-06 and L-01 to L-07 (section 06).</li>
+</ul>
+<h3>Rollback and redeployment</h3>
+<ul class="sm">
+  <li><b>Web app:</b> in Vercel, open Deployments, choose the last good deployment and promote it (instant rollback). Or revert the commit on GitHub; Vercel rebuilds.</li>
+  <li><b>Gate service:</b> <code>git checkout v1.0.0</code> (or an older tag), reinstall the requirements if they changed, restart uvicorn.</li>
+  <li><b>Database:</b> migrations only move forward; undo one by running its opposite script (e.g. <code>demo_lot_capacity.sql</code> after <code>model_lot_capacity.sql</code>), or restore the last backup into a new project (section 07).</li>
+  <li><b>From scratch:</b> clone the tag, follow the setup in section 07, restore the data.</li>
+</ul>
+</div>
+<div>
+<h3>Release checklist</h3>
+<ul class="sm" style="list-style:none;padding-left:0">
+  <li><span class="box">✓</span>All automated tests pass ({{UNIT_PASS}}/{{UNIT_TOTAL}})</li>
+  <li><span class="box">✓</span>Live API checks pass ({{API_PASS}}/{{API_TOTAL}})</li>
+  <li><span class="box">✓</span>End-to-end run; every failure has a defect ID ({{E2E_PASS}}/{{E2E_TOTAL}})</li>
+  <li><span class="box">✓</span>Web app builds; live site shows the right counts (UAT-01)</li>
+  <li><span class="box">✓</span>No secrets in Git (<code>git ls-files</code> checked)</li>
+  <li><span class="box">✓</span>Data backup taken and checked</li>
+  <li><span class="box">✓</span>Migrations and change log up to date (database/README.md, README.md)</li>
+  <li><span class="box">✓</span>Test data cleaned up (TC-E2E-09)</li>
+  <li><span class="box">✓</span>Release committed and tagged <b>v1.0.0</b></li>
+  <li><span class="box no">✗</span>Leaked-password protection on (DEF-06)</li>
+  <li><span class="box no">✗</span>Gate decision under 3 s (DEF-04)</li>
+</ul>
+<h3>Demo (end to end, failing validation, access control)</h3>
+<ol class="sm">
+  <li>Live site on a phone: driver view, Lot A recommended.</li>
+  <li>Start the service; run <code>e2e_check.py</code>: allow, deny and review from photos, the review decided by security, records deleted.</li>
+  <li>Web app as test.admin: Activity shows the decisions; Gate tab result card.</li>
+  <li><b>Failing validation:</b> Visitor passes, end before start → error; e2e output: not-a-photo and bad lot ID → 400.</li>
+  <li><b>Access control:</b> sign in as test.staff: no Permits or Staff tab; typing <code>#/permits</code> goes back to Overview; e2e output: staff and security get 403 on the gate check, no sign-in gets 401.</li>
+</ol>
+</div>
+</div>
+
+<!-- 09 -->
+<h2><span class="n">09</span>Team, sources and AI use</h2>
+<table>
+  <thead><tr><th style="width:30%">Team member</th><th>Contribution</th></tr></thead>
+  <tbody><tr><td><strong>Majed Abdelhadi</strong><br>12234947</td><td>Sole member: decided the release scope and the release rule (no open defect may break a primary use case or expose data), chose to keep 50 spaces per lot for the course tasks, approved fixing DEF-01 and DEF-02, ran the acceptance tests and the demo, and reviewed this document.</td></tr></tbody>
+</table>
+<div class="refs">
+<p>pytest. (2026). <em>pytest documentation.</em> https://docs.pytest.org</p>
+<p>Supabase. (2026). <em>Row level security, Storage access control, database backups.</em> https://supabase.com/docs</p>
+<p>Vercel. (2026). <em>Deployments and instant rollback.</em> https://vercel.com/docs</p>
+<p>OWASP. (2023). <em>API Security Top 10.</em> https://owasp.org/API-Security/</p>
+<p>IEEE. (2008). <em>IEEE 829 Standard for Software Test Documentation</em> (test plan and test record layout).</p>
+<p>Libraries (licences): React, Vite, supabase-js (MIT); FastAPI, pydantic, pytest (MIT); httpx, uvicorn (BSD-3); OpenCV, EasyOCR (Apache-2.0); PyTorch (BSD-3); Ultralytics and the YOLO plate model morsetechlab/yolov11-license-plate-detection (AGPL-3.0); onnxruntime (MIT).</p>
+</div>
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the business rules and the choices in this task (the release scope and release rule, keeping 50 spaces per lot, which defects to fix, the acceptance tests) are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code (the two fixes, the new tests, the end-to-end and backup scripts), ran the tests and the live checks, measured the response times, and laid out this document. The student directed and reviewed every change, tested the app and is responsible for the content.</div>
+
+<!-- appendix -->
+<h2 class="page"><span class="n">A</span>Appendix: every automated test in this release</h2>
+{{UNIT_LIST}}
+
+</body>
+</html>
