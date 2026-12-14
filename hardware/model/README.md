@@ -22,7 +22,7 @@ Check the 100 mm scale bar (sheet 1) with a ruler after printing.
 
 ## Building the board
 
-**Laser-cut version (14 Dec 2026):** `laser/` has cutting files for a laser-cut shop, in double-wall corrugated cardboard about 6.5 mm: top plate and bottom plate (400 x 330 mm each) and a parts sheet (walls, 3 slot-together posts, camera post, LCD stand, barrier arm), as SVG and DXF, plus `laser_cut_drawing.pdf` for the shop. Regenerate with `python laser/make_laser_files.py`, then print the HTML to PDF with Edge. The top plate has the layout engraved, 12 mm push-fit holes for the 9 bullet lights and 6 mm wire holes, so the paper template is not needed with this version.
+**Laser-cut version (14 Dec 2026):** `laser/` has cutting files for a laser-cut shop, in double-wall corrugated cardboard about 6.5 mm: top plate and bottom plate (400 x 330 mm each) and a parts sheet (walls, 3 slot-together posts, camera post, LCD stand, barrier arm), as DXF, plus `laser_cut_drawing.pdf` for the shop. (The generator script is in git history, commit be4c488, if the thickness changes.) The top plate has the layout engraved, 12 mm push-fit holes for the 9 bullet lights and 6 mm wire holes, so the paper template is not needed with this version.
 
 Paper version:
 
