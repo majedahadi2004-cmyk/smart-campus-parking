@@ -17,7 +17,7 @@
 
 const int PIXEL_PIN = 13;
 const int PIXEL_COUNT = 9;                       // 0-3 = A4..A1, 4 = gate light, 5-8 = B1..B4
-#define PIXEL_ORDER NEO_GRB                      // WS2812B: GRB. Some WS2811 strings: NEO_RGB
+#define PIXEL_ORDER NEO_RGB                      // our WS2811 bullet string is RGB (found in test 3, 14 Dec)
 
 Adafruit_NeoPixel strip(PIXEL_COUNT, PIXEL_PIN, PIXEL_ORDER + NEO_KHZ800);
 const char* LABEL[] = {"A4", "A3", "A2", "A1", "gate", "B1", "B2", "B3", "B4"};

@@ -27,7 +27,7 @@ const int ENTRY_PIN = 1, EXIT_PIN = 2, SERVO_PIN = 12, PIXEL_PIN = 13, SDA_PIN =
 const int GATE_PIXEL = 4;
 
 // ---- settings to adjust after tests 3-5 ----
-#define PIXEL_ORDER NEO_GRB          // NEO_RGB if test 3 showed swapped colours
+#define PIXEL_ORDER NEO_RGB          // our bullet string is RGB (test 3, 14 Dec)
 const uint8_t LCD_ADDR = 0x27;       // the address test 5 found (0x27 or 0x3F)
 const int DOWN_ANGLE = 0, UP_ANGLE = 90;   // the angles from test 4
 const unsigned long STEADY_MS = 1000;
