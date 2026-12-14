@@ -89,9 +89,9 @@
 <line x1="148.00" y1="202.00" x2="148.00" y2="226.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
 <circle cx="128.00" cy="214.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
 <text x="148.00" y="232.00" font-size="2.8" text-anchor="middle" fill="#000">CAM post</text>
-<polygon points="20.00,80.00 110.00,80.00 110.00,84.00 20.00,84.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
-<line x1="27.00" y1="84.00" x2="27.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
-<line x1="103.00" y1="84.00" x2="103.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<polygon points="20.00,80.00 110.00,80.00 110.00,86.50 20.00,86.50" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="27.00" y1="86.50" x2="27.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="103.00" y1="86.50" x2="103.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
 <circle cx="65.00" cy="95.00" r="4.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
 <text x="65.00" y="75.00" font-size="3.2" text-anchor="middle" fill="#000">LCD stand</text>
 <text x="275.00" y="168.00" font-size="6" text-anchor="middle" fill="#000">AISLE</text>

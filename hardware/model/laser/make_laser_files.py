@@ -1,4 +1,4 @@
-"""Laser-cut files for the model board, corrugated cardboard (about 4 mm).
+"""Laser-cut files for the model board, double-wall corrugated cardboard (about 6.5 mm).
 
 Run with any Python 3: python make_laser_files.py
 Writes, next to this script:
@@ -13,7 +13,7 @@ through), black ENGRAVE (text, light). Layout and positions match make_template.
 from pathlib import Path
 
 HERE = Path(__file__).parent
-T = 4.0                                   # cardboard thickness (slot width); shop: set to the real thickness
+T = 6.5                                   # double-wall cardboard thickness (slot width); shop: set to the real thickness
 W, H = 400, 330                           # plates
 WALL_H = 35                               # gap between the plates
 PIX_R, WIRE_R, LCD_R = 6.0, 3.0, 4.0      # 12 mm bullet pixels push-fit, 6 mm wire holes, 8 mm LCD bundle
@@ -202,13 +202,13 @@ notes = f"""
 <h1>Smart Campus Parking — laser-cut model board</h1>
 <p class=s>Student project model (university senior project). 3 files, all in millimetres, scale 1:1.</p>
 <table>
-<tr><th>Material</th><td>Corrugated cardboard, about {T:.0f} mm thick (double-wall is better than single-wall).</td></tr>
+<tr><th>Material</th><td><b>Double-wall corrugated cardboard (BC flute), about {T} mm thick.</b> The slots and the short walls are drawn for {T} mm; if the cardboard is thicker or thinner, change them to match (see Slots).</td></tr>
 <tr><th>Files</th><td><b>top_plate</b> 400 × 330 mm · <b>bottom_plate</b> 400 × 330 mm · <b>parts_sheet</b> {PW_} × {PH_} mm.
 Each comes as SVG and DXF (same content). Quantity: 1 of each.</td></tr>
 <tr><th>Colours / layers</th><td><span style="color:#f00">■ Red = CUT</span> (cut through) ·
 <span style="color:#00f">■ Blue = SCORE</span> (light line on the surface, do not cut through) ·
 ■ Black = ENGRAVE (text, light). If engraving text is a problem, skip the black text.</td></tr>
-<tr><th>Slots</th><td>The slot-together posts on the parts sheet have {T:.0f} mm slots. <b>Please set the slot width to the real
+<tr><th>Slots</th><td>The slot-together posts on the parts sheet have {T} mm slots. <b>Please set the slot width to the real
 thickness of the cardboard</b> (same for the short walls: they are {H:.0f} − 2 × thickness long).</td></tr>
 <tr><th>Holes</th><td>{count(top, "circle", r=PIX_R)} × 12 mm (light bullets push in, keep them snug) ·
 {count(top, "circle", r=WIRE_R)} × 6 mm (wires) · 1 × 8 mm (display wires) on the top plate.
