@@ -22,6 +22,10 @@ Check the 100 mm scale bar (sheet 1) with a ruler after printing.
 
 ## Building the board
 
+**Laser-cut version (14 Dec 2026):** `laser/` has cutting files for a laser-cut shop, in corrugated cardboard about 4 mm: top plate and bottom plate (400 x 330 mm each) and a parts sheet (walls, 3 slot-together posts, camera post, LCD stand, barrier arm), as SVG and DXF, plus `laser_cut_drawing.pdf` for the shop. Regenerate with `python laser/make_laser_files.py`, then print the HTML to PDF with Edge. The top plate has the layout engraved, 12 mm push-fit holes for the 9 bullet lights and 6 mm wire holes, so the paper template is not needed with this version.
+
+Paper version:
+
 1. Print `template_2xA4.pdf` at 100% and check the scale bar. Cut the pieces out along the dashed lines.
 2. Top layer: glue each piece onto the cardboard at its "glue at" position (sheet 2 shows the layout). Draw the aisle between the lots.
 3. Head walls: strips of cardboard 12 mm wide and about 20 mm high along the two head-wall areas.

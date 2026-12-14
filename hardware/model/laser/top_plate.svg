@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400mm" height="330mm" viewBox="0 0 400 330" font-family="Arial, sans-serif">
+<polygon points="0.00,0.00 400.00,0.00 400.00,330.00 0.00,330.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<polygon points="160.00,10.00 390.00,10.00 390.00,110.00 160.00,110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="160.00" y1="22.00" x2="390.00" y2="22.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="165.00" y1="22.00" x2="165.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="220.00" y1="22.00" x2="220.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="275.00" y1="22.00" x2="275.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="330.00" y1="22.00" x2="330.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="385.00" y1="22.00" x2="385.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<polygon points="171.50,13.00 185.50,13.00 185.50,19.00 171.50,19.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="191.50" cy="16.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="205.50" cy="16.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="173.00" y1="30.00" x2="212.00" y2="30.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="192.50" y="96.00" font-size="12" text-anchor="middle" fill="#000">A1</text>
+<polygon points="226.50,13.00 240.50,13.00 240.50,19.00 226.50,19.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="246.50" cy="16.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="260.50" cy="16.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="228.00" y1="30.00" x2="267.00" y2="30.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="247.50" y="96.00" font-size="12" text-anchor="middle" fill="#000">A2</text>
+<polygon points="281.50,13.00 295.50,13.00 295.50,19.00 281.50,19.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="301.50" cy="16.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="315.50" cy="16.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="283.00" y1="30.00" x2="322.00" y2="30.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="302.50" y="96.00" font-size="12" text-anchor="middle" fill="#000">A3</text>
+<polygon points="336.50,13.00 350.50,13.00 350.50,19.00 336.50,19.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="356.50" cy="16.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="370.50" cy="16.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="338.00" y1="30.00" x2="377.00" y2="30.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="357.50" y="96.00" font-size="12" text-anchor="middle" fill="#000">A4</text>
+<text x="388.00" y="116.00" font-size="4.5" text-anchor="end" fill="#000">LOT A</text>
+<polygon points="160.00,220.00 390.00,220.00 390.00,320.00 160.00,320.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="160.00" y1="308.00" x2="390.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="165.00" y1="220.00" x2="165.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="220.00" y1="220.00" x2="220.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="275.00" y1="220.00" x2="275.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="330.00" y1="220.00" x2="330.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="385.00" y1="220.00" x2="385.00" y2="308.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<polygon points="171.50,311.00 185.50,311.00 185.50,317.00 171.50,317.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="191.50" cy="314.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="205.50" cy="314.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="173.00" y1="300.00" x2="212.00" y2="300.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="192.50" y="250.00" font-size="12" text-anchor="middle" fill="#000">B1</text>
+<polygon points="226.50,311.00 240.50,311.00 240.50,317.00 226.50,317.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="246.50" cy="314.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="260.50" cy="314.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="228.00" y1="300.00" x2="267.00" y2="300.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="247.50" y="250.00" font-size="12" text-anchor="middle" fill="#000">B2</text>
+<polygon points="281.50,311.00 295.50,311.00 295.50,317.00 281.50,317.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="301.50" cy="314.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="315.50" cy="314.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="283.00" y1="300.00" x2="322.00" y2="300.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="302.50" y="250.00" font-size="12" text-anchor="middle" fill="#000">B3</text>
+<polygon points="336.50,311.00 350.50,311.00 350.50,317.00 336.50,317.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="356.50" cy="314.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<circle cx="370.50" cy="314.00" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<line x1="338.00" y1="300.00" x2="377.00" y2="300.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="357.50" y="250.00" font-size="12" text-anchor="middle" fill="#000">B4</text>
+<text x="388.00" y="217.50" font-size="4.5" text-anchor="end" fill="#000">LOT B</text>
+<line x1="10.00" y1="129.00" x2="160.00" y2="129.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="10.00" y1="201.00" x2="160.00" y2="201.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="10.00" y1="165.00" x2="16.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="20.00" y1="165.00" x2="26.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="30.00" y1="165.00" x2="36.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="40.00" y1="165.00" x2="46.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="50.00" y1="165.00" x2="56.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="60.00" y1="165.00" x2="66.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="70.00" y1="165.00" x2="76.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="80.00" y1="165.00" x2="86.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="90.00" y1="165.00" x2="96.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="100.00" y1="165.00" x2="106.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="110.00" y1="165.00" x2="116.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="120.00" y1="165.00" x2="126.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="130.00" y1="165.00" x2="136.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="140.00" y1="165.00" x2="146.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="150.00" y1="165.00" x2="156.00" y2="165.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="70.00" y1="165.00" x2="70.00" y2="201.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<text x="14.00" y="139.00" font-size="4.5" text-anchor="start" fill="#000">← EXIT</text>
+<text x="14.00" y="196.00" font-size="4.5" text-anchor="start" fill="#000">ENTRY →</text>
+<polygon points="37.00,121.50 51.00,121.50 51.00,127.50 37.00,127.50" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="58.00" cy="124.50" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<polygon points="47.00,202.50 61.00,202.50 61.00,208.50 47.00,208.50" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="68.00" cy="205.50" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<polygon points="73.00,203.00 96.00,203.00 96.00,215.00 73.00,215.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="102.00" cy="209.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<text x="84.50" y="210.00" font-size="2.8" text-anchor="middle" fill="#000">SERVO</text>
+<circle cx="115.00" cy="124.50" r="6.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<text x="115.00" y="135.00" font-size="2.8" text-anchor="middle" fill="#000">gate light</text>
+<line x1="136.00" y1="214.00" x2="160.00" y2="214.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="148.00" y1="202.00" x2="148.00" y2="226.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="128.00" cy="214.00" r="3.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<text x="148.00" y="232.00" font-size="2.8" text-anchor="middle" fill="#000">CAM post</text>
+<polygon points="20.00,80.00 110.00,80.00 110.00,84.00 20.00,84.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="27.00" y1="84.00" x2="27.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<line x1="103.00" y1="84.00" x2="103.00" y2="110.00" fill="none" stroke="#0000FF" stroke-width="0.1"/>
+<circle cx="65.00" cy="95.00" r="4.00" fill="none" stroke="#FF0000" stroke-width="0.1"/>
+<text x="65.00" y="75.00" font-size="3.2" text-anchor="middle" fill="#000">LCD stand</text>
+<text x="275.00" y="168.00" font-size="6" text-anchor="middle" fill="#000">AISLE</text>
+<text x="85.00" y="322.00" font-size="3.5" text-anchor="middle" fill="#000">Smart Campus Parking · top plate</text>
+</svg>
