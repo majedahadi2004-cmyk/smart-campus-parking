@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Change Request CR-01: hardware model</title>
+<link rel="stylesheet" href="../kit.css">
+<style>
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-top: 0.4mm solid #333; }
+  .small { font-size: 8.5pt; }
+  table.tight td, table.tight th { padding-top: 1.2mm; padding-bottom: 1.2mm; }
+  table.sig td { height: 10mm; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="head">
+    <div>
+      <p class="kicker">CSCI490 · Change request CR-01 · Charter v2.0</p>
+      <h1>Hardware model: sensors, parts and budget</h1>
+    </div>
+    <div class="meta">Smart Campus Parking System<br>Project manager: Majed Abdelhadi · 12234947<br>Sponsor: Dr. Haydar Moussalem<br>Date: 14 December 2026</div>
+  </div>
+
+  <p class="lead">While planning and buying the parts for the model gate and lots (weeks 12–13), the hardware design changed from what charter v2.0 describes. The charter makes scope and budget changes subject to the sponsor's approval, so this request lists each change, why it was made and what it affects. Nothing in the software, the database or the delivered tasks changes.</p>
+
+  <h2>Changes requested</h2>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:21%">Area</th><th style="width:30%">Charter v2.0</th><th>Requested</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>Scope: sensors</td><td>4 entry and exit sensors. Per-space sensors listed as out of scope (Section 05).</td><td>On the model only: one IR sensor per bay (8) plus one entry and one exit beam at the gate (10 in total). Per-space sensors for a real campus stay out of scope.</td></tr>
+      <tr><td>C2</td><td>Budget</td><td>Hardware about USD 40–60 (Section 08).</td><td>About USD 84–89 plus the laser cutting of the board (see the cost table). The part above USD 60 is mostly reusable tools and wire.</td></tr>
+      <tr><td>C3</td><td>Parts</td><td>ESP32, HC-SR04 or IR sensors, small LED display, foam board.</td><td>ESP32-S3 (N16R8), IR obstacle sensors, 16×2 LCD for the free-space counts, 9 RGB bullet lights (green free / red taken per bay, gate light), laser-cut cardboard board.</td></tr>
+      <tr><td>C4</td><td>Model size</td><td>Two model lots of 50 spaces each.</td><td>The database keeps 50 spaces per lot. The model shows 4 physical bays per lot; their sensors send entry and exit events that change the 50-space counts.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reasons</h2>
+  <table>
+    <tbody>
+      <tr><th style="width:5%">C1</th><td>The model has one gate for both lots, so an entry beam alone cannot tell which lot a car went to. A sensor in each bay tells the lot directly, keeps the count correct when a car leaves without passing a sensor, and makes the demo visible: each bay's light turns red or green as a car parks or leaves. The alternative, 4 sensors at the lot entrances, was rejected because the model has no separate lot entrances.</td></tr>
+      <tr><th>C2</th><td>The charter estimate did not include tools (glue gun, wire stripper, solder), the 22 m of wire the model needs, a 5 V 3 A power supply, or the board cutting. Prices are from the shop's list on 14 Dec 2026.</td></tr>
+      <tr><th>C3</th><td>The ESP32-S3 was already available and has enough pins for 10 sensors, the servo, the lights and the display. IR sensors suit 1:64 cars better than HC-SR04 (short range, small target). The 16×2 LCD is cheaper and easier to read than an LED matrix. The lights make the occupancy visible to the audience.</td></tr>
+      <tr><th>C4</th><td>100 bays will not fit on a model board. Keeping 50 spaces per lot in the database keeps the driver page, the recommended lot and the tests unchanged.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">AI use: Claude (Anthropic) was used as a writing assistant to lay out this request from the student's decisions and the project's shopping list. The student made the design decisions, checked the content and is responsible for it.</p>
+
+</section>
+
+<section class="page">
+  <h2>Cost</h2>
+  <table class="tight">
+    <thead><tr><th>Item</th><th>Notes</th><th class="num" style="width:16%">USD</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-CAM with programmer board</td><td>Bought earlier (charter Section 08)</td><td class="num">10–15</td></tr>
+      <tr><td>Model electronics</td><td>10 IR sensors 6.00, 9 bullet lights 10.00, 5 V 3 A supply and socket 4.85, servo 2.00, 3.3 V regulator, capacitors and resistors 1.38, level shifter 0.75, breadboard 1.50, jumper wires 2.20</td><td class="num">28.68</td></tr>
+      <tr><td>Wire and building materials</td><td>3 × 60 m wire 18.00, glue sticks, foam tape, masking tape, cable ties, heat shrink</td><td class="num">24.85</td></tr>
+      <tr><td>Tools (reusable)</td><td>Glue gun 2.50, wire stripper 4.50, solder 6.00</td><td class="num">13.00</td></tr>
+      <tr><td>VAT 11 %</td><td>On the shop items above</td><td class="num">7.32</td></tr>
+      <tr><td>Laser cutting of the board</td><td>Corrugated cardboard, 3 sheets; quote pending</td><td class="num">quote</td></tr>
+      <tr class="total"><td>Total</td><td>Shop list USD 73.85 + camera</td><td class="num">84–89 + cutting</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Already available at no cost: the ESP32-S3, the 16×2 LCD and the first breadboard. Without the reusable tools (USD 14.43 with VAT) the model itself costs about USD 70–75 plus cutting. Software and hosting stay at USD 0. The prices are from the shop's list and will be checked against the receipt.</p>
+
+  <h2>Impact</h2>
+  <table class="tight">
+    <tbody>
+      <tr><th style="width:22%">Requirements</th><td>FR-15 and FR-16 are unchanged: lot counts still come from entry and exit events. The bay lights are an addition for the demo, not a new requirement. Objective O4 (count within 2 spaces over 50 movements) is tested with the bay sensors.</td></tr>
+      <tr><th>Database and software</th><td>No change. Sensor detections are saved as rows in the existing <code>sensor_events</code> table (lot, entry or exit). Two device routes on the gate service are still to be built, as already planned. The barrier still opens only when a gate check answers ALLOW.</td></tr>
+      <tr><th>Schedule</th><td>No milestone moves. Parts are bought and the controller, sensors and lights are tested (14 Dec); the board is built in week 13 and shown at the final demo in week 14.</td></tr>
+      <tr><th>Risks</th><td>More wiring (22 runs, about 22 m): each run is numbered and labelled from a generated wire list. Sensors are tuned once mounted. The 5 V parts run from their own 3 A supply.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Decision</h2>
+  <p class="small" style="margin-top:0">If approved, the charter becomes v2.1 with Section 05 (scope) and Section 08 (budget) updated as above.</p>
+  <p style="margin-bottom:3mm"><span class="check"></span>Approved as requested &nbsp;&nbsp;&nbsp; <span class="check"></span>Approved with the changes noted below &nbsp;&nbsp;&nbsp; <span class="check"></span>Not approved</p>
+  <p class="small" style="margin:2mm 0 0">Sponsor comments:</p>
+  <div class="write"></div>
+
+  <table class="sig">
+    <thead><tr><th style="width:22%">Role</th><th style="width:28%">Name</th><th style="width:32%">Signature</th><th>Date</th></tr></thead>
+    <tbody>
+      <tr><td>Sponsor</td><td>Dr. Haydar Moussalem</td><td></td><td></td></tr>
+      <tr><td>Project manager</td><td>Majed Abdelhadi</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+</section>
+</body>
+</html>
