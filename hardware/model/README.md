@@ -45,7 +45,7 @@ Paper version:
 | IR obstacle sensor FC-51 | 10 | 8 bays + entry beam + exit beam |
 | WS2812B pixels (single PCB pixels or a strip cut up) | 9 | 8 bay lights + 1 gate light |
 | SG90 (or MG90S) micro servo | 1 | Barrier arm |
-| 16x2 LCD with I2C backpack (PCF8574, address 0x27 or 0x3F) | 1 | Spaces display ("A: 2 free  B: 3 free"); runs on 5 V |
+| 16x2 LCD with I2C backpack (PCF8574, address 0x27 or 0x3F) | 1 | Gate display: total free spaces, or APPROVED / DENIED for the car at the gate; runs on 5 V |
 | 5V-3.3V level shifter, 4 channels (HW-024) | 1 | Between the LCD's 5 V SDA/SCL and the ESP32-S3 (its pins are 3.3 V only); spare channels for the light data line |
 | 5 V 3 A power supply + 5.5 x 2.5 mm DC socket | 1 | Powers everything (solder two wires to the socket) |
 | LD1117 3.3 V regulator + two 10 uF capacitors | 1 | Separate 3.3 V for the 10 sensors, so the ESP32's own regulator is not overloaded |
@@ -86,7 +86,7 @@ Do not use: 0, 3, 45, 46 (they affect boot), 19 and 20 (USB), 43 and 44 (serial)
 ## How it behaves
 
 - **Bay lights:** green = free, red = taken (from the bay's IR sensor, steady for 1 s before it counts).
-- **Display:** free spaces per lot, updated from the bay sensors, so it still works without Wi-Fi.
+- **Display (LCD at the gate):** no plate is shown. With no car at the gate it shows the total free spaces (both lots), updated from the bay sensors, so it still works without Wi-Fi. When a car is checked it shows **APPROVED** or **DENIED**, then goes back to the count once the car has gone.
 - **Gate:**
   1. A car breaks the entry beam. The gate light turns amber.
   2. The ESP32 asks the gate service to check the car. The service takes a photo from the ESP32-CAM, reads the plate and decides (the same rules as now).

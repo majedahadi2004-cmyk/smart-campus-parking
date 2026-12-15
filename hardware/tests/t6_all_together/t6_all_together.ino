@@ -4,7 +4,8 @@
 //
 // What it does:
 //  - Each bay light: green = free, red = taken (sensor steady for 1 s).
-//  - LCD: free spaces per lot.
+//  - LCD: no plate. Idle: total free spaces. Car checked: APPROVED / DENIED,
+//    back to the count when the car has gone.
 //  - Entry beam blocked: gate light amber, then after 1 s it pretends the plate
 //    was allowed: gate light green, barrier up. Barrier goes down 2 s after the
 //    entry beam is clear again. (The real version will ask the gate service.)
@@ -65,11 +66,18 @@ const char* resetReason() {
   }
 }
 
+// idle screen: total free spaces in both lots
 void showCounts() {
-  int freeA = 0, freeB = 0;
-  for (int i = 0; i < 8; i++) if (!bays[i].stable) (i < 4 ? freeA : freeB)++;
-  lcd.setCursor(0, 0); lcd.printf("A: %d free       ", freeA);
-  lcd.setCursor(0, 1); lcd.printf("B: %d free       ", freeB);
+  int freeAll = 0;
+  for (int i = 0; i < 8; i++) if (!bays[i].stable) freeAll++;
+  lcd.setCursor(0, 0); lcd.print("  FREE SPACES   ");
+  lcd.setCursor(0, 1); lcd.printf("     %d of 8     ", freeAll);
+}
+
+// decision screen while a car is at the gate (no plate shown)
+void showDecision(bool approved) {
+  lcd.setCursor(0, 0); lcd.print(approved ? "    APPROVED    " : "     DENIED     ");
+  lcd.setCursor(0, 1); lcd.print(approved ? "  Please enter  " : "                ");
 }
 
 enum GateState { CLOSED, CHECKING, OPEN, CLOSING } gate = CLOSED;
@@ -106,7 +114,7 @@ void loop() {
       countsChanged = true;
     }
   }
-  if (countsChanged) { strip.show(); showCounts(); }
+  if (countsChanged) { strip.show(); if (gate == CLOSED) showCounts(); }
 
   update(entryBeam, 200);
   if (update(exitBeam, 200) && exitBeam.stable) Serial.println("Car at the exit beam");
@@ -124,6 +132,7 @@ void loop() {
         gate = OPEN;
         strip.setPixelColor(GATE_PIXEL, GREEN); strip.show();
         servoTo(UP_ANGLE);
+        showDecision(true);
         Serial.println("Allowed (pretend): barrier up");
       }
       break;
@@ -136,6 +145,7 @@ void loop() {
         gate = CLOSED;
         servoTo(DOWN_ANGLE);
         strip.setPixelColor(GATE_PIXEL, RED); strip.show();
+        showCounts();
         Serial.println("Car passed: barrier down");
       }
       break;
