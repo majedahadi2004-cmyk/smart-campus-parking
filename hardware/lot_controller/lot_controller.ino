@@ -303,6 +303,7 @@ void runGate() {
           String status = jsonValue(body, "status");
           if (status == "allow") { Serial.println("Security allowed the car"); openBarrier(); parkId = reviewId; parkSince = millis(); }
           else if (status == "deny") { Serial.println("Security denied the car"); gate = DENIED; gateSince = now; setGateLight(RED); lcdLines("     DENIED", ""); }
+          else if (status == "gone") { Serial.println("The gate check was deleted: gate back to normal"); toIdle(); }
         }
       }
       break;

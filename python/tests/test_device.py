@@ -136,6 +136,8 @@ def test_unknown_plate_is_not_allowed(setup):
 
 def test_review_status_pending_then_decided(setup):
     client, db, _ = setup
+    assert client.get(f"/device/gate/{EVENT}", headers=KEY).json() == {"status": "gone"}  # no such check
+    db.decisions[EVENT] = "review"
     assert client.get(f"/device/gate/{EVENT}", headers=KEY).json() == {"status": "pending"}
     db.reviews[EVENT] = "allow"
     assert client.get(f"/device/gate/{EVENT}", headers=KEY).json() == {"status": "allow"}

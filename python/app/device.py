@@ -128,13 +128,16 @@ async def gate_signal_status() -> dict:
 
 @router.get("/gate/{gate_event_id}", dependencies=[Depends(require_device)])
 async def gate_status(gate_event_id: str, db: Database = Depends(get_db)) -> dict:
-    """For a car waiting on a review: "pending", then the officer's "allow" or "deny"."""
+    """For a car waiting on a review: "pending", then the officer's "allow" or "deny";
+    "gone" if the gate check was deleted."""
     try:
         uuid.UUID(gate_event_id)
     except ValueError as error:
         raise HTTPException(400, "gate_event_id is not a valid ID.") from error
     try:
         outcome = await db.review_outcome(gate_event_id)
+        if outcome is None and await db.gate_event_decision(gate_event_id) is None:
+            return {"status": "gone"}  # the gate check was deleted: the gate stops waiting
     except DatabaseError as error:
         raise HTTPException(502, str(error)) from error
     return {"status": outcome or "pending"}
