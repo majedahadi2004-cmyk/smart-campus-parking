@@ -21,6 +21,7 @@
 //  - A check started from the web app's Gate tab (snapshot from the PC) is shown
 //    the same way: amber while checking, then the same result, and the barrier
 //    opens on "allow" (GET /device/gate/signal, asked about once a second).
+//    While a car waits on PLEASE WAIT, such a check is a retake for that car.
 //  - Where an allowed car parked: the first bay that becomes taken within 60 s
 //    of an "allow" is taken to be that car's, and its lot is saved on the gate
 //    check (POST /device/gate/{id}/parked, shown in the web app's Activity).
@@ -236,11 +237,12 @@ bool pollSignal() {
   if (code != 200) return false;
   long seq = jsonNumber(body, "seq");
   String state = jsonValue(body, "state");
-  if (gate == IDLE) {
+  if (gate == IDLE || gate == WAITING) {   // WAITING: a retake from the Gate tab replaces the waiting check
     if (lastSeq < 0 || seq == lastSeq) { lastSeq = seq; return false; }   // first poll: only remember
     lastSeq = seq;                                                       // != also covers a service restart
     if (state == "checking") {
-      gate = REMOTE; gateSince = now; setGateLight(AMBER);
+      if (gate == WAITING) Serial.println("New photo from the Gate tab replaces the waiting check");
+      gate = REMOTE; gateSince = now; setGateLight(AMBER); lcdLines("   CHECKING...", "");
       Serial.println("Gate tab check started: waiting for its result");
       return true;
     }
@@ -294,8 +296,10 @@ void runGate() {
       break;
     case WAITING:
       // Stays here (PLEASE WAIT, blinking amber, barrier down) until security decides,
-      // even if the car moves out of the beam.
+      // even if the car moves out of the beam, or until a new photo is taken from the
+      // web app's Gate tab (e.g. the first photo was unreadable): that result applies.
       setGateLight((now / 500) % 2 ? AMBER : OFF);
+      if (pollSignal()) break;
       if (now - lastPoll > REVIEW_POLL_MS) {
         lastPoll = now;
         String body;
