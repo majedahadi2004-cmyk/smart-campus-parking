@@ -40,9 +40,10 @@
       <tr><td>12</td><td class="nw">1 Dec 2026</td><td>Review photos</td><td>Proposal: delete plate images after a set time</td><td>Deleted once the review is decided, after 30 days at most; allow and deny photos are never kept</td><td>Privacy: keep only what security needs.</td></tr>
       <tr><td>13</td><td class="nw">8 Dec 2026</td><td>Database rules</td><td>ERD (Task 5)</td><td>Unique lot names, a <code>permit_type</code> list, vehicles and permits admin-only</td><td>Task 5 feedback and the Task 7 security review.</td></tr>
       <tr><td>14</td><td class="nw">8 Dec 2026</td><td>Live site</td><td>Storyboard: sign-in first</td><td>The driver view opens by default; staff sign in at <code>#/signin</code></td><td>Drivers, the main users, need no account.</td></tr>
+      <tr><td>15</td><td class="nw">18 Dec 2026</td><td>Permit rules by lot and hour</td><td>Brief: rules by role, lot and time of day (PermitTypeLot). Built system until now: any permit, any lot, any hour</td><td>New table <code>permit_type_lots</code>: faculty Lot A and B all day, staff both 06:00–20:00, students Lot B 07:00–22:00. The single gate sends an allowed car to the open allowed lot with most space (LCD "Go to Lot B"); outside the hours or with those lots full the car is refused</td><td>The model has one gate for both lots, so the gate cannot know the lot a car will choose; it directs the driver instead. Visitor passes may use any lot.</td></tr>
     </tbody>
   </table>
-  <p class="small">Unchanged: the barrier opens only after an allow; drivers need no account; permits and passes work in both lots; the use cases and screens of the Deliverables file.</p>
+  <p class="small">Unchanged: the barrier opens only after an allow; drivers need no account; the use cases and screens of the Deliverables file.</p>
   <p class="small">AI use: Claude (Anthropic) was used as a writing assistant to list these changes from the project's notes and code history. The decisions are the student's; the student checked the content and is responsible for it.</p>
 </section>
 </body>

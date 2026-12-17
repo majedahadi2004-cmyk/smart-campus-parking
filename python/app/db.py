@@ -6,16 +6,21 @@ Uses Supabase's REST API (PostgREST) and Auth API directly through httpx.
 from __future__ import annotations
 
 import asyncio
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timezone
 
 import httpx
 
-from .rules import Decision, Lookups, Permit, Vehicle, VisitorPass, normalize_plate
+from .rules import Decision, LotRule, Lookups, Permit, Vehicle, VisitorPass, normalize_plate
 from .settings import Settings
 
 
 class DatabaseError(RuntimeError):
     pass
+
+
+def _clock(value: str) -> time:
+    """A Postgres time ("07:00:00"); "24:00:00" becomes time.max."""
+    return time.max if value.startswith("24:") else time.fromisoformat(value)
 
 
 class Database:
@@ -61,7 +66,7 @@ class Database:
         if not plate:
             return Lookups()
         now = datetime.now(timezone.utc).isoformat()
-        vehicles, passes = await asyncio.gather(
+        vehicles, passes, lot_rules = await asyncio.gather(
             self._get(
                 "vehicles",
                 {
@@ -80,6 +85,7 @@ class Database:
                     "limit": "1",
                 },
             ),
+            self.lot_rules(),
         )
         if vehicles:
             known = []
@@ -112,7 +118,34 @@ class Database:
                 valid_from=datetime.fromisoformat(p["valid_from"]),
                 valid_until=datetime.fromisoformat(p["valid_until"]),
             )
-        return Lookups(vehicle=vehicle, valid_pass=valid_pass, known_plates=known)
+        return Lookups(vehicle=vehicle, valid_pass=valid_pass, known_plates=known, lot_rules=lot_rules)
+
+    async def lot_rules(self) -> list[LotRule]:
+        """Every row of permit_type_lots for an active lot, with the lot's counts.
+        No table yet (permit_type_lots.sql not run): no rules."""
+        response = await self.client.get(
+            f"{self.base}/rest/v1/permit_type_lots",
+            params={"select": "permit_type,allowed_from,allowed_to,parking_lots(name,capacity,occupied_count,is_active)"},
+            headers=self.headers,
+        )
+        if response.status_code == 404:
+            return []
+        if response.status_code >= 400:
+            raise DatabaseError(f"permit_type_lots: HTTP {response.status_code} {response.text[:300]}")
+        rules = []
+        for row in response.json():
+            lot = row.get("parking_lots") or {}
+            if not lot or not lot.get("is_active", True):
+                continue
+            rules.append(LotRule(
+                permit_type=row["permit_type"],
+                lot_name=lot["name"],
+                allowed_from=_clock(row["allowed_from"]),
+                allowed_to=_clock(row["allowed_to"]),
+                capacity=lot["capacity"],
+                occupied=lot["occupied_count"],
+            ))
+        return rules
 
     async def known_plates(self) -> list[str]:
         """Every registered plate and every visitor-pass plate valid now."""

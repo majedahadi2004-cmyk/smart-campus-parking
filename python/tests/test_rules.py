@@ -196,3 +196,84 @@ def test_resolve_plate_ignores_spaces_and_dashes():
 def test_real_reasons_never_end_with_sample():
     for result in (run(vehicle=vehicle(permit())), run(plate=""), run(plate="X-1", known_plates=[])):
         assert not result.reason.endswith("[sample]")
+
+
+# ----- lot and hour rules (permit_type_lots, 17 Dec 2026) -----
+
+from datetime import time as clock
+
+from app.rules import LotRule
+
+
+def lot_rules(b_occupied=0, a_occupied=0):
+    """The starting rules: faculty A+B all day, staff A+B 06-20, students B 07-22."""
+    def r(t, lot, start, end, occ):
+        return LotRule(t, lot, start, end, 4, occ)
+    return [
+        r("faculty", "Lot A", clock(0), clock.max, a_occupied),
+        r("faculty", "Lot B", clock(0), clock.max, b_occupied),
+        r("staff", "Lot A", clock(6), clock(20), a_occupied),
+        r("staff", "Lot B", clock(6), clock(20), b_occupied),
+        r("student", "Lot B", clock(7), clock(22), b_occupied),
+    ]
+
+
+def with_rules(permit_type, at, rules):
+    v = Vehicle("v1", "TST-1274", (Permit("p1", permit_type, "active", TODAY - timedelta(days=1), TODAY + timedelta(days=30)),))
+    return decide("TST-1274", 0.95, Lookups(vehicle=v, lot_rules=rules), today=TODAY, now=at, threshold=0.70)
+
+
+def test_student_is_sent_to_lot_b():
+    result = with_rules("student", clock(9), lot_rules())
+    assert (result.decision, result.lot) == ("allow", "Lot B")
+    assert result.reason == "Plate matches an active permit - park in Lot B"
+    assert result.permit_id == "p1"
+
+
+def test_student_refused_when_lot_b_is_full():
+    result = with_rules("student", clock(9), lot_rules(b_occupied=4))
+    assert result.decision == "deny" and result.reason == "Every lot open to Student permits is full"
+    assert result.vehicle_id is None and result.lot is None
+
+
+def test_student_refused_outside_hours():
+    result = with_rules("student", clock(23, 30), lot_rules())
+    assert result.decision == "deny"
+    assert result.reason == "Student permits may not park at this hour (07:00-22:00)"
+
+
+def test_hours_end_is_exclusive():
+    assert with_rules("staff", clock(20), lot_rules()).decision == "deny"
+    assert with_rules("staff", clock(19, 59), lot_rules()).decision == "allow"
+
+
+def test_faculty_goes_to_the_lot_with_most_space():
+    assert with_rules("faculty", clock(3), lot_rules(a_occupied=3, b_occupied=1)).lot == "Lot B"
+    assert with_rules("faculty", clock(3), lot_rules(a_occupied=1, b_occupied=3)).lot == "Lot A"
+
+
+def test_staff_sent_to_other_lot_when_one_is_full():
+    assert with_rules("staff", clock(8), lot_rules(a_occupied=4, b_occupied=2)).lot == "Lot B"
+
+
+def test_permit_type_with_no_lot_is_refused():
+    rules = [r for r in lot_rules() if r.permit_type != "student"]
+    result = with_rules("student", clock(9), rules)
+    assert result.decision == "deny" and result.reason == "No lot allows Student permits"
+
+
+def test_no_rules_means_no_restriction():
+    result = with_rules("student", clock(23, 30), [])
+    assert result.decision == "allow" and result.reason == "Plate matches an active permit" and result.lot is None
+
+
+def test_visitor_pass_ignores_lot_rules():
+    vp = VisitorPass("vp1", "TST-9001", datetime(2026, 1, 1), datetime(2027, 1, 1))
+    result = decide("TST-9001", 0.95, Lookups(valid_pass=vp, lot_rules=lot_rules(b_occupied=4)), today=TODAY, now=clock(23))
+    assert result.decision == "allow"
+
+
+def test_expired_permit_still_goes_to_inspect_not_lot_rules():
+    v = Vehicle("v1", "TST-1274", (Permit("p1", "student", "active", TODAY - timedelta(days=60), TODAY - timedelta(days=1)),))
+    result = decide("TST-1274", 0.95, Lookups(vehicle=v, lot_rules=lot_rules()), today=TODAY, now=clock(23, 30))
+    assert result.decision == "inspect"

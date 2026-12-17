@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     camera_url: str = ""
     # The lot the model's entry gate belongs to (by name); empty = no lot on the gate event.
     gate_lot_name: str = ""
+    # Campus clock for the permit hours in permit_type_lots.
+    campus_timezone: str = "Asia/Beirut"
     # One line per API request (no tokens, plates or request bodies). Empty = console only.
     log_file: str = "logs/api.log"
 

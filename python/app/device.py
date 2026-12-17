@@ -117,7 +117,7 @@ async def gate_entry(request: Request, background: BackgroundTasks, db: Database
     if settings.save_review_photos and result.decision in REVIEW_DECISIONS:
         background.add_task(keep_review_photo, db, result.gate_event_id, data)
     # Short answer for the controller; no plate number goes back to the device.
-    return {"decision": result.decision, "gate_event_id": result.gate_event_id}
+    return {"decision": result.decision, "gate_event_id": result.gate_event_id, "lot": result.lot}
 
 
 @router.get("/gate/signal", dependencies=[Depends(require_device)])

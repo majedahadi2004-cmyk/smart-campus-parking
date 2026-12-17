@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 ALLOW, DENY, REVIEW, INSPECT = "allow", "deny", "review", "inspect"
 
@@ -22,6 +22,9 @@ REASON_EXPIRED = "Permit has expired - security check required"
 REASON_NOT_YET = "Permit is not valid yet"
 REASON_SPOT = "Random security spot check"
 REASON_NOT_FOUND = "No permit or visitor pass found"
+REASON_NO_LOT = "No lot allows {type} permits"
+REASON_HOURS = "{type} permits may not park at this hour ({hours})"
+REASON_FULL = "Every lot open to {type} permits is full"
 
 
 def normalize_plate(text: str | None) -> str:
@@ -84,12 +87,32 @@ class VisitorPass:
 
 
 @dataclass(frozen=True)
+class LotRule:
+    """One row of permit_type_lots, with the lot's counts."""
+
+    permit_type: str
+    lot_name: str
+    allowed_from: time
+    allowed_to: time  # time.max stands for 24:00
+    capacity: int
+    occupied: int
+
+    @property
+    def free(self) -> int:
+        return max(self.capacity - self.occupied, 0)
+
+    def open_at(self, now: time) -> bool:
+        return self.allowed_from <= now < self.allowed_to or (self.allowed_to == time.max and now >= self.allowed_from)
+
+
+@dataclass(frozen=True)
 class Decision:
     decision: str
     reason: str
     vehicle_id: str | None = None
     permit_id: str | None = None
     visitor_pass_id: str | None = None
+    lot: str | None = None  # the lot the driver is sent to (allow only)
 
 
 @dataclass
@@ -99,6 +122,33 @@ class Lookups:
     vehicle: Vehicle | None = None
     valid_pass: VisitorPass | None = None  # a pass valid right now, if any
     known_plates: list[str] = field(default_factory=list)  # every registered plate
+    # Every row of permit_type_lots. Empty: no lot or hour rules, any permit
+    # may use any lot at any time (how the system worked before 17 Dec 2026).
+    lot_rules: list[LotRule] = field(default_factory=list)
+
+
+def _hhmm(t: time) -> str:
+    return "24:00" if t == time.max else t.strftime("%H:%M")
+
+
+def choose_lot(permit_type: str, rules: list[LotRule], now: time) -> tuple[str | None, str | None]:
+    """(lot, None) for the open allowed lot with the most free spaces, or
+    (None, reason) when the permit type has no lot, none open now, or all full.
+    No rules at all: (None, None), meaning no restriction."""
+    if not rules:
+        return None, None
+    label = permit_type.capitalize()
+    mine = [r for r in rules if r.permit_type == permit_type]
+    if not mine:
+        return None, REASON_NO_LOT.format(type=label)
+    open_now = [r for r in mine if r.open_at(now)]
+    if not open_now:
+        hours = ", ".join(sorted({f"{_hhmm(r.allowed_from)}-{_hhmm(r.allowed_to)}" for r in mine}))
+        return None, REASON_HOURS.format(type=label, hours=hours)
+    best = min(open_now, key=lambda r: (-r.free, r.lot_name))
+    if best.free <= 0:
+        return None, REASON_FULL.format(type=label)
+    return best.lot_name, None
 
 
 def best_permit(permits: tuple[Permit, ...], today: date) -> Permit | None:
@@ -137,6 +187,7 @@ def decide(
     lookups: Lookups,
     *,
     today: date,
+    now: time | None = None,
     threshold: float = 0.70,
     spot_check_rate: float = 0.0,
     rng: random.Random | None = None,
@@ -156,10 +207,16 @@ def decide(
     if vehicle and permit:
         links = {"vehicle_id": vehicle.id, "permit_id": permit.id}
         in_date = permit.valid_from <= today <= permit.valid_until
-        # 3. Active and in date (with an optional random spot check).
+        # 3. Active and in date (with an optional random spot check), then the
+        #    lot and hour rules: the driver is sent to an allowed lot with space.
         if permit.status == "active" and in_date:
+            lot, refused = choose_lot(permit.permit_type, lookups.lot_rules, now or datetime.now().time())
+            if refused:
+                return Decision(DENY, refused)  # denied events keep no links (ERD rule)
             if spot_check_rate > 0 and (rng or random).random() < spot_check_rate:
                 return Decision(INSPECT, REASON_SPOT, **links)
+            if lot:
+                return Decision(ALLOW, f"{REASON_PERMIT} - park in {lot}", lot=lot, **links)
             return Decision(ALLOW, REASON_PERMIT, **links)
         # 4. Revoked: denied events keep no links (ERD rule).
         if permit.status == "revoked":

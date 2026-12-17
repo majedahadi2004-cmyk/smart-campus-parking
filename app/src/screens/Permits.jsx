@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
+import { supabase } from '../supabaseClient.js'
 import { PLATE_PATTERN, formatDateOnly, formatDay, normalizePlate, todayLocal } from '../lib/format.js'
 import { EmptyState, ErrorBanner, FormField, LoadingState, PageHeader, PlateBox, SuccessLine, focusFirstError } from '../components/ui.jsx'
 
@@ -139,6 +140,45 @@ function VehicleBlock({ vehicle, highlight, onChanged }) {
   )
 }
 
+const hhmm = (t) => (t.startsWith('24:') ? '24:00' : t.slice(0, 5))
+const TYPE_ORDER = { faculty: 0, staff: 1, student: 2 }
+
+// Which permit type may park in which lot and when (permit_type_lots). Read only;
+// the gate sends an allowed car to the open lot with the most free spaces.
+function LotRules() {
+  const [rules, setRules] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    supabase.from('permit_type_lots').select('permit_type, allowed_from, allowed_to, parking_lots(name)').then(({ data, error: err }) => {
+      if (err) return setError(err.message)
+      setRules([...data].sort((a, b) => TYPE_ORDER[a.permit_type] - TYPE_ORDER[b.permit_type] || a.parking_lots.name.localeCompare(b.parking_lots.name)))
+    })
+  }, [])
+  return (
+    <section className="card panel" aria-labelledby="lot-rules-title">
+      <h2 id="lot-rules-title">Lot and hour rules</h2>
+      <p className="muted" style={{ marginBottom: 12 }}>A car with a valid permit is sent to an allowed lot that is open now and has free spaces. Outside these hours, or when those lots are full, it is refused. Visitor passes may use any lot.</p>
+      {error ? <ErrorBanner title="Couldn’t load the lot rules." detail={error} />
+        : rules === null ? <LoadingState>Loading rules…</LoadingState>
+        : rules.length === 0 ? <EmptyState>No lot rules: every permit may use every lot at any time.</EmptyState>
+        : (
+          <table className="data-table">
+            <thead><tr><th>Permit type</th><th>Lot</th><th>Hours</th></tr></thead>
+            <tbody>
+              {rules.map((rule) => (
+                <tr key={rule.permit_type + rule.parking_lots.name}>
+                  <td style={{ textTransform: 'capitalize' }}>{rule.permit_type}</td>
+                  <td>{rule.parking_lots.name}</td>
+                  <td>{hhmm(rule.allowed_from) === '00:00' && hhmm(rule.allowed_to) === '24:00' ? 'All day' : `${hhmm(rule.allowed_from)}–${hhmm(rule.allowed_to)}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+    </section>
+  )
+}
+
 export default function Permits() {
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -209,6 +249,8 @@ export default function Permits() {
         </div>
         {notice && <SuccessLine style={{ marginTop: 10 }}>{notice}</SuccessLine>}
       </form>
+
+      <LotRules />
 
       {error && <ErrorBanner title="Couldn’t load vehicles." detail={error} onRetry={load} />}
       {loading && !vehicles.length ? (

@@ -324,7 +324,7 @@ Design choices to keep consistent in code:
 - Visitor passes store the plate as text.
 - A gate event links to the vehicle, permit or pass it matched. These links are empty when access is denied.
 - Only `review` and `inspect` results get a security review, and at most one each. (The submitted deliverables only know `allow`, `deny` and `review`; `inspect` was added on 13 Nov 2026.)
-- Permits and passes work in both lots.
+- Permits follow the lot and hour rules in `permit_type_lots` (faculty: Lot A and B all day; staff: both lots 06:00–20:00; students: Lot B 07:00–22:00, campus time). The gate sends an allowed car to the open allowed lot with the most free spaces and refuses it outside its hours or when those lots are full. Visitor passes work in any lot. The rules are listed on the Permits screen (read only; change them in Supabase).
 
 ## Next steps
 
@@ -381,5 +381,6 @@ Design choices to keep consistent in code:
 - 13 Dec 2026: Model template changed to cut-out pieces on 2 A4 sheets (`hardware/model/template_2xA4.pdf`): Lot A, gate and display base on sheet 1, Lot B and a layout plan on sheet 2; the ESP32 and power parts go on a bottom cardboard layer and are not printed. Wire list regenerated (22 runs, 22.2 m). Old A2 version moved to `hardware/model/a2_version/`. Added `plate_test_sheet.pdf` (4–10 mm letters) to find the plate size the camera reads.
 - 14 Dec 2026: Bought the model parts; part tests 1–3 (board, IR sensors, lights) on the breadboard.
 - 15–17 Dec 2026: Part tests 2b, 4, 5 and 6 passed (lights with sensors, servo down 90° / up 0°, LCD at 0x27, everything together). Final power layout: lights on the ESP32's 3V3 pin, sensors on an LD1117V33 regulator, servo and LCD on the 5 V adapter. Laser-cut cardboard files and change request CR-01.
+- 18 Dec 2026: Permit rules by lot and hour (from the project brief): new table `permit_type_lots` (`database/permit_type_lots.sql`, applied), gate rules choose the lot (`app/rules.py` `choose_lot`), the decision reason names the lot, `/device/gate/entry` and the Gate tab signal return `lot`, the model's LCD shows "Go to Lot B" (firmware needs re-uploading), Permits screen lists the rules. 101 tests pass.
 - 17 Dec 2026: Documents: release v1.1 addendum (model test records, updated traceability rows, defects; `submissions/task8/release_v1.1_addendum.pdf`), Record of Changes (`submissions/change_requests/record_of_changes.pdf`), Task 7 API v1.1 note on the device routes (`submissions/task7/api_v1.1_device_routes.pdf`). The submitted v1.0.0 and Task 7 PDFs are unchanged.
 - 17 Dec 2026: Lot controller firmware and gate service device routes. Lots set to 4 spaces each for the model (with approval). Web app review list and lot counts refresh live. Gate tab checks drive the model's gate; 1.5 s wait before the gate photo; deleting a review releases the gate; a retake replaces an unreadable check; the lot an allowed car parks in is recorded. System tests and defects in `hardware/tests/TEST_RECORDS.md`. 91 tests pass. MQTT replaced by HTTP in the notes.

@@ -11,7 +11,8 @@
 //  - Car at the entry beam: gate light amber, asks the gate service
 //    (POST /device/gate/entry), which takes the ESP32-CAM photo, reads the plate
 //    and applies the rules. The barrier opens ONLY on "allow".
-//      allow          -> APPROVED, gate light green, barrier up until the car has passed
+//      allow          -> APPROVED, gate light green, barrier up until the car has passed;
+//                        with lot rules the LCD says which lot to use ("Go to Lot B")
 //      deny           -> DENIED, gate light red, barrier stays down
 //      review/inspect -> PLEASE WAIT, gate light blinks amber, barrier stays down
 //                        until security decides in the web app (GET /device/gate/{id}),
@@ -175,15 +176,16 @@ void toIdle() {
   showCounts();
 }
 
-void openBarrier() {
+void openBarrier(const String& lot = "") {
   gate = OPEN; gateSince = millis(); openedAt = millis();
   setGateLight(GREEN);
   servoTo(UP_ANGLE);
-  lcdLines("    APPROVED", "  Please enter");
+  String bottom = lot.length() ? "  Go to " + lot : String("  Please enter");
+  lcdLines("    APPROVED", bottom.c_str());
   Serial.println("Barrier up");
 }
 
-void applyDecision(const String& decision, const String& eventId);
+void applyDecision(const String& decision, const String& eventId, const String& lot);
 
 void checkCar() {
   setGateLight(AMBER);
@@ -193,14 +195,14 @@ void checkCar() {
   String decision = code == 200 ? jsonValue(body, "decision") : "";
   Serial.printf("Answer: HTTP %d, decision \"%s\"\n", code, decision.c_str());
   if (decision == "" && body.length()) Serial.println(body);
-  applyDecision(decision, jsonValue(body, "gate_event_id"));
+  applyDecision(decision, jsonValue(body, "gate_event_id"), jsonValue(body, "lot"));
 }
 
 // The same for a car at the beam and a check from the Gate tab.
-void applyDecision(const String& decision, const String& eventId) {
+void applyDecision(const String& decision, const String& eventId, const String& lot) {
   gateSince = millis();
   if (decision == "allow") {
-    openBarrier(); parkId = eventId; parkSince = millis();
+    openBarrier(lot); parkId = eventId; parkSince = millis();
   } else if (decision == "deny") {
     gate = DENIED; setGateLight(RED); lcdLines("     DENIED", "");
   } else if (decision == "review" || decision == "inspect") {
@@ -224,7 +226,7 @@ void reportParked(int lot) {
 void remoteDecided(const String& body) {
   String decision = jsonValue(body, "decision");
   Serial.println("Gate tab check: " + decision);
-  applyDecision(decision, jsonValue(body, "gate_event_id"));
+  applyDecision(decision, jsonValue(body, "gate_event_id"), jsonValue(body, "lot"));
   if (replacedId.length()) {
     String answer;
     int code = callService("POST", "/device/gate/" + replacedId + "/replaced", "{}", answer, 5000);

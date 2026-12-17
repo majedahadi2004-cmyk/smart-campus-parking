@@ -7,7 +7,8 @@ import asyncio
 import logging
 import random
 import time
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
@@ -30,6 +31,7 @@ class CheckResult(BaseModel):
     gate_event_id: str
     read_millis: int | None = None  # time spent reading the photo
     found_by: str | None = None  # "yolo", "whole-photo" or "none"
+    lot: str | None = None  # lot the driver is sent to (allow with lot rules)
 
 
 async def run_check(db: Database, plate: str, confidence: float | None, lot_id: str | None) -> CheckResult:
@@ -47,11 +49,13 @@ async def run_check(db: Database, plate: str, confidence: float | None, lot_id: 
         # "TST 1274" read from a photo is the stored "TST-1274".
         plate = resolve_plate(plate, known)
         lookups = await db.lookups(plate, known_plates=known)
+        now = datetime.now(ZoneInfo(settings.campus_timezone))
         result = decide(
             plate,
             confidence,
             lookups,
-            today=date.today(),
+            today=now.date(),
+            now=now.time(),
             threshold=settings.confidence_threshold,
             spot_check_rate=settings.spot_check_rate,
             rng=random.Random(),
@@ -65,6 +69,7 @@ async def run_check(db: Database, plate: str, confidence: float | None, lot_id: 
         confidence=confidence,
         decision_reason=result.reason,
         gate_event_id=str(event_id),
+        lot=result.lot,
     )
 
 
@@ -89,21 +94,23 @@ class GateSignal:
         self.state = "idle"  # "checking", "decided" or "failed"
         self.decision: str | None = None
         self.gate_event_id: str | None = None
+        self.lot: str | None = None
         self.at = 0.0
 
     def checking(self) -> None:
         self.seq += 1
-        self.state, self.decision, self.gate_event_id, self.at = "checking", None, None, time.time()
+        self.state, self.decision, self.gate_event_id, self.lot, self.at = "checking", None, None, None, time.time()
 
     def decided(self, result: CheckResult) -> None:
         self.state, self.decision, self.gate_event_id, self.at = "decided", result.decision, result.gate_event_id, time.time()
+        self.lot = result.lot
 
     def failed(self) -> None:
         self.state, self.at = "failed", time.time()
 
     def as_dict(self) -> dict:
         return {"seq": self.seq, "state": self.state, "decision": self.decision,
-                "gate_event_id": self.gate_event_id, "age_seconds": round(time.time() - self.at, 1) if self.at else None}
+                "gate_event_id": self.gate_event_id, "lot": self.lot, "age_seconds": round(time.time() - self.at, 1) if self.at else None}
 
 
 gate_signal = GateSignal()
