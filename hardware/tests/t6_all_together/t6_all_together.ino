@@ -24,7 +24,7 @@
 const int BAY_PINS[8] = {4, 5, 6, 7, 15, 16, 17, 18};    // A1..A4, B1..B4
 const char* BAY_NAMES[8] = {"A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4"};
 const int BAY_PIXEL[8] = {3, 2, 1, 0, 5, 6, 7, 8};       // chain order: A4..A1, gate, B1..B4
-const int ENTRY_PIN = 1, EXIT_PIN = 2, SERVO_PIN = 12, PIXEL_PIN = 13, SDA_PIN = 8, SCL_PIN = 9;
+const int ENTRY_PIN = 2, EXIT_PIN = 1, SERVO_PIN = 12, PIXEL_PIN = 13, SDA_PIN = 8, SCL_PIN = 9;
 const int GATE_PIXEL = 4;
 
 // ---- settings to adjust after tests 3-5 ----

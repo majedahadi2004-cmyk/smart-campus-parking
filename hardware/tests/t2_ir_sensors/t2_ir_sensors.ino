@@ -5,7 +5,7 @@
 // and the sensor's own small LED lights. Turn the blue screw to set the distance.
 
 const char* NAMES[] = {"A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "ENTRY", "EXIT"};
-const int PINS[]    = {4, 5, 6, 7, 15, 16, 17, 18, 1, 2};
+const int PINS[]    = {4, 5, 6, 7, 15, 16, 17, 18, 2, 1};   // entry 2, exit 1 (as wired, 16 Dec)
 const int COUNT = 10;
 int last[COUNT];
 

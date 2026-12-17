@@ -65,8 +65,8 @@ If the lights flicker, send the light data through a spare channel of the level 
 |---|---|---|
 | Bay A1, A2, A3, A4 | 4, 5, 6, 7 | FC-51 has its own pull-up |
 | Bay B1, B2, B3, B4 | 15, 16, 17, 18 | |
-| Entry beam | 1 | Car waiting at the gate |
-| Exit beam | 2 | Car leaving |
+| Entry beam | 2 | Car waiting at the gate |
+| Exit beam | 1 | Car leaving |
 | Servo signal | 12 | |
 | Light data (pixels) | 13 | Through the 330 ohm resistor |
 | LCD SDA / SCL | 8 / 9 | I2C, through the level shifter (LCD side 5 V, ESP32 side 3.3 V) |
