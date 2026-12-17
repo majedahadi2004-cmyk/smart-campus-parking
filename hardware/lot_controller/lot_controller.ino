@@ -51,6 +51,7 @@ const char* LOT_NAMES[2] = {"Lot A", "Lot B"};             // as in the parking_
 const unsigned long REPORT_EVERY_MS = 30000;   // send the counts at least this often
 const unsigned long PASS_CLEAR_MS = 2000;      // barrier down this long after the car has passed
 const unsigned long REVIEW_POLL_MS = 2000;     // ask about a review this often
+const unsigned long SETTLE_MS = 1500;          // car must stay in the beam this long before the photo (lets it stop)
 const unsigned long MESSAGE_MS = 4000;         // DENIED / NO CONNECTION stays at least this long
 const unsigned long MIN_OPEN_MS = 5000;        // barrier stays up at least this long
 const unsigned long SIGNAL_POLL_MS = 1000;     // ask about Gate tab checks this often
@@ -151,7 +152,7 @@ void reportLots(bool force) {
 
 // ---- the gate ----
 
-enum Gate { IDLE, OPEN, CLOSING, DENIED, WAITING, NO_LINK, REMOTE } gate = IDLE;
+enum Gate { IDLE, SETTLING, OPEN, CLOSING, DENIED, WAITING, NO_LINK, REMOTE } gate = IDLE;
 unsigned long gateSince = 0, lastPoll = 0, openedAt = 0, lastSignalPoll = 0;
 long lastSeq = -1;          // the last Gate tab check seen (-1 = none yet, set at the first poll)
 String reviewId;
@@ -239,8 +240,15 @@ void runGate() {
   unsigned long now = millis();
   switch (gate) {
     case IDLE:
-      if (entryBeam.stable) checkCar();
+      if (entryBeam.stable) {                    // car arrived: amber, wait for it to stop
+        gate = SETTLING; gateSince = now; setGateLight(AMBER);
+        Serial.println("Car at the gate: waiting for it to stop...");
+      }
       else if (WiFi.status() == WL_CONNECTED) pollSignal();
+      break;
+    case SETTLING:
+      if (!entryBeam.stable) { Serial.println("Car moved away before the photo"); toIdle(); }
+      else if (now - gateSince >= SETTLE_MS) checkCar();
       break;
     case REMOTE:                                 // a Gate tab check is running on the PC
       if (now - gateSince > REMOTE_TIMEOUT_MS) { Serial.println("Gate tab check: no result"); toIdle(); }
