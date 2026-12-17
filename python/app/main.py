@@ -182,13 +182,17 @@ async def check_permission(
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(413, "The photo is larger than 8 MB.")
     gate_signal.checking()  # the model's gate shows "checking" too
+    known_task = asyncio.ensure_future(db.known_plates())  # fetched while the photo is read (speed)
     try:
         read = await run_in_threadpool(reader.read, data)
-        result = await run_check(db, read.plate, read.confidence, lot_id or None)
+        known = await known_task
+        result = await run_check(db, read.plate, read.confidence, lot_id or None, known=known)
     except NotAnImage as error:
+        known_task.cancel()
         gate_signal.failed()
         raise HTTPException(400, str(error)) from error
     except Exception:
+        known_task.cancel()
         gate_signal.failed()
         raise
     gate_signal.decided(result)  # the model's gate follows: barrier up only on "allow"

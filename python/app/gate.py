@@ -34,15 +34,21 @@ class CheckResult(BaseModel):
     lot: str | None = None  # lot the driver is sent to (allow with lot rules)
 
 
-async def run_check(db: Database, plate: str, confidence: float | None, lot_id: str | None) -> CheckResult:
-    """Plate (typed or read from a photo) in, saved gate decision out."""
+async def run_check(
+    db: Database, plate: str, confidence: float | None, lot_id: str | None,
+    known: list[str] | None = None, lot_checked: bool = False,
+) -> CheckResult:
+    """Plate (typed or read from a photo) in, saved gate decision out. The lot
+    controller passes `known` (fetched while the camera photo was taken) and a
+    lot the service chose itself (lot_checked), saving two database round trips."""
     settings = get_settings()
     plate = normalize_plate(plate)
     try:
         # The lot check and the list of known plates are independent: ask both at once.
         lot_ok, known = await asyncio.gather(
-            db.lot_exists(lot_id) if lot_id else asyncio.sleep(0, result=True),
-            db.known_plates() if plate else asyncio.sleep(0, result=[]),
+            db.lot_exists(lot_id) if lot_id and not lot_checked else asyncio.sleep(0, result=True),
+            asyncio.sleep(0, result=known) if known is not None else
+            (db.known_plates() if plate else asyncio.sleep(0, result=[])),
         )
         if not lot_ok:
             raise HTTPException(400, "That lot does not exist.")

@@ -13,6 +13,8 @@ hardware/lot_controller/wifi_secrets.h) in the X-Device-Key header.
 
 from __future__ import annotations
 
+import asyncio
+
 import secrets
 import uuid
 
@@ -101,19 +103,28 @@ async def gate_entry(request: Request, background: BackgroundTasks, db: Database
     reader = getattr(request.app.state, "reader", None)
     if reader is None:
         raise HTTPException(503, "Plate reading is not installed on the service. Install requirements-vision.txt and restart it.")
-    lot_id = None
-    if settings.gate_lot_name:
-        try:
-            lot = (await db.lots_by_name()).get(settings.gate_lot_name)
-        except DatabaseError as error:
-            raise HTTPException(502, str(error)) from error
-        lot_id = lot["id"] if lot else None
-    data = await take_photo(request)
+    # Speed (NFR-01): the database is far away (~0.3 s a call), so the known
+    # plates and the gate's lot are fetched while the photo is taken and read.
+    prefetch = asyncio.gather(
+        db.known_plates(),
+        db.lots_by_name() if settings.gate_lot_name else asyncio.sleep(0, result={}),
+    )
     try:
-        read = await run_in_threadpool(reader.read, data)
-    except NotAnImage as error:
-        raise HTTPException(502, f"The camera photo could not be read: {error}") from error
-    result = await run_check(db, read.plate, read.confidence, lot_id)
+        data = await take_photo(request)
+        try:
+            read = await run_in_threadpool(reader.read, data)
+        except NotAnImage as error:
+            raise HTTPException(502, f"The camera photo could not be read: {error}") from error
+    except BaseException:
+        prefetch.cancel()
+        raise
+    try:
+        known, lots = await prefetch
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    lot = lots.get(settings.gate_lot_name) if settings.gate_lot_name else None
+    lot_id = lot["id"] if lot else None
+    result = await run_check(db, read.plate, read.confidence, lot_id, known=known, lot_checked=True)
     if settings.save_review_photos and result.decision in REVIEW_DECISIONS:
         background.add_task(keep_review_photo, db, result.gate_event_id, data)
     # Short answer for the controller; no plate number goes back to the device.
