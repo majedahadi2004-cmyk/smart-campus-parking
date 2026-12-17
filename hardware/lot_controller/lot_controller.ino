@@ -124,6 +124,7 @@ String jsonValue(const String& body, const char* key) {
 int callService(const char* method, const String& path, const String& json, String& body, int timeoutMs) {
   if (WiFi.status() != WL_CONNECTED) return -1;
   HTTPClient http;
+  http.setConnectTimeout(1000);   // a missing service must not hold up the bay lights for long
   http.setTimeout(timeoutMs);
   if (!http.begin(String(SERVICE_URL) + path)) return -1;
   http.addHeader("X-Device-Key", DEVICE_KEY);
@@ -201,12 +202,23 @@ void applyDecision(const String& decision, const String& eventId) {
 }
 
 // Checks started from the web app's Gate tab. Returns true if one was started.
+bool signalOffline = false;   // true = the last poll could not reach the service
+
 bool pollSignal() {
   unsigned long now = millis();
-  if (now - lastSignalPoll < (gate == REMOTE ? 500 : SIGNAL_POLL_MS)) return false;
+  unsigned long wait = signalOffline ? 10000 : (gate == REMOTE ? 500 : SIGNAL_POLL_MS);
+  if (now - lastSignalPoll < wait) return false;
   lastSignalPoll = now;
   String body;
-  if (callService("GET", "/device/gate/signal", "", body, 3000) != 200) return false;
+  int code = callService("GET", "/device/gate/signal", "", body, 3000);
+  if (code < 0) {                                   // service not reachable: try again in 10 s
+    static unsigned long lastWarn = 0;
+    if (now - lastWarn > 30000) { lastWarn = now; Serial.printf("Gate service not reachable at %s\n", SERVICE_URL); }
+    signalOffline = true;
+    return false;
+  }
+  signalOffline = false;
+  if (code != 200) return false;
   long seq = jsonNumber(body, "seq");
   String state = jsonValue(body, "state");
   if (gate == IDLE) {
