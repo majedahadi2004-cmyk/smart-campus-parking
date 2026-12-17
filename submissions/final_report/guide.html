@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Installation, Configuration and Operating Guide</title>
+<link rel="stylesheet" href="../task8/doc.css">
+<style>
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto !important; } tr { break-inside: avoid; }
+  code, pre { font-family: Consolas, monospace; font-size: 8pt; }
+  code { background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  pre { background: #f4f7f4; border: .3mm solid #dfe7df; border-radius: 1.5mm; padding: 2mm 3mm; white-space: pre-wrap; margin: 1.5mm 0 3mm; }
+  .tight td, .tight th { padding: 1.1mm 1.5mm; font-size: 7.9pt; }
+  ol.steps li, ul.sm li { font-size: 8.9pt; margin-bottom: .8mm; }
+  .warn { border-left: 1.2mm solid #b3261e; background: #fbeeed; padding: 2mm 3mm; font-size: 8.6pt; margin: 2mm 0 3mm; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Final report · Handover</p>
+  <h1 class="cover-title">Installation,<br><span>configuration and operation</span></h1>
+  <p class="cover-sub">How to set up, run, use, troubleshoot, back up and recover the Smart Campus Parking System: the Supabase database, the Python gate service, the React web app and the physical model (ESP32-S3 lot controller and ESP32-CAM). Every command here is in the repository. No password or secret key appears in this guide.</p>
+  <div class="plate"><div class="flag"></div><div class="num">GUIDE</div></div>
+  <p class="plate-cap">Repository: github.com/majedahadi2004-cmyk/smart-campus-parking · Live site: smart-campus-parking-topaz.vercel.app</p>
+  <div class="cover-points">
+    <div><b>4</b>parts to install</div>
+    <div><b>3</b>test accounts (roles only here)</div>
+    <div><b>11</b>database setup steps</div>
+    <div><b>116</b>automated tests to check the install</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>18 December 2026</div>
+  </div>
+</section>
+
+<h2 class="first"><span class="n">01</span>Prerequisites</h2>
+<table class="tight">
+  <thead><tr><th style="width:24%">Item</th><th>Version or detail</th></tr></thead>
+  <tbody>
+    <tr><td>Computer</td><td>Windows 11 laptop (development and gate service). The gate service must run on a computer on the same 2.4 GHz Wi-Fi as the model.</td></tr>
+    <tr><td>Python</td><td>3.12 in a virtual environment <code>python/.venv</code> (made with <code>uv</code>; 3.15 is too new for the vision libraries).</td></tr>
+    <tr><td>Node.js and npm</td><td>Node 20.19 or later (<code>app/package.json</code> "engines"); React 19, Vite 8, supabase-js 2.</td></tr>
+    <tr><td>Arduino</td><td>Arduino IDE 2 (or its bundled arduino-cli) with the <b>esp32 by Espressif</b> core 4.0.0; libraries Adafruit NeoPixel 1.16.0 and LiquidCrystal_I2C 1.1.2 (the lot controller also uses WiFi, HTTPClient and Wire from the core).</td></tr>
+    <tr><td>Accounts</td><td>A Supabase project (database, sign-in, storage); a Vercel account linked to the GitHub repository for the live web app.</td></tr>
+    <tr><td>Hardware</td><td>ESP32-S3-N16R8, AI-Thinker ESP32-CAM with MB programmer board, 10 IR obstacle sensors, SG90 servo, 16×2 I2C LCD with level shifter, 9 RGB lights, 5 V 3 A adapter, LD1117V33 regulator (parts list: <code>hardware/model/parts_checklist.pdf</code>).</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">02</span>Database (Supabase)</h2>
+<p class="small">Every script is plain SQL, run in the Supabase dashboard: <b>SQL Editor → New query → paste → Run</b>. Order for a new, empty project (from <code>database/README.md</code>):</p>
+<table class="tight">
+  <thead><tr><th style="width:6%">#</th><th style="width:34%">File</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>schema.sql</code></td><td>Enum types, tables, keys, indexes and constraints (Task 5 ERD).</td></tr>
+    <tr><td>2</td><td><code>security.sql</code>, then <code>tighten_vehicle_policies.sql</code></td><td>Row-level security on every table, <code>private.has_role</code>, all policies; vehicles and permits admin-only.</td></tr>
+    <tr><td>3</td><td><code>record_gate_check.sql</code></td><td>Function the gate service uses to save a check (and open a review).</td></tr>
+    <tr><td>4</td><td><code>review_plate_correction.sql</code></td><td><code>decide_review</code>: allow or deny a review, correct the plate.</td></tr>
+    <tr><td>5</td><td><code>review_photos_and_delete.sql</code></td><td>Private <code>gate-photos</code> bucket, its policies, <code>delete_gate_events</code>.</td></tr>
+    <tr><td>6</td><td><code>driver_lot_availability.sql</code></td><td><code>lot_availability()</code> for the public driver page.</td></tr>
+    <tr><td>7</td><td><code>seed_sample_data.sql</code></td><td>Made-up sample data (plates start with <code>TST-</code>).</td></tr>
+    <tr><td>8</td><td><code>python/tools/seed_test_accounts.py</code></td><td>Three synthetic logins (see section 06).</td></tr>
+    <tr><td>9</td><td><code>permit_type_lots.sql</code> (migration 11)</td><td>Permit rules by lot and hour with 5 starting rules. Applied to the live project 18 Dec 2026.</td></tr>
+    <tr><td>10</td><td><code>violations.sql</code> (migration 12)</td><td>Violation reports table and policies. <b>Written, not yet applied</b> (waiting for approval); until then the Violations tab reports that the table is not set up.</td></tr>
+    <tr><td>11</td><td><code>model_lot_capacity.sql</code> / <code>demo_lot_capacity.sql</code></td><td>Optional: lots at 4 spaces for the model demos / back to 50.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">03</span>Gate service (python/)</h2>
+<ol class="steps">
+  <li>Create the environment and install (from <code>python/</code>):
+<pre>uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv\Scripts\python.exe -r requirements-vision.txt</pre>
+  The plate detector file goes in <code>python/models/plate_detector.onnx</code> (download link, licence and SHA-256 in <code>requirements-vision.txt</code>). Without it the service reads the whole photo, which is slower.</li>
+  <li>Copy <code>.env.example</code> to <code>.env</code> and fill in (names only here; the file is private and ignored by Git): <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>SUPABASE_PUBLISHABLE_KEY</code>, <code>CORS_ORIGINS</code>, <code>CONFIDENCE_THRESHOLD</code>, <code>SPOT_CHECK_RATE</code>, <code>PLATE_READER</code>, <code>MOCK_CAMERA</code>, <code>PHOTO_RETENTION_DAYS</code>, <code>PHOTO_CLEANUP_MINUTES</code>, <code>LOG_FILE</code>, <code>DEVICE_KEY</code>, <code>CAMERA_URL</code>, <code>GATE_LOT_NAME</code>. Optional: <code>CAMPUS_TIMEZONE</code> (default Asia/Beirut, used by the lot hours).</li>
+  <li>Check and start:
+<pre>.venv\Scripts\python -m pytest
+.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000</pre>
+  Use <code>--host 0.0.0.0</code> so the model can reach it over Wi-Fi (<code>--reload --port 8000</code> is enough without the model). Pages: <code>/health</code>, <code>/docs</code>, <code>/forecast</code>. The first start downloads EasyOCR's models.</li>
+</ol>
+<div class="warn">The secret key bypasses row-level security: it stays in <code>python/.env</code> on the laptop, never in the web app, a document, a screenshot or Git.</div>
+
+<h2><span class="n">04</span>Web app (app/)</h2>
+<ol class="steps">
+  <li>Copy <code>app/.env.example</code> to <code>app/.env.local</code> and set <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (public key) and <code>VITE_PERMISSION_CHECK_URL</code>.</li>
+  <li><code>npm install</code> once, then <code>npm start</code> (or <code>npm run dev</code>); it opens http://localhost:3000. <code>npm run build</code> makes <code>app/dist/</code>.</li>
+  <li>Live site: Vercel builds the <code>app</code> folder from the GitHub <code>main</code> branch on every push, with the same <code>VITE_</code> variables set in the Vercel project. The driver view opens by default; staff sign in at <code>#/signin</code>.</li>
+  <li>In the Gate tab's Camera settings set the permission check URL to <code>http://localhost:8000/check-permission</code> and the snapshot URL to the camera's <code>/capture</code> address (or <code>http://localhost:8000/mock-camera/capture</code> with <code>MOCK_CAMERA=true</code>).</li>
+</ol>
+
+<h2 class="page"><span class="n">05</span>Physical model</h2>
+<table class="tight">
+  <thead><tr><th style="width:22%">Part</th><th>Connection (ESP32-S3; full list in hardware/model/wiring.md and README.md)</th></tr></thead>
+  <tbody>
+    <tr><td>Bay sensors A1–A4, B1–B4</td><td>GPIO 4, 5, 6, 7 and 15, 16, 17, 18; powered at 3.3 V from the LD1117V33 regulator on the 5 V adapter.</td></tr>
+    <tr><td>Entry and exit beams</td><td>Entry GPIO 2, exit GPIO 1 (as wired, commit 1e62f25).</td></tr>
+    <tr><td>Servo barrier</td><td>GPIO 12, 5 V; down 90°, up 0°.</td></tr>
+    <tr><td>16×2 LCD (I2C 0x27)</td><td>SDA GPIO 8, SCL GPIO 9 through the HW-024 level shifter, 5 V.</td></tr>
+    <tr><td>9 RGB lights</td><td>Data GPIO 13 through 330 Ω; powered from the ESP32's 3V3 pin (on 5 V they show white, defect HW-D3). Order A1–A4, gate, B4–B1; colour order RGB.</td></tr>
+    <tr><td>Power</td><td>5 V 3 A adapter to the power strip; every 5 V, 3.3 V and GND wire goes to the strip, not to ESP32 pins.</td></tr>
+  </tbody>
+</table>
+<p><b>Lot controller.</b> Copy <code>hardware/lot_controller/wifi_secrets.example.h</code> to <code>wifi_secrets.h</code> and fill in <code>WIFI_NAME</code>, <code>WIFI_PASSWORD</code>, <code>SERVICE_URL</code> (the laptop's address on that Wi-Fi with port 8000) and <code>DEVICE_KEY</code> (same value as in <code>python/.env</code>). Board <b>ESP32S3 Dev Module</b>, USB CDC On Boot <b>Enabled</b>, Flash 16 MB, PSRAM OPI. Command-line build and upload:</p>
+<pre>arduino-cli compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi" hardware/lot_controller
+arduino-cli upload  --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi" -p COM6 hardware/lot_controller</pre>
+<p class="small">COM6 is the port on the development laptop; use the port shown under Tools → Port. The part test sketches in <code>hardware/tests/</code> (t1–t6) check each part before the full firmware.</p>
+<p><b>ESP32-CAM.</b> Upload <code>hardware/gate_camera/gate_camera.ino</code> (board "ESP32 Dev Module", PSRAM Enabled, Partition "Huge APP"; hold IO0 while plugging in, then replug without it), with its own <code>wifi_secrets.h</code>. Read the address in the Serial Monitor and put <code>http://&lt;camera-ip&gt;/capture</code> in <code>CAMERA_URL</code>. Background steps: <code>hardware/ESP32_CAM_SETUP.md</code>.</p>
+<p class="small"><b>Network:</b> the laptop, the controller and the camera must be on the same 2.4 GHz network (a phone hotspot works; a campus network with a sign-in page does not). If the laptop's address changes, update <code>SERVICE_URL</code> and upload again.</p>
+
+<h2><span class="n">06</span>Test users</h2>
+<table class="tight">
+  <thead><tr><th style="width:30%">Account</th><th style="width:16%">Role</th><th>Can use</th></tr></thead>
+  <tbody>
+    <tr><td><code>test.admin</code> (@example.com)</td><td>admin</td><td>All tabs: Overview, Gate, Reviews, Activity, Visitor passes, Violations, Permits, Staff.</td></tr>
+    <tr><td><code>test.security</code> (@example.com)</td><td>security</td><td>Overview, Reviews (with manual open), Visitor passes, Violations.</td></tr>
+    <tr><td><code>test.staff</code> (@example.com)</td><td>staff</td><td>Overview, Visitor passes.</td></tr>
+  </tbody>
+</table>
+<p class="small"><code>python/tools/seed_test_accounts.py</code> creates or resets them with new random passwords, written only to <code>python/.env</code> (never printed). Sample plates for demos are in <code>seed_sample_data.sql</code> (for example TST-1685 faculty, TST-1274 staff, TST-1411 student, TST-2644 expired).</p>
+
+<h2 class="page"><span class="n">07</span>Operating the system</h2>
+<table class="tight">
+  <thead><tr><th style="width:15%">Who</th><th>What they do</th></tr></thead>
+  <tbody>
+    <tr><td>Driver</td><td>Opens the live site (or the sign's QR code): recommended lot, free spaces per lot and a 6-hour forecast of free spaces. No account.</td></tr>
+    <tr><td>Staff</td><td>Issues a visitor pass for a plate and time window; extends it to a later end.</td></tr>
+    <tr><td>Security officer</td><td>Reviews: open review and inspect cases, oldest first, with the photo; corrects the plate and allows or denies once. <b>Open barrier by hand</b> with a reason (saved in Activity as "Manual open by &lt;name&gt;: &lt;reason&gt;"). <b>Violations</b>: plate, type, lot, note and photo; photos deleted after 30 days.</td></tr>
+    <tr><td>Administrator</td><td>Everything above, plus Gate (Capture and check), Activity filters, Permits (vehicles, permits, and the read-only lot and hour rules), Staff (roles and access), deleting test gate records.</td></tr>
+  </tbody>
+</table>
+<p><b>The model's gate.</b> A car in the entry beam turns the gate light amber; after 1.5 s the service takes the photo, reads the plate and applies the rules. The LCD never shows the plate.</p>
+<ul class="sm">
+  <li><b>allow:</b> APPROVED and, with lot rules, "Go to Lot A/B"; barrier up until the car has passed. The first bay taken within 60 s records that lot on the check.</li>
+  <li><b>deny:</b> DENIED, barrier down (no permit, revoked, outside the permit's hours, or its allowed lots full).</li>
+  <li><b>review / inspect:</b> PLEASE WAIT with a blinking light until security decides; a Gate tab photo retakes the check; deleting the review releases the gate.</li>
+  <li><b>no answer:</b> NO CONNECTION, barrier down.</li>
+</ul>
+<p><b>Lot and hour rules</b> (<code>permit_type_lots</code>, campus time): faculty Lot A and B all day; staff both lots 06:00–20:00; students Lot B 07:00–22:00. A valid permit is sent to the open allowed lot with the most free spaces; visitor passes may use any lot. Change rules in Supabase (Table Editor); the Permits screen shows them.</p>
+<p><b>Forecast:</b> <code>GET /forecast</code> (public, counts only) predicts each lot by hour from synthetic history built from the class timetable, corrected by the current count. Re-run its evaluation with <code>.venv\Scripts\python -c "from app.forecast import evaluate; print(evaluate())"</code>.</p>
+
+<h2><span class="n">08</span>Troubleshooting (problems met during the project)</h2>
+<table class="tight">
+  <thead><tr><th style="width:32%">Symptom</th><th>Cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td>Arduino IDE upload fails with a <code>{build.mcu}</code> esptool error</td><td>IDE board state lost: restart the IDE and reselect <b>ESP32S3 Dev Module</b>.</td></tr>
+    <tr><td>Serial Monitor shows nothing from the ESP32-S3</td><td>Set Tools → USB CDC On Boot to <b>Enabled</b> (HW-01).</td></tr>
+    <tr><td>LCD shows NO CONNECTION</td><td>(a) The ESP32-CAM dropped off the network (HW-D4): press its RST and wait for it to rejoin. (b) The laptop's address changed (e.g. Ethernet to Wi-Fi): update <code>SERVICE_URL</code> and upload again. (c) The gate service is not running with <code>--host 0.0.0.0</code>.</td></tr>
+    <tr><td>Bay lights slow to change</td><td>The controller is calling an old service address; fixed in firmware by a 1 s connect limit and 10 s back-off (HW-D2); update <code>SERVICE_URL</code>.</td></tr>
+    <tr><td>All lights white</td><td>Lights powered from the 5 V rail with 3.3 V data: power them from the ESP32's 3V3 pin (HW-D3).</td></tr>
+    <tr><td>Device routes answer 503 "device routes are off"</td><td><code>DEVICE_KEY</code> is empty in <code>python/.env</code>: set it (and the same value in <code>wifi_secrets.h</code>), restart the service. 401 means the keys differ.</td></tr>
+    <tr><td>Web app says "This part of the database is not set up yet" (PGRST205)</td><td>The table's script has not been run (e.g. <code>violations.sql</code>): run it in the SQL Editor.</td></tr>
+    <tr><td>Gate tab check: 503 "Plate reading is not installed"</td><td>Install <code>requirements-vision.txt</code> and restart; check <code>PLATE_READER</code>.</td></tr>
+    <tr><td>A staff car is refused at night</td><td>Expected: staff hours are 06:00–20:00 (students 07:00–22:00). Use a faculty plate or change the rule.</td></tr>
+    <tr><td>"The server … could not be reached" in the web app</td><td>Start the gate service; check <code>VITE_PERMISSION_CHECK_URL</code> and <code>CORS_ORIGINS</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">09</span>Backup and recovery</h2>
+<ul class="sm">
+  <li><b>Data backup:</b> <code>.venv\Scripts\python tools\backup_data.py</code> exports every table to <code>python/backups/&lt;date-time&gt;/</code> (ignored by Git) with row counts and checksums; <code>--check</code> compares row counts after the backup.</li>
+  <li><b>Lot sizes:</b> <code>model_lot_capacity.sql</code> sets 4 spaces for the model demos; <code>demo_lot_capacity.sql</code> sets 50 again.</li>
+  <li><b>Web app rollback:</b> Vercel → Deployments → promote the previous deployment.</li>
+  <li><b>Gate service rollback:</b> <code>git checkout v1.0.0</code> (or a later tag) and restart the service.</li>
+  <li><b>Database:</b> run the opposite migration or restore the last backup; the full deployment and recovery plan is section 08 of <code>submissions/task8/release_v1.0.0.pdf</code>.</li>
+  <li><b>Firmware:</b> re-upload from the repository version; secrets are re-entered from the example files.</li>
+</ul>
+
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the screens, the permit and review rules, and the fixes and extensions made along the way are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code, ran the screens in a browser to take the screenshots, and laid out the documents. The student directed and reviewed every change, tested the app and is responsible for the content.</div>
+
+</body>
+</html>

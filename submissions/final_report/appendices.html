@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Final report appendices</title>
+<link rel="stylesheet" href="../task8/doc.css">
+<style>
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto !important; } tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 7.8pt; background: var(--soft); padding: 0 .8mm; border-radius: 1mm; }
+  .tight td, .tight th { padding: 1mm 1.4mm; font-size: 7.7pt; vertical-align: top; }
+  h3 { font-size: 10pt; margin: 4mm 0 1.5mm; }
+  .pass { color: #176b4b; font-weight: 600; }
+  .open { color: #8a5a00; font-weight: 600; }
+  .fail { color: #b3261e; font-weight: 600; }
+  .template { border: .4mm dashed #9bb3a4; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 2mm 0; font-size: 8.6pt; }
+  .template p { margin: 1mm 0 6mm; color: #5d6b63; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Final report · Appendices</p>
+  <h1 class="cover-title">Appendices<br><span>A to F</span></h1>
+  <p class="cover-sub">A. Requirements traceability matrix · B. Data dictionary · C. Test summary · D. Release notes · E. Configuration management · F. Contributions and reflection. Figures come from the repository on 18 December 2026; tests marked "not yet run" have not been tried.</p>
+  <div class="plate"><div class="flag"></div><div class="num">A–F</div></div>
+  <p class="plate-cap">Repository: github.com/majedahadi2004-cmyk/smart-campus-parking · tag v1.0.0</p>
+  <div class="cover-points">
+    <div><b>24</b>requirements and changes traced</div>
+    <div><b>10</b>tables (1 pending)</div>
+    <div><b>116</b>automated tests passing</div>
+    <div><b>69</b>commits, 30 Nov – 18 Dec</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>18 December 2026</div>
+  </div>
+</section>
+
+<h2 class="first"><span class="n">A</span>Requirements traceability matrix</h2>
+<p class="small">Requirement and use-case IDs are Task 3's (UC-01 Sign in … UC-12 Manage staff accounts). Test IDs: <code>test_…</code> automated (python/tests), API-nn live API checks, TC-… end-to-end and security checks, UAT-nn acceptance tests (all in the Task 8 release PDF), HW-nn model tests (<code>hardware/tests/TEST_RECORDS.md</code>). Rows 15–18 of the Record of Changes are added at the end.</p>
+<table class="tight">
+  <thead><tr><th style="width:7%">Req.</th><th style="width:25%">Requirement (short)</th><th style="width:8%">UC</th><th>Evidence</th><th style="width:17%">Result</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>Staff sign in; wrong details or inactive profile refused</td><td>UC-01</td><td>test_missing_token_is_401, test_bad_token_is_401, test_wrong_role_is_403, API-07/08, TC-RBAC-03, UAT-02/03</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-02</td><td>Each role sees only its screens</td><td>UC-01, UC-03</td><td>test_wrong_role_is_403 (7), test_non_admin_is_403, API-11/16/19/21, TC-RBAC-01/02, TC-SEC-03/04/05, UAT-02/04</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-03</td><td>Password reset by email</td><td>UC-01</td><td>UAT-07</td><td class="open">Not tested</td></tr>
+    <tr><td>FR-04</td><td>Admin manages staff; never turns off own access</td><td>UC-12</td><td>test_admin_cannot_change_own_access, API-21/22/23, UAT-06</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-05</td><td>Register vehicle; plate normalised; no duplicates</td><td>UC-04</td><td>test_admin_adds_vehicle_and_permit, test_duplicate_vehicle_is_409, API-12/13, TC-E2E-02b</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-06</td><td>Permit type; end ≥ start</td><td>UC-05</td><td>test_permit_with_unknown_type_is_400, test_permit_ending_before_it_starts_is_400, API-14/15</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-07</td><td>Suspend, reactivate, cancel</td><td>UC-05</td><td>test_cancelled_permit_stays_cancelled, API-16/17/18, UAT-06</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-08</td><td>Visitor pass; end &gt; start; host recorded</td><td>UC-06</td><td>test_create_pass_is_201_and_saved, test_bad_pass_is_400 (5), test_second_current_pass_is_409, API-03 to 07/09, UAT-03</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-09</td><td>Extend only to a later end</td><td>UC-07</td><td>test_extend_pass_only_to_a_later_end, API-10</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-10</td><td>Photo in → allow/deny/review/inspect with reason</td><td>UC-08</td><td>test_reads_synthetic_photos, TC-E2E-02/03/04; UAT-09 not run at v1.0.0, covered later by HW-13; model: HW-09, HW-10, HW-11, HW-12, HW-13</td><td class="pass">Pass (DEF-03 open)</td></tr>
+    <tr><td>FR-11</td><td>Decision rules in order</td><td>UC-08</td><td>test_rules.py (34 tests, 24 at v1.0.0), TC-E2E-02b/03/04</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-12</td><td>Open cases oldest first with photo</td><td>UC-09</td><td>test_review_queue_is_oldest_first, TC-E2E-05, UAT-05</td><td class="pass">Pass (DEF-02 fixed)</td></tr>
+    <tr><td>FR-13</td><td>Correct plate, note ≤ 2,000, decide once</td><td>UC-09</td><td>test_security_decides_review_once, test_review_note_up_to_2000_characters, TC-E2E-06/07, UAT-05; model gate waits: HW-14, HW-16</td><td class="pass">Pass (DEF-01 fixed); HW-14/16 not yet run</td></tr>
+    <tr><td>FR-14</td><td>Save every decision; filter by decision and period</td><td>UC-08, UC-10</td><td>TC-E2E-08, TC-SEC-03, UAT-08; HW-17 (lot recorded)</td><td class="open">Saving pass; filters and HW-17 not re-run</td></tr>
+    <tr><td>FR-15</td><td>Driver: free spaces and recommended lot</td><td>UC-02, UC-03</td><td>TC-E2E-01, UAT-01; HW-18 (live update)</td><td class="pass">Pass; HW-18 not yet run</td></tr>
+    <tr><td>FR-16</td><td>Lot counts from sensors</td><td>UC-02, UC-03</td><td>Built on the model (CR-01): HW-02, HW-03, HW-07, HW-08; test_device.py (12)</td><td class="pass">Pass (was Not built at v1.0.0)</td></tr>
+    <tr><td>FR-17</td><td>Admin deletes test records and photos</td><td>UC-11</td><td>TC-E2E-09</td><td class="pass">Pass</td></tr>
+    <tr><td>FR-18</td><td>Review photos private</td><td>UC-08, UC-09</td><td>TC-SEC-01, TC-SEC-02</td><td class="pass">Pass</td></tr>
+    <tr><td>NFR-01</td><td>Gate decision under 3 s</td><td>UC-08</td><td>TC-E2E timings 4.1–4.4 s; model 4.6 s (17 Dec); two round trips removed 18 Dec; HW-22</td><td class="fail">Fail (DEF-04); re-time HW-22 not yet run</td></tr>
+    <tr><td>NFR-02</td><td>Review photos deleted after decision or 30 days</td><td>UC-08, UC-09, UC-11</td><td>test_retention.py (8)</td><td class="pass">Pass (unit level)</td></tr>
+    <tr><td>RoC-15</td><td>Permit rules by lot and hour (permit_type_lots)</td><td>UC-05, UC-08</td><td>test_rules.py lot tests (10), rules read back from the live table (5 rows); HW-19, HW-20</td><td class="open">Automated pass; HW-19/20 not yet run</td></tr>
+    <tr><td>RoC-16</td><td>Manual barrier open with reason</td><td>UC-08, UC-09</td><td>test_rest_api.py manual-open tests; HW-21</td><td class="open">Automated pass; HW-21 not yet run</td></tr>
+    <tr><td>RoC-17</td><td>Violation reports with photo</td><td>new</td><td>test_rest_api.py violation tests (fake database)</td><td class="open">Code pass; table not applied</td></tr>
+    <tr><td>RoC-18</td><td>Occupancy forecast</td><td>UC-02</td><td>test_forecast.py (9); MAE 1.72 vs baseline 2.05 on synthetic history (python/forecast/EVALUATION.md)</td><td class="open">Pass on synthetic data only</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Use-case numbering map.</b> The first Deliverables file and the hardware test records use older numbers: its UC-04 Process gate entry and UC-05 Capture plate image = Task 3 UC-08; UC-06 Review uncertain read = UC-09; UC-07 Update lot occupancy = UC-02/03 (FR-16); UC-08 Issue visitor pass = UC-06/07; UC-09 Manage permits = UC-04/05; UC-10 Manage staff = UC-12; UC-11 Configure gate camera = Gate tab (UC-08); UC-12 Monitor gate activity = UC-10. This is DEF-05.</p>
+
+<h2 class="page"><span class="n">B</span>Data dictionary</h2>
+<p class="small">Supabase Postgres, schema <code>public</code>. Every table has row-level security; roles come from <code>profiles.role</code> through <code>private.has_role</code>. Source: <code>database/schema.sql</code>, <code>hardening_constraints.sql</code>, <code>task5_feedback.sql</code>, <code>permit_type_lots.sql</code>, <code>violations.sql</code>.</p>
+<h3>Enum types</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:22%"><code>staff_role</code></td><td>admin, staff, security</td><td style="width:22%"><code>permit_status</code></td><td>active, suspended, revoked</td></tr>
+    <tr><td><code>gate_decision</code></td><td>allow, deny, review, inspect</td><td><code>review_outcome</code></td><td>allow, deny</td></tr>
+    <tr><td><code>sensor_direction</code></td><td>entry, exit</td><td><code>permit_type</code></td><td>student, faculty, staff</td></tr>
+    <tr><td><code>violation_type</code> (pending)</td><td colspan="3">no_permit, wrong_lot, outside_hours, blocking, other</td></tr>
+  </tbody>
+</table>
+<h3>Tables</h3>
+<table class="tight">
+  <thead><tr><th style="width:15%">Table</th><th>Columns (type; key or rule)</th><th style="width:20%">Who may use it</th></tr></thead>
+  <tbody>
+    <tr><td><code>profiles</code></td><td>user_id uuid PK → auth.users; display_name text ≤ 120; role staff_role; is_active boolean (true)</td><td>Read own / admin; admin manages</td></tr>
+    <tr><td><code>vehicles</code></td><td>id uuid PK; plate_number text <b>unique</b>; owner_id → profiles; created_at</td><td>Admin only</td></tr>
+    <tr><td><code>vehicle_permits</code></td><td>id PK; vehicle_id → vehicles; permit_type; status permit_status (active); valid_from, valid_until date, until ≥ from</td><td>Admin only</td></tr>
+    <tr><td><code>visitor_passes</code></td><td>id PK; plate_number; valid_from, valid_until timestamptz, until &gt; from; host_id → profiles</td><td>All staff roles; host recorded</td></tr>
+    <tr><td><code>parking_lots</code></td><td>id PK; name <b>unique</b>; capacity ≥ 0; occupied_count 0..capacity; is_active</td><td>Staff read; drivers through <code>lot_availability()</code></td></tr>
+    <tr><td><code>sensor_events</code></td><td>id PK; lot_id → parking_lots; event_type sensor_direction; created_at</td><td>Written by the gate service</td></tr>
+    <tr><td><code>gate_events</code></td><td>id PK; plate_number; lot_id; decision gate_decision; confidence 0..1; decision_reason; occurred_at; vehicle_id, permit_id, visitor_pass_id (set null on delete); photo_path</td><td>Admin and security read; admin deletes</td></tr>
+    <tr><td><code>security_reviews</code></td><td>id PK; gate_event_id → gate_events <b>unique</b>; reviewer_id; final_decision review_outcome; notes ≤ 2,000; reviewed_at</td><td>Admin and security</td></tr>
+    <tr><td><code>permit_type_lots</code></td><td>PK (permit_type, lot_id → parking_lots, cascade); allowed_from time (00:00); allowed_to time (24:00); from &lt; to. 5 rows: faculty A+B 00–24, staff A+B 06–20, student B 07–22</td><td>Admin, staff, security read; admin writes</td></tr>
+    <tr><td><code>violations</code> <span class="open">(pending, not applied)</span></td><td>id PK; plate_number 2–32; vehicle_id, lot_id (set null); violation_type; note ≤ 500; photo_path; reported_by → profiles (= signed-in user); occurred_at</td><td>Admin and security read and add; admin deletes</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Functions:</b> <code>record_gate_check</code> (save a check, open a review), <code>decide_review</code> (decide once, correct plate), <code>delete_gate_events</code> (admin), <code>lot_availability()</code> (public counts). <b>Storage:</b> private bucket <code>gate-photos</code> (review photos; violation photos under <code>violations/</code>), signed links only. <b>Files outside the database:</b> <code>python/forecast/timetable.csv</code> and <code>history.csv</code> (synthetic forecast data).</p>
+
+<h2 class="page"><span class="n">C</span>Test summary</h2>
+<h3>Automated tests (run 18 Dec 2026: 116 passed, 0 failed)</h3>
+<table class="tight">
+  <thead><tr><th style="width:28%">File</th><th style="width:9%">Tests</th><th>Covers</th></tr></thead>
+  <tbody>
+    <tr><td><code>test_rules.py</code></td><td>34</td><td>Decision order, plates, permits, passes, spot checks, lot and hour rules</td></tr>
+    <tr><td><code>test_rest_api.py</code></td><td>38</td><td>/api routes: roles, passes, vehicles, permits, reviews, staff, manual open, violations, forecast</td></tr>
+    <tr><td><code>test_device.py</code></td><td>12</td><td>Model routes: device key, lot counts, gate entry, review wait, parked, retake</td></tr>
+    <tr><td><code>test_api.py</code></td><td>10</td><td>/check-plate and /check-permission, sign-in, CORS</td></tr>
+    <tr><td><code>test_forecast.py</code></td><td>9</td><td>Timetable, capacity limits, hourly steps, beats the baseline</td></tr>
+    <tr><td><code>test_retention.py</code></td><td>8</td><td>Photo deletion after decision or 30 days</td></tr>
+    <tr><td><code>test_plate_reader.py</code></td><td>5</td><td>Plate reading on synthetic photos, bad input</td></tr>
+    <tr><td colspan="2"><b>Total 116</b></td><td>No automated front-end tests (known gap).</td></tr>
+  </tbody>
+</table>
+<h3>Task 8 release testing (13 Dec 2026, v1.0.0)</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:40%">Automated tests at the time</td><td>79 / 79 passed</td></tr>
+    <tr><td>Live API checks (<code>tools/api_demo.py</code>)</td><td>23 / 23 passed</td></tr>
+    <tr><td>End-to-end and security checks (<code>tools/e2e_check.py</code>)</td><td>20 / 21 passed (the remaining failure is DEF-03; every check was also slower than NFR-01, DEF-04)</td></tr>
+    <tr><td>Acceptance tests by hand</td><td>UAT-01 to UAT-06 passed; UAT-07 (reset email), UAT-08 (Activity filters) and UAT-09 (Gate tab with the ESP32-CAM) not run. UAT-09 was later covered on the model by HW-13</td></tr>
+  </tbody>
+</table>
+<h3>Physical model tests (hardware/tests/TEST_RECORDS.md)</h3>
+<table class="tight">
+  <thead><tr><th style="width:22%">Tests</th><th style="width:16%">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>HW-01 to HW-07 (parts)</td><td class="pass">7 pass</td><td>HW-04 after the lights moved to the 3V3 pin</td></tr>
+    <tr><td>HW-08 to HW-13 (system)</td><td class="pass">6 pass</td><td>Bay sensor, allowed, expired, bad read, camera off, Gate tab (after fix)</td></tr>
+    <tr><td>HW-14 to HW-22</td><td class="open">9 not yet run</td><td>Fixes and features of 17–18 Dec: review delete, address change, retake, parked lot, live update, lot rules (2), manual open, gate time</td></tr>
+    <tr><td>Model defects</td><td>HW-D1–D3 fixed; HW-D4 open</td><td>HW-D4: the ESP32-CAM dropped off the network twice</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Not tested:</b> password-reset email (FR-03), plate accuracy on 100+ real photos (tools ready: <code>tools/capture_accuracy_photos.py</code>, <code>tools/plate_accuracy.py</code>), forecast on real history, restore into a fresh project.</p>
+
+<h2><span class="n">D</span>Release notes</h2>
+<p><b>v1.0.0 (13 Dec 2026, tagged).</b> Integrated web app, gate service and database; driver view, gate check from a photo, review, activity, visitor passes, permits, staff. Fixed DEF-01 and DEF-02. Known issues DEF-03 to DEF-06. Full notes: <code>RELEASE_NOTES.md</code>.</p>
+<p><b>Changes since v1.0.0 (39 commits, 14–18 Dec 2026; not tagged yet).</b></p>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:20%">Physical model</td><td>ESP32-S3 pin plan and parts; laser-cut board; part test sketches t0–t6; lot controller firmware (bay lights, LCD free spaces, APPROVED/DENIED/PLEASE WAIT, barrier on allow only, 1 s connect limit); ESP32-CAM gate camera sketch; LCD shows the lot to use.</td></tr>
+    <tr><td>Gate service</td><td>Device routes (<code>/device/lots</code>, <code>/device/gate/…</code>); review wait and retake; lot recorded when the car parks; lot and hour rules; manual open; violation routes; public <code>/forecast</code>; two fewer database round trips per check (DEF-04 work).</td></tr>
+    <tr><td>Web app</td><td>Live refresh of reviews and lot counts; Gate tab drives the model; lot rules on Permits; Open barrier card; Violations tab; forecast panels on Driver and Overview.</td></tr>
+    <tr><td>Database</td><td>Lots at 4 spaces for the model (approved 17 Dec); <code>permit_type_lots</code> applied 18 Dec; <code>violations.sql</code> written, not applied.</td></tr>
+    <tr><td>Documents</td><td>CR-01, release v1.1 addendum, Record of Changes (18 rows), Task 7 device routes note, DFD, hardware test records.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page"><span class="n">E</span>Configuration management</h2>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:28%">Repository</td><td>github.com/majedahadi2004-cmyk/smart-campus-parking (Git, one branch <code>main</code>)</td></tr>
+    <tr><td>Release tag</td><td><code>v1.0.0</code>, 13 Dec 2026 (Task 8). The next tag is planned after the model tests.</td></tr>
+    <tr><td>History</td><td>69 commits from 30 Nov to 18 Dec 2026; 30 up to v1.0.0, 39 after. Commits per day: 30 Nov 7, 1 Dec 1, 8 Dec 15, 13 Dec 12, 14 Dec 5, 15 Dec 2, 16 Dec 1, 17 Dec 17, 18 Dec 9.</td></tr>
+    <tr><td>Commits since v1.0.0 by folder</td><td>hardware 29, python 11, app 5, submissions 5, database 2 (a commit may touch several folders)</td></tr>
+    <tr><td>Pushed</td><td>The last 11 commits (18 Dec) are local and not pushed yet, so the live site does not have the 18 Dec features.</td></tr>
+    <tr><td>Deployment</td><td>Vercel builds <code>app/</code> from <code>main</code> on every push; the gate service runs on the laptop; firmware is uploaded by USB.</td></tr>
+    <tr><td>Kept out of Git</td><td><code>.env</code> files (except <code>.env.example</code>), both <code>wifi_secrets.h</code>, <code>python/backups/</code>, <code>python/logs/</code>, <code>python/accuracy/photos/</code>, <code>node_modules/</code>, <code>.venv/</code>, <code>dist/</code></td></tr>
+    <tr><td>Database changes</td><td>Plain SQL scripts in <code>database/</code>, numbered in <code>database/README.md</code>; applied by hand in the SQL Editor only after the sponsor's or student's approval.</td></tr>
+  </tbody>
+</table>
+<h3>Approved changes</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:22%">CR-01 (14 Dec)</td><td>Hardware model: sensors, parts, budget; HTTP device routes instead of MQTT</td></tr>
+    <tr><td>17 Dec</td><td>Lots set to 4 spaces each for the model demos (to be set back to 50 after)</td></tr>
+    <tr><td>18 Dec</td><td>Permit rules by lot and hour (<code>permit_type_lots</code>)</td></tr>
+    <tr><td>Record of Changes</td><td>18 rows, <code>submissions/change_requests/record_of_changes.pdf</code></td></tr>
+  </tbody>
+</table>
+<h3>Unresolved issues</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:14%">DEF-03</td><td>Clean synthetic photo reads at 60% and goes to review (minor; safe failure)</td></tr>
+    <tr><td>DEF-04</td><td>Gate check over 3 s (major, NFR-01); 18 Dec change not yet timed on the model</td></tr>
+    <tr><td>DEF-05</td><td>Older use-case numbers in some documents (map in appendix A)</td></tr>
+    <tr><td>DEF-06</td><td>Supabase leaked-password protection off</td></tr>
+    <tr><td>HW-D4</td><td>ESP32-CAM can drop off the network; press RST</td></tr>
+    <tr><td>Pending</td><td><code>violations.sql</code> not applied; FR-03 not tested; no real-photo accuracy result; HW-14 to HW-22 not run</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page"><span class="n">F</span>Contributions and reflection</h2>
+<p class="small">The project has one member, so every contribution is the student's. Evidence is the Git history (author on every commit) and the task deliverables.</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Area</th><th>Work</th><th style="width:28%">Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Planning and analysis</td><td>Proposal, charter, stakeholders, requirements, use cases, feasibility</td><td>Tasks 1–3 PDFs</td></tr>
+    <tr><td>Design</td><td>ERD, screens and storyboard, architecture, API, DFD</td><td>Tasks 4–7 PDFs, <code>submissions/dfd/</code></td></tr>
+    <tr><td>Database</td><td>Schema, security policies, functions, migrations</td><td><code>database/</code> (8 commits)</td></tr>
+    <tr><td>Gate service</td><td>FastAPI service, rules, plate reading, device routes, forecast</td><td><code>python/</code> (15 commits)</td></tr>
+    <tr><td>Web app</td><td>React screens for every role</td><td><code>app/</code> (9 commits)</td></tr>
+    <tr><td>Physical model</td><td>Parts, wiring, board, firmware, tests on the model</td><td><code>hardware/</code> (34 commits), HW-01 to HW-13</td></tr>
+    <tr><td>Testing and release</td><td>Test plan, results, defects, release v1.0.0</td><td>Task 8 PDF, tag v1.0.0</td></tr>
+  </tbody>
+</table>
+<p class="small">Commit counts are over the whole history; a commit may touch several folders.</p>
+
+<h3>Individual reflection (to be written by the student)</h3>
+<div class="template">
+  <b>1. What went well</b><p>…</p>
+  <b>2. What was hard and how it was solved</b><p>…</p>
+  <b>3. What I would do differently</b><p>…</p>
+  <b>4. Skills learned (technical and professional)</b><p>…</p>
+  <b>5. How the sponsor's feedback changed the project</b><p>…</p>
+</div>
+
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the screens, the permit and review rules, and the fixes and extensions made along the way are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code, ran the screens in a browser to take the screenshots, and laid out the documents. The student directed and reviewed every change, tested the app and is responsible for the content.</div>
+
+</body>
+</html>
