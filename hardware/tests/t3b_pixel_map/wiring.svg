@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="Arial, sans-serif">
+  <rect width="900" height="520" fill="#ffffff"/>
+  <text x="450" y="36" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Pixel map test: wiring (USB unplugged while wiring)</text>
+
+  <!-- ESP32 -->
+  <rect x="40" y="90" width="210" height="330" rx="10" fill="#1f2a44"/>
+  <text x="145" y="125" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">ESP32-S3</text>
+  <text x="145" y="148" font-size="13" text-anchor="middle" fill="#cdd">USB to laptop (COM7)</text>
+  <g font-size="17" fill="#fff" font-weight="bold">
+    <circle cx="240" cy="200" r="8" fill="#e33"/><text x="80" y="206">3V3</text>
+    <circle cx="240" cy="280" r="8" fill="#ddd"/><text x="80" y="286">GND</text>
+    <circle cx="240" cy="360" r="8" fill="#3b3"/><text x="80" y="366">GPIO 13</text>
+  </g>
+
+  <!-- red wire -->
+  <line x1="248" y1="200" x2="640" y2="200" stroke="#e33" stroke-width="6"/>
+  <text x="440" y="190" font-size="15" text-anchor="middle" fill="#c22">red wire = power</text>
+
+  <!-- white wire (drawn grey so it shows) -->
+  <line x1="248" y1="280" x2="640" y2="280" stroke="#999" stroke-width="6"/>
+  <text x="440" y="270" font-size="15" text-anchor="middle" fill="#555">white wire = ground</text>
+
+  <!-- data via resistor -->
+  <line x1="248" y1="360" x2="390" y2="360" stroke="#3b3" stroke-width="6"/>
+  <rect x="390" y="345" width="90" height="30" rx="6" fill="#e8c98a" stroke="#8a6a2a" stroke-width="2"/>
+  <line x1="410" y1="345" x2="410" y2="375" stroke="#8a4a00" stroke-width="4"/>
+  <line x1="425" y1="345" x2="425" y2="375" stroke="#8a4a00" stroke-width="4"/>
+  <line x1="440" y1="345" x2="440" y2="375" stroke="#8a4a00" stroke-width="4"/>
+  <line x1="460" y1="345" x2="460" y2="375" stroke="#c9a000" stroke-width="4"/>
+  <text x="435" y="400" font-size="15" text-anchor="middle" fill="#333">330 Ω resistor</text>
+  <text x="435" y="418" font-size="12" text-anchor="middle" fill="#666">(on the breadboard, across 2 rows)</text>
+  <line x1="480" y1="360" x2="640" y2="360" stroke="#3b3" stroke-width="6"/>
+  <text x="560" y="350" font-size="15" text-anchor="middle" fill="#282">green wire = data</text>
+
+  <!-- plug -->
+  <rect x="640" y="175" width="40" height="210" rx="6" fill="#333"/>
+  <text x="660" y="410" font-size="13" text-anchor="middle" fill="#333">3-pin plug</text>
+  <text x="660" y="426" font-size="12" text-anchor="middle" fill="#666">INPUT end</text>
+
+  <!-- lights -->
+  <line x1="680" y1="280" x2="860" y2="280" stroke="#555" stroke-width="4"/>
+  <g>
+    <circle cx="720" cy="280" r="16" fill="#fff" stroke="#999" stroke-width="2"/><text x="720" y="285" font-size="13" text-anchor="middle">0</text>
+    <circle cx="770" cy="280" r="16" fill="#fff" stroke="#999" stroke-width="2"/><text x="770" y="285" font-size="13" text-anchor="middle">1</text>
+    <circle cx="820" cy="280" r="16" fill="#fff" stroke="#999" stroke-width="2"/><text x="820" y="285" font-size="13" text-anchor="middle">2</text>
+  </g>
+  <text x="790" y="250" font-size="13" text-anchor="middle" fill="#333">lights 0, 1, 2 … 8</text>
+
+  <!-- extra wires note -->
+  <line x1="700" y1="175" x2="740" y2="130" stroke="#e33" stroke-width="3" stroke-dasharray="6 4"/>
+  <line x1="712" y1="175" x2="760" y2="135" stroke="#999" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="780" y="120" font-size="13" text-anchor="middle" fill="#333">2 extra loose wires:</text>
+  <text x="780" y="137" font-size="13" text-anchor="middle" fill="#333">leave unconnected</text>
+
+  <text x="450" y="475" font-size="15" text-anchor="middle" fill="#111">Then: upload t3b_pixel_map on COM7 (USB CDC On Boot: Disabled), Serial Monitor 115200, press RST.</text>
+  <text x="450" y="498" font-size="13" text-anchor="middle" fill="#666">3V3 is fine for this test at low brightness; the finished model powers the lights from the 5 V adapter.</text>
+</svg>
