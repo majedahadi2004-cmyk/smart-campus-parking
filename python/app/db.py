@@ -228,6 +228,30 @@ class Database:
             {"photo_path": "not.is.null", "select": "id,photo_path,occurred_at,security_reviews(reviewed_at)"},
         )
 
+    async def remove_unreadable_check(self, event_id: str) -> bool:
+        """Removes a gate check that a retake from the Gate tab replaced: only if its
+        plate was unreadable and its review is still open. Returns True if removed."""
+        rows = await self._get("gate_events", {"id": f"eq.{event_id}",
+                                               "select": "plate_number,photo_path,security_reviews(final_decision)"})
+        if not rows or rows[0]["plate_number"] != "UNREADABLE":
+            return False
+        reviews = rows[0].get("security_reviews") or []
+        if isinstance(reviews, dict):
+            reviews = [reviews]
+        if any(review.get("final_decision") for review in reviews):
+            return False
+        if rows[0].get("photo_path"):
+            await self.delete_photos([event_id], [rows[0]["photo_path"]])
+        for table, column in (("security_reviews", "gate_event_id"), ("gate_events", "id")):
+            response = await self.client.delete(
+                f"{self.base}/rest/v1/{table}",
+                params={column: f"eq.{event_id}"},
+                headers={**self.headers, "Prefer": "return=minimal"},
+            )
+            if response.status_code >= 400:
+                raise DatabaseError(f"{table}: HTTP {response.status_code} {response.text[:300]}")
+        return True
+
     async def delete_photos(self, event_ids: list[str], paths: list[str]) -> None:
         """Deletes the files through the Storage API, then clears photo_path."""
         response = await self.client.request(

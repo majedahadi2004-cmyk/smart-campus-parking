@@ -20,7 +20,7 @@ class FakeDB:
             "Lot B": {"id": "lot-b", "name": "Lot B", "capacity": 4, "occupied_count": 3},
         }
         self.events, self.reviews, self.checks = [], {}, []
-        self.decisions, self.parked = {}, {}
+        self.decisions, self.parked, self.removed = {}, {}, []
 
     async def lots_by_name(self):
         return self.lots
@@ -41,6 +41,10 @@ class FakeDB:
 
     async def set_parked_lot(self, event_id, lot_id):
         self.parked[event_id] = lot_id
+
+    async def remove_unreadable_check(self, event_id):
+        self.removed.append(event_id)
+        return True
 
     async def known_plates(self):
         return []
@@ -177,3 +181,12 @@ def test_parked_lot_saved_only_for_allowed_cars(setup):
     assert client.post(f"/device/gate/{uuid.uuid4()}/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 404
     assert client.post("/device/gate/not-an-id/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 400
     assert denied not in db.parked
+
+
+def test_replaced_check_is_passed_to_the_database(setup):
+    client, db, _ = setup
+    event = str(uuid.uuid4())
+    assert client.post(f"/device/gate/{event}/replaced", headers=KEY).json() == {"removed": True}
+    assert db.removed == [event]
+    assert client.post("/device/gate/nope/replaced", headers=KEY).status_code == 400
+    assert client.post(f"/device/gate/{event}/replaced").status_code == 401

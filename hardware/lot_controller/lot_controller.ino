@@ -162,11 +162,13 @@ enum Gate { IDLE, SETTLING, OPEN, CLOSING, DENIED, WAITING, NO_LINK, REMOTE } ga
 unsigned long gateSince = 0, lastPoll = 0, openedAt = 0, lastSignalPoll = 0;
 long lastSeq = -1;          // the last Gate tab check seen (-1 = none yet, set at the first poll)
 String reviewId;
+String replacedId;             // check on PLEASE WAIT that a Gate tab retake is replacing
 String parkId;                 // allowed gate check still waiting to see where the car parks
 unsigned long parkSince = 0;
 const unsigned long PARK_WINDOW_MS = 60000;
 
 void toIdle() {
+  replacedId = "";
   gate = IDLE;
   servoTo(DOWN_ANGLE);
   setGateLight(RED);
@@ -217,6 +219,20 @@ void reportParked(int lot) {
   Serial.printf("Car parked in %s: HTTP %d\n", LOT_NAMES[lot], code);
 }
 
+// A Gate tab check finished. If it was a retake for a car on PLEASE WAIT, the first
+// check (unreadable plate) is removed from the review list by the service.
+void remoteDecided(const String& body) {
+  String decision = jsonValue(body, "decision");
+  Serial.println("Gate tab check: " + decision);
+  applyDecision(decision, jsonValue(body, "gate_event_id"));
+  if (replacedId.length()) {
+    String answer;
+    int code = callService("POST", "/device/gate/" + replacedId + "/replaced", "{}", answer, 5000);
+    Serial.printf("First check replaced: HTTP %d %s\n", code, answer.c_str());
+    replacedId = "";
+  }
+}
+
 // Checks started from the web app's Gate tab. Returns true if one was started.
 bool signalOffline = false;   // true = the last poll could not reach the service
 
@@ -241,14 +257,14 @@ bool pollSignal() {
     if (lastSeq < 0 || seq == lastSeq) { lastSeq = seq; return false; }   // first poll: only remember
     lastSeq = seq;                                                       // != also covers a service restart
     if (state == "checking") {
-      if (gate == WAITING) Serial.println("New photo from the Gate tab replaces the waiting check");
+      if (gate == WAITING) { Serial.println("New photo from the Gate tab replaces the waiting check"); replacedId = reviewId; }
       gate = REMOTE; gateSince = now; setGateLight(AMBER); lcdLines("   CHECKING...", "");
       Serial.println("Gate tab check started: waiting for its result");
       return true;
     }
     if (state == "decided" && jsonNumber(body, "age_seconds") < 10) {   // finished between two polls
-      Serial.println("Gate tab check: " + jsonValue(body, "decision"));
-      applyDecision(jsonValue(body, "decision"), jsonValue(body, "gate_event_id"));
+      if (gate == WAITING) replacedId = reviewId;
+      remoteDecided(body);
       return true;
     }
     return false;
@@ -256,11 +272,13 @@ bool pollSignal() {
   // gate == REMOTE
   if (seq != lastSeq) { lastSeq = seq; gateSince = now; return false; } // a newer check started: follow that one
   if (state == "decided") {
-    Serial.println("Gate tab check: " + jsonValue(body, "decision"));
-    applyDecision(jsonValue(body, "decision"), jsonValue(body, "gate_event_id"));
+    remoteDecided(body);
   } else if (state == "failed") {
     Serial.println("Gate tab check failed");
-    toIdle();
+    if (replacedId.length()) {                       // retake failed: back to waiting on the first check
+      gate = WAITING; reviewId = replacedId; replacedId = ""; lastPoll = now;
+      lcdLines("  PLEASE WAIT", " Security check");
+    } else toIdle();
   }
   return false;
 }

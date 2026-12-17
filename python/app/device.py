@@ -7,7 +7,8 @@ hardware/lot_controller/wifi_secrets.h) in the X-Device-Key header.
     POST /device/gate/entry           car at the gate -> photo from the ESP32-CAM -> decision
     GET  /device/gate/signal          the latest check started from the web app's Gate tab
     GET  /device/gate/{gate_event_id} a review's outcome once security has decided
-    POST /device/gate/{gate_event_id}/parked  the lot an allowed car parked in
+    POST /device/gate/{gate_event_id}/parked    the lot an allowed car parked in
+    POST /device/gate/{gate_event_id}/replaced  an unreadable check a retake replaced
 """
 
 from __future__ import annotations
@@ -169,3 +170,19 @@ async def gate_parked(gate_event_id: str, body: Parked, db: Database = Depends(g
     except DatabaseError as error:
         raise HTTPException(502, str(error)) from error
     return {"lot": body.lot}
+
+
+@router.post("/gate/{gate_event_id}/replaced", dependencies=[Depends(require_device)])
+async def gate_replaced(gate_event_id: str, db: Database = Depends(get_db)) -> dict:
+    """A car on PLEASE WAIT got a clear result from a new photo taken in the Gate tab:
+    its first check is removed from the review list, but only if that plate was
+    unreadable and no one has decided the review yet."""
+    try:
+        uuid.UUID(gate_event_id)
+    except ValueError as error:
+        raise HTTPException(400, "gate_event_id is not a valid ID.") from error
+    try:
+        removed = await db.remove_unreadable_check(gate_event_id)
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    return {"removed": removed}
