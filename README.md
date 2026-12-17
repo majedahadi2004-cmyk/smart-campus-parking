@@ -4,7 +4,7 @@ CSCI490 (Information Systems Development) senior project by Majed Abdelhadi (122
 
 This is the single project note. It replaces the old `HANDOFF.md`, `database/README.md` and `python/README.md`. Read it before changing anything, and update it after any change, because more than one assistant works on this project.
 
-Last updated: 8 December 2026.
+Last updated: 17 December 2026.
 
 ## Contents
 
@@ -24,10 +24,12 @@ Last updated: 8 December 2026.
 The prototype has one model gate and two parking lots, **Lot A** and **Lot B**, with 50 spaces each (100 in total).
 
 - **Drivers** see how many spaces are free in each lot and which lot is recommended.
-- **At the gate**, the ESP32-CAM captures the license plate. The system checks it against permits and visitor passes and records **allow**, **deny** or **review**. The gate opens only after an allow.
+- **At the gate**, the ESP32-CAM captures the license plate. The system checks it against permits and visitor passes and records **allow**, **deny**, **review** (unclear plate) or **inspect** (officer checks the car). The barrier opens only after an allow.
 - **Security officers** decide the review cases (unclear plate or no clear match).
 - **Administrators** manage staff accounts and permits, set up the gate camera, and watch gate activity.
-- **Entry and exit sensors** keep each lot's count up to date.
+- **Bay sensors** on the physical model keep each lot's count up to date.
+
+A cardboard **physical model** (`hardware/`) runs the whole flow: 8 bays with IR sensors and lights, an entry gate with the ESP32-CAM, a servo barrier and an LCD. Its ESP32-S3 talks to the gate service over Wi-Fi (HTTP).
 
 ## Folder layout
 
@@ -45,8 +47,8 @@ The vault root is the `Senior Project` folder.
 | `Smart Campus Parking/app/` | React + Vite web app (all staff screens and the driver view) |
 | `Smart Campus Parking/database/` | Supabase notes and SQL scripts |
 | `Smart Campus Parking/python/` | Python gate service (FastAPI): permission check, plate reading, `/api` routes for staff actions, tests |
-| `Smart Campus Parking/hardware/` | ESP32-CAM setup guide and Wi-Fi settings file (`wifi_secrets.h`, not committed) |
-| `Smart Campus Parking/submissions/` | Course deliverables, one folder per task (`task1` … `task7`, `sign`): HTML sources and the PDFs handed in |
+| `Smart Campus Parking/hardware/` | Physical model: lot controller firmware (`lot_controller/`), camera sketch (`gate_camera/`), part tests and test records (`tests/`), model plans and laser files (`model/`), ESP32-CAM guide. Wi-Fi settings files (`wifi_secrets.h`) are not committed |
+| `Smart Campus Parking/submissions/` | Course deliverables, one folder per task (`task1` … `task8`, `sign`, `change_requests`): HTML sources and the PDFs handed in |
 | `Smart Campus Parking/Task N/` | Local copies of what was submitted for each task (not committed) |
 
 Keep each part in its own folder. Python code, its dependency file and its notes belong in `python/`, separate from the React app.
@@ -76,7 +78,7 @@ npm start
 .venv\Scripts\python -m pytest
 ```
 
-The service runs at http://localhost:8000 (`/health`, `/check-plate`, `/check-permission`, `/docs` for a test page). Plate reading needs the vision libraries once and the plate detector file in `python/models/plate_detector.onnx` (download link and hash in `python/requirements-vision.txt`); the first start downloads EasyOCR's models and takes longer. Without the detector file, the service still works but reads the whole photo, which is slower. In the Gate tab's Camera settings, set **Permission check service URL** to `http://localhost:8000/check-permission`. The camera setup is in `hardware/ESP32_CAM_SETUP.md`; without the camera, set `MOCK_CAMERA=true` in `python/.env` and use `http://localhost:8000/mock-camera/capture` as the Snapshot URL.
+The service runs at http://localhost:8000 (`/health`, `/check-plate`, `/check-permission`, `/device/...` for the model, `/docs` for a test page). For the physical model, start it with `--host 0.0.0.0` instead of `--reload` so the ESP32 can reach it over Wi-Fi. Plate reading needs the vision libraries once and the plate detector file in `python/models/plate_detector.onnx` (download link and hash in `python/requirements-vision.txt`); the first start downloads EasyOCR's models and takes longer. Without the detector file, the service still works but reads the whole photo, which is slower. In the Gate tab's Camera settings, set **Permission check service URL** to `http://localhost:8000/check-permission`. The camera setup is in `hardware/ESP32_CAM_SETUP.md`; without the camera, set `MOCK_CAMERA=true` in `python/.env` and use `http://localhost:8000/mock-camera/capture` as the Snapshot URL.
 
 Source files are in `app/src/`:
 
@@ -115,24 +117,40 @@ Source files are in `app/src/`:
 - **Staff** (UC-10, admin): change role, set active or inactive (not for your own account), add a profile for a login made in Supabase.
 
 - **Live site:** https://smart-campus-parking-topaz.vercel.app (Vercel). The driver view opens by default; staff sign in at `#/signin`. A printable driver sign with a QR code to the site is in `submissions/sign/`.
-- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. 79 tests pass.
+- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. Device routes for the physical model (`python/app/device.py`, see "Physical model" below). 91 tests pass (17 Dec).
+- **Live updates:** the Reviews list refreshes every 4 seconds and the lot counts every 5 seconds, so cars sent to security and bay changes on the model appear without pressing Refresh.
 - **Release v1.0.0** (Task 8, 13 Dec 2026): tested and tagged; test plan, results, traceability matrix, defect log, deployment and recovery plan in `submissions/task8/release_v1.0.0.pdf`; summary in `RELEASE_NOTES.md`. Live checks: `python/tools/api_demo.py`, `python/tools/e2e_check.py`; data backup: `python/tools/backup_data.py`.
 - **Test accounts:** `test.admin`, `test.staff` and `test.security` (passwords only in `python/.env`).
 
-**Not connected yet**
+**Physical model** (working on the breadboard since 17 Dec 2026; not glued yet)
 
-- Entry/exit sensors, the barrier servo, the spaces display and the model board (planned, see the Task 7 document's hardware section). The ESP32-CAM works with the gate service; without it, the mock camera is used.
-- Occupancy shown is the value stored in Supabase, not a live sensor count.
-- In the lot model, the database stores only a count per lot, so which bays look occupied is only an example.
+- **Lot controller** (`hardware/lot_controller/lot_controller.ino`, ESP32-S3): 8 bay sensors → bay lights (green free, red taken) and the LCD's free-space count; counts sent to the gate service on every change and every 30 s.
+- **Entry gate:** a car in the entry beam turns the gate light amber; after 1.5 s (so the car stops) the service takes the ESP32-CAM photo, reads the plate and applies the rules. The LCD never shows the plate.
+  - allow → APPROVED, barrier up, down after the car has passed;
+  - deny → DENIED, barrier stays down;
+  - review / inspect → PLEASE WAIT with a blinking light until security decides in the web app (or the review is deleted);
+  - camera or network error → NO CONNECTION, barrier stays down.
+- **Gate tab link:** a Capture and check in the web app drives the model's gate the same way. For a car on PLEASE WAIT it is a retake: the new result applies, and a first check with an unreadable plate is removed from the review list.
+- **Where the car parked:** the first bay taken within 60 s of an allow puts that lot on the gate event (Activity's Lot column). A best guess: two cars close together can be swapped.
+- **Device routes** (key in the `X-Device-Key` header, `DEVICE_KEY` in `python/.env` and `wifi_secrets.h`): `POST /device/lots`, `POST /device/gate/entry`, `GET /device/gate/signal`, `GET /device/gate/{id}`, `POST /device/gate/{id}/parked`, `POST /device/gate/{id}/replaced`.
+- **Test records:** `hardware/tests/TEST_RECORDS.md` (part tests HW-01 to HW-07, system tests HW-08 to HW-18, defects).
+- **Running it:** set `DEVICE_KEY` and `CAMERA_URL` in `python/.env`; copy `hardware/lot_controller/wifi_secrets.example.h` to `wifi_secrets.h` and fill in the Wi-Fi, the laptop's address (`SERVICE_URL`) and the same key. The laptop, controller and camera must be on the same 2.4 GHz network; if the laptop's address changes, update `SERVICE_URL` and upload again.
+
+**Limits**
+
+- The database stores only a count per lot, so in the web app's lot model which bays look occupied is only an example.
+- The service keeps the Gate tab signal in memory, so the model follows Gate tab checks only when they go through the laptop's service (not the live site).
 
 **Planned**
 
 - A one-step "invite staff" form. Creating a login needs Supabase's secret key, so it must run in a Supabase Edge Function or the FastAPI service. Today the admin invites the user in Supabase, then adds the profile in the Staff tab.
-- Sensor input, automatic occupancy updates and the occupancy forecast.
+- The occupancy forecast.
 
 ## Database
 
 The database is hosted in Supabase. There is no local database file.
+
+**Lot sizes now:** Lot A and Lot B are set to **4 spaces each** for the physical model (17 Dec 2026, with approval; before: 50 each, 23 and 41 taken). Set them back to 50 after the model demos.
 
 - Project URL: https://jcxqdzpdlafkruwoowka.supabase.co
 - Dashboard: https://supabase.com/dashboard/project/jcxqdzpdlafkruwoowka
@@ -167,14 +185,14 @@ The full schema and the row-level security are in `database/schema.sql` and `dat
 
 **Sample data:** [`database/seed_sample_data.sql`](database/seed_sample_data.sql) loads made-up data. Every plate starts with `TST-` and every sample gate event's reason ends with `[sample]`. The script deletes its old rows first, so it can be run again. Gate events are random, busier in campus daytime (UTC+2), so each run gives different times, plates and outcomes. Run `add_inspect_decision.sql` before it on a new database.
 
-- Running it again deletes **every** sensor event in Lot A and Lot B. Don't run it once real sensors send data.
+- Running it again deletes **every** sensor event in Lot A and Lot B. The model's bay sensors now write real sensor events, so don't run it without a backup.
 - To remove the sample data, delete rows whose plate starts with `TST-` and gate events whose reason ends with `[sample]`.
 
 **Access:** row-level security lets only active `admin`, `staff` or `security` profiles read data. Gate events, sensor events and reviews are limited to `admin` and `security`.
 
-**Duplicate sensor events:** `sensor_events.event_id` was removed to match the ERD, so duplicates are no longer blocked. Add a de-duplication key back when the sensors are connected.
+**Sensor events:** the gate service adds one `sensor_events` row per car in or out when the model's count changes, so a repeated report with the same count adds nothing.
 
-[`database/demo_lot_capacity.sql`](database/demo_lot_capacity.sql) sets both lots to 50 spaces. `match_erd.sql` now does this too, so it is not needed any more.
+[`database/demo_lot_capacity.sql`](database/demo_lot_capacity.sql) sets both lots to 50 spaces; [`database/model_lot_capacity.sql`](database/model_lot_capacity.sql) sets them to 4 for model demos.
 
 Put reviewed migrations, seed data and schema notes in `database/`. Database credentials stay in `app/.env.local`.
 
@@ -203,13 +221,13 @@ The service is built (`python/app/main.py`); see the Python commands under "Run 
 
 ## Planned tools
 
-From the Tools Guide. Note that the guide lists MySQL, but the project now uses Supabase (PostgreSQL).
+From the Tools Guide. Changes since: the guide lists MySQL, but the project uses Supabase (PostgreSQL); it lists MQTT for sensor counts, but the model sends them to the gate service over HTTP (simpler, no extra broker); it lists HC-SR04 or IR sensors, and the model uses IR sensors.
 
 | Area | Tools |
 |---|---|
-| Hardware | ESP32-CAM (plate photo), ESP32 (sensors, barrier, display), HC-SR04 or IR sensors, servo barrier arm, LED spaces display |
+| Hardware | ESP32-CAM (plate photo), ESP32-S3 (sensors, barrier, display), IR sensors, SG90 servo barrier arm, 16×2 LCD spaces display, addressable lights |
 | AI and images | OpenCV, YOLO (find the plate), EasyOCR (read the plate; low confidence goes to review), scikit-learn (hourly forecast) |
-| Software | Arduino framework, Python + FastAPI, React, HTTPS, MQTT (sensor counts), Supabase |
+| Software | Arduino framework, Python + FastAPI, React, HTTPS, HTTP from the model to the gate service, Supabase |
 
 Privacy rules from the proposal:
 
@@ -245,7 +263,22 @@ What each deliverable needs:
   - Week 12: all use cases, roles, reports and error handling.
   - Week 13: testing, installation and demo rehearsal.
 - **Also required:** a DFD, a requirement traceability matrix (requirement → use case → screen → table → test), and a test record for each test case (ID, steps, expected result, actual result, pass/fail).
-- **Technical report sections:** overview, requirements, system design, database design, implementation, testing, screenshots, conclusions.
+- **Technical report sections:** overview, requirements, system design, database design, implementation, testing, screenshots, conclusions, references.
+
+**Progress against the guide (17 Dec 2026)**
+
+| Deliverable | Status |
+|---|---|
+| Project proposal | Done (Task 1) |
+| Storyboard | Done (Task 2, Deliverables docx) |
+| Use cases | Done (Deliverables docx) |
+| Ethics quiz | Asked the instructor by email; waiting for the answer |
+| ERD and data dictionary | Done (Task 5) |
+| Implementation | Done: web app, gate service, database, release v1.0.0 (Tasks 6–8) and the physical model |
+| Traceability matrix and test records | Software: Task 8 PDF. Hardware: `hardware/tests/TEST_RECORDS.md` (not yet in the matrix) |
+| DFD | Not started |
+| Final presentation | Not started (needs a live demo, the six talking points, a recorded backup and the AI-use statement) |
+| Technical report | Not started |
 
 ## Design deliverables
 
@@ -295,12 +328,13 @@ Design choices to keep consistent in code:
 
 ## Next steps
 
-1. Submit Task 8: `Task 8/release_v1.0.0.pdf`, the live URL, the repository link and tag `v1.0.0`, and a demo recording (script in the PDF, section 08). Open defects DEF-03 to DEF-06 are in the PDF.
-2. Hardware phase: ESP32 with the servo barrier, 4 entry/exit sensors and the spaces display, the model board, and a sensor route that writes `sensor_events`.
-3. Prepare the DFD, the traceability matrix, the test records and the technical report the guide requires.
-4. Apply any feedback on Tasks 4, 6 and 7.
-5. Final presentation: include the approved AI-use statement.
-6. Turn on leaked password protection in Supabase (Authentication → Policies), flagged by the security advisor.
+1. Finish the model: run the open system tests (HW-14 to HW-18), glue it, power the ESP32-CAM from the 5 V rail, add wire slack for the hinged lid.
+2. DFD, add the hardware tests to the traceability matrix, and the technical report.
+3. Final presentation with a live demo, a recorded backup and the approved AI-use statement.
+4. Set the lots back to 50 spaces after the model demos.
+5. Ethics quiz: follow up on the instructor's email answer.
+6. Apply any feedback on Tasks 4, 6 and 7.
+7. Turn on leaked password protection in Supabase (Authentication → Policies), flagged by the security advisor.
 
 ## Change log
 
@@ -345,3 +379,6 @@ Design choices to keep consistent in code:
 - 13 Dec 2026: Tried Lot A and Lot B at 4 spaces each for the model, then went back to 50 each (23 and 41 taken) the same day, because the course tasks use the 50-space lots. `database/model_lot_capacity.sql` is kept as an optional script for model demos only.
 - 13 Dec 2026: Task 8 release v1.0.0. Ran 79 automated tests, 23 live API checks and 21 end-to-end/security checks (`python/tools/e2e_check.py`, new). Found and fixed DEF-01 (review notes limited to 500 instead of 2,000 characters in the API) and DEF-02 (API review queue not oldest first); logged DEF-03 to DEF-06 (OCR confidence on one clean photo, gate check 4.1–4.4 s vs 3 s, old UC numbers in Task 7, leaked-password protection off). Added `python/tools/backup_data.py` (backup taken: 434 rows) and `python/backups/` to `.gitignore`. Document `submissions/task8/release_v1.0.0.pdf`, `RELEASE_NOTES.md`, tag `v1.0.0`.
 - 13 Dec 2026: Model template changed to cut-out pieces on 2 A4 sheets (`hardware/model/template_2xA4.pdf`): Lot A, gate and display base on sheet 1, Lot B and a layout plan on sheet 2; the ESP32 and power parts go on a bottom cardboard layer and are not printed. Wire list regenerated (22 runs, 22.2 m). Old A2 version moved to `hardware/model/a2_version/`. Added `plate_test_sheet.pdf` (4–10 mm letters) to find the plate size the camera reads.
+- 14 Dec 2026: Bought the model parts; part tests 1–3 (board, IR sensors, lights) on the breadboard.
+- 15–17 Dec 2026: Part tests 2b, 4, 5 and 6 passed (lights with sensors, servo down 90° / up 0°, LCD at 0x27, everything together). Final power layout: lights on the ESP32's 3V3 pin, sensors on an LD1117V33 regulator, servo and LCD on the 5 V adapter. Laser-cut cardboard files and change request CR-01.
+- 17 Dec 2026: Lot controller firmware and gate service device routes. Lots set to 4 spaces each for the model (with approval). Web app review list and lot counts refresh live. Gate tab checks drive the model's gate; 1.5 s wait before the gate photo; deleting a review releases the gate; a retake replaces an unreadable check; the lot an allowed car parks in is recorded. System tests and defects in `hardware/tests/TEST_RECORDS.md`. 91 tests pass. MQTT replaced by HTTP in the notes.

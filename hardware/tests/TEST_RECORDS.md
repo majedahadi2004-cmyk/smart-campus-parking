@@ -1,0 +1,50 @@
+# Hardware test records (physical model)
+
+Test records for the physical model, in the course guide's format (ID, use case, steps, expected result, actual result, pass or fail). They extend the software test records in `submissions/task8/release_v1.0.0.pdf`.
+
+Results are what was seen on the model and in the gate service log. Nothing is estimated. A test marked **Not yet run** has not been tried on the model.
+
+Set-up: ESP32-S3-N16R8 lot controller (COM6, USB CDC On Boot enabled), AI-Thinker ESP32-CAM with a GC2145 sensor, 10 IR sensors on an LD1117V33 regulator fed by the 5 V 3 A adapter, 9 lights on the ESP32's 3V3 pin, SG90 servo, 16×2 LCD at 0x27 through the HW-024 level shifter. Pins and power: `hardware/model/README.md`.
+
+## Part tests (breadboard, sketches in this folder)
+
+| ID | Use case | Steps | Expected result | Actual result | Result |
+|---|---|---|---|---|---|
+| HW-01 | — | Upload `t1_blink`, open the Serial Monitor | Chip info, 16 MB flash, about 8000 KB PSRAM, "tick" | 16 MB flash, PSRAM 8192 KB, ticks printed (14 Dec). On COM6 it only printed after setting USB CDC On Boot to Enabled | Pass |
+| HW-02 | UC-07 | `t2_ir_sensors`: one sensor on the regulator, hand in front, then away | TAKEN, then free | `A1(4)=TAKEN`, then free (17 Dec) | Pass |
+| HW-03 | UC-07 | `t2b_ir_and_pixels`: block each bay sensor, then the entry and exit sensors | Bay light turns red when taken, green when free; gate light amber on entry; exit prints in Serial | All bay lights changed with their sensors and stayed on; `EXIT (GPIO 1) car` printed (17 Dec) | Pass |
+| HW-04 | UC-07 | `t3_pixels` and `t3b_pixel_map`: light each pixel in turn | Correct colours; find each pixel's bay | On the 5 V rail all lights showed white (3.3 V data too weak; the level shifter did not help). On the ESP32's 3V3 pin the colours were right with `NEO_RGB`. Order found: A1–A4, gate, B4–B1; the code was changed to match | Pass (after fix) |
+| HW-05 | UC-04 | `t4_servo`: type angles | The arm moves; find "down" and "up" | Moves; down = 90°, up = 0° (17 Dec) | Pass |
+| HW-06 | UC-02 | `t5_lcd`: I2C scan, then text | Address found and text shown | Found 0x27; text and timer shown (17 Dec). An earlier scan showed junk addresses because the adapter was unplugged | Pass |
+| HW-07 | UC-04, UC-07 | `t6_all_together`: all parts on the adapter, cars in bays, car at the entry | No reset, lights follow the bays, barrier opens | "Started because: power on", no brownout; A1–A4 and B2–B4 shown taken with real cars in them; barrier went up (17 Dec) | Pass |
+
+## System tests (lot controller firmware + gate service + database)
+
+Firmware: `hardware/lot_controller/lot_controller.ino`. Service routes: `python/app/device.py`. Lots set to 4 bays each in the database for the model (17 Dec, before: 50 each with 23 and 41 taken).
+
+| ID | Use case | Steps | Expected result | Actual result | Result |
+|---|---|---|---|---|---|
+| HW-08 | UC-07 | Start the controller, put a car in bay B3 | Count sent; Lot B shows 1 of 4 in the web app | Serial: `Bay B3 taken`, `Counts sent: A 0, B 1`; service log `POST /device/lots 200` (17 Dec) | Pass |
+| HW-09 | UC-04, UC-05 | Car with plate card TST-1274 (active permit) at the entry | APPROVED, barrier up, gate event `allow` | Gate event `allow TST-1274 0.981 Plate matches an active permit`; barrier opened (17 Dec) | Pass |
+| HW-10 | UC-04, UC-06 | Car with TST-2644 (expired permit) at the entry | PLEASE WAIT, barrier stays down, open review | Gate event `inspect TST-2644 0.977 Permit has expired`; gate stayed on Security check (17 Dec) | Pass |
+| HW-11 | UC-04, UC-06 | Card held badly (tilted or too far) | Unreadable plate goes to review, barrier stays down | Three gate events `review UNREADABLE 0.0 Plate read was unclear` (17 Dec) | Pass |
+| HW-12 | UC-04 | Camera unplugged or off the network, car at the entry | NO CONNECTION, barrier stays down | Service log `POST /device/gate/entry 504` after 10 s; LCD showed NO CONNECTION (17 Dec) | Pass |
+| HW-13 | UC-04, UC-11 | Capture and check from the web app's Gate tab | The model's gate acts as for a car: barrier up on allow | First try: check said ALLOW but the barrier stayed down, because the gate was still waiting on a deleted review (defect HW-D1). After the fix and a new upload, the user reported it working (17 Dec) | Pass (after fix) |
+| HW-14 | UC-06 | Car on PLEASE WAIT; delete its review in the web app | Gate goes back to the free-space screen | Before the fix: stuck on PLEASE WAIT (defect HW-D1). Fixed in the service and firmware (status `gone`); not checked separately on the model yet | Not yet run (after fix) |
+| HW-15 | UC-07 | Laptop address changed (Ethernet unplugged) while the controller runs | Bay lights still change quickly | Before the fix: lights took several seconds, because each call to the old address hung (defect HW-D2). Fixed (1 s connect limit, 10 s back-off) and address updated; not timed again on the model | Not yet run (after fix) |
+| HW-16 | UC-06 | Car on PLEASE WAIT after an unreadable photo; take a new photo in the Gate tab | New result applies to the car; the first unreadable check leaves the review list | Built 17 Dec; covered by automated tests only | Not yet run |
+| HW-17 | UC-07, UC-12 | Allowed car parks in a bay within 60 s | Its lot appears in the Activity tab's Lot column | Built 17 Dec; covered by automated tests only | Not yet run |
+| HW-18 | UC-02 | Change a bay while the web app is open | Lot counts update by themselves within about 5 s | The live site serves the auto-refresh build (checked 17 Dec); not timed on a phone | Not yet run |
+
+## Automated tests
+
+`python/tests/test_device.py` covers the device routes with a fake database and camera: device key (401, 503 when off), lot counts and sensor events, unknown lot (400), gate entry decisions, review status (`pending`, `allow`, `gone`), the Gate tab signal, saving the parked lot (only for allowed cars) and removing a replaced unreadable check. Full suite: **91 passed** (17 Dec).
+
+## Defects found on the model
+
+| ID | Found in | Problem | Fix | Status |
+|---|---|---|---|---|
+| HW-D1 | HW-13, HW-14 | A deleted review left the gate on PLEASE WAIT for ever, and it ignored new checks | Service answers `gone` for a deleted check; firmware goes back to idle | Fixed (fa02e98) |
+| HW-D2 | HW-15 | An unreachable service slowed the bay lights by several seconds | 1 s connect limit, 10 s back-off; firmware address updated | Fixed (46ebf6b) |
+| HW-D3 | HW-04 | Lights all white on the 5 V rail | Lights powered from the ESP32's 3V3 pin | Fixed (wiring) |
+| HW-D4 | HW-12 | The ESP32-CAM dropped off the network twice (once after the laptop changed network) | Press RST; power it from the 5 V rail with a short cable | Open |
