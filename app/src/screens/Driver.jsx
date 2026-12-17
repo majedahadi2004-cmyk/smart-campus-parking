@@ -1,3 +1,4 @@
+import Forecast from '../components/Forecast.jsx'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
 import { formatClock } from '../lib/format.js'
@@ -88,6 +89,8 @@ export default function Driver() {
             {error && <ErrorBanner title="Couldn’t refresh. Showing the last counts." onRetry={load} />}
           </>
         )}
+
+        <div style={{ marginTop: 18 }}><Forecast hours={6} compact /></div>
 
         <button type="button" className="refresh-button driver-refresh" onClick={load} disabled={loading}><RefreshIcon />{loading ? 'Refreshing…' : 'Refresh'}</button>
         <p className="driver-updated">{sinceText(updated, now)}</p>

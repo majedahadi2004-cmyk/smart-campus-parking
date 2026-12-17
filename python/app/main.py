@@ -105,6 +105,39 @@ async def health(request: Request) -> dict:
 TEST_IMAGES = Path(__file__).resolve().parent.parent / "tests" / "images"
 
 
+_forecast_model = None
+
+
+@app.get("/forecast")
+async def forecast(hours: int = 12, db: Database = Depends(get_db)) -> dict:
+    """Public, like the driver page's lot counts: predicted occupancy per lot for
+    the next hours (counts only, no plates). Trained on synthetic history built
+    from the class timetable (python/forecast/EVALUATION.md); the current count
+    corrects the first hours."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from . import forecast as fc
+    from .db import DatabaseError
+
+    global _forecast_model
+    hours = min(max(hours, 1), 24)
+    if _forecast_model is None:
+        _forecast_model = await run_in_threadpool(fc.default_model)
+    try:
+        lots = await db.lots_by_name()
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    now = datetime.now(ZoneInfo(settings.campus_timezone))
+    out = []
+    for name in sorted(lots):
+        if name not in fc.LOTS:
+            continue
+        lot = lots[name]
+        out.append({"lot": name, "hours": fc.predict(name, now.replace(tzinfo=None), hours, capacity=lot["capacity"], observed=lot["occupied_count"], model=_forecast_model)})
+    return {"generated_at": now.isoformat(timespec="minutes"), "basis": "synthetic history from the class timetable", "lots": out}
+
+
 @app.get("/mock-camera/capture")
 async def mock_camera_capture(plate: str | None = None) -> Response:
     """Stands in for the ESP32-CAM's /capture: one random synthetic test photo

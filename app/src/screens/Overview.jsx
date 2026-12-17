@@ -1,3 +1,4 @@
+import Forecast from '../components/Forecast.jsx'
 import { firstName, formatClock } from '../lib/format.js'
 import { EmptyState, ErrorBanner, LoadingState, PageHeader, RefreshButton } from '../components/ui.jsx'
 
@@ -99,7 +100,8 @@ export default function Overview({ profile, lotsState }) {
           <div className="lot-grid">{lots.map((lot, index) => <LotCard key={lot.id} lot={lot} index={index} />)}</div>
         )}
       </section>
-      <p className="data-note"><span className="live-dot" /> Counts come from Supabase. Automatic sensor updates are not connected yet.</p>
+      <Forecast hours={12} />
+      <p className="data-note"><span className="live-dot" /> Counts come from the bay sensors on the model through the gate service.</p>
     </>
   )
 }

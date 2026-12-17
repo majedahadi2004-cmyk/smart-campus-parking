@@ -42,6 +42,9 @@ class FakeAuthDB:
     async def _get(self, path, params):
         return [{"display_name": "Test Officer"}] if path == "profiles" else []
 
+    async def lots_by_name(self):
+        return {"Lot A": {"id": "a", "capacity": 4, "occupied_count": 1}, "Lot B": {"id": "b", "capacity": 4, "occupied_count": 4}}
+
     async def vehicle_id_for_plate(self, plate):
         return VEHICLE if plate == "TST-1274" else None
 
@@ -331,3 +334,16 @@ def test_violation_rules(api):
 def test_violation_photo_needs_existing_report(api):
     response = api.post("/api/violations/55555555-5555-5555-5555-555555555555/photo", content=b"x", headers=as_("security"))
     assert response.status_code == 404
+
+
+# ----- forecast (public, counts only) -----
+
+def test_forecast_is_public_and_within_capacity(api):
+    response = api.get("/forecast?hours=6")
+    assert response.status_code == 200
+    body = response.json()
+    assert [lot["lot"] for lot in body["lots"]] == ["Lot A", "Lot B"]
+    for lot in body["lots"]:
+        assert len(lot["hours"]) == 6
+        assert all(0 <= h["predicted_occupied"] <= 4 and h["capacity"] == 4 for h in lot["hours"])
+    assert body["lots"][1]["hours"][0]["predicted_occupied"] >= 3  # starts near the real count (4 of 4)
