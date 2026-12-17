@@ -1,5 +1,7 @@
 """The lot controller's routes (/device/...) with a fake database and camera."""
 
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -18,6 +20,7 @@ class FakeDB:
             "Lot B": {"id": "lot-b", "name": "Lot B", "capacity": 4, "occupied_count": 3},
         }
         self.events, self.reviews, self.checks = [], {}, []
+        self.decisions, self.parked = {}, {}
 
     async def lots_by_name(self):
         return self.lots
@@ -32,6 +35,12 @@ class FakeDB:
 
     async def review_outcome(self, event_id):
         return self.reviews.get(event_id)
+
+    async def gate_event_decision(self, event_id):
+        return self.decisions.get(event_id)
+
+    async def set_parked_lot(self, event_id, lot_id):
+        self.parked[event_id] = lot_id
 
     async def known_plates(self):
         return []
@@ -150,3 +159,19 @@ def test_gate_signal_follows_web_app_checks():
     signal.checking()
     signal.failed()
     assert signal.as_dict()["seq"] == 2 and signal.as_dict()["state"] == "failed"
+
+
+def test_parked_lot_saved_only_for_allowed_cars(setup):
+    client, db, _ = setup
+    allowed, denied, reviewed = (str(uuid.uuid4()) for _ in range(3))
+    db.decisions = {allowed: "allow", denied: "deny", reviewed: "review"}
+    db.reviews[reviewed] = "allow"
+
+    assert client.post(f"/device/gate/{allowed}/parked", json={"lot": "Lot B"}, headers=KEY).status_code == 200
+    assert db.parked[allowed] == "lot-b"
+    assert client.post(f"/device/gate/{reviewed}/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 200
+    assert client.post(f"/device/gate/{denied}/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 409
+    assert client.post(f"/device/gate/{allowed}/parked", json={"lot": "Lot Z"}, headers=KEY).status_code == 400
+    assert client.post(f"/device/gate/{uuid.uuid4()}/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 404
+    assert client.post("/device/gate/not-an-id/parked", json={"lot": "Lot A"}, headers=KEY).status_code == 400
+    assert denied not in db.parked

@@ -21,6 +21,10 @@
 //  - A check started from the web app's Gate tab (snapshot from the PC) is shown
 //    the same way: amber while checking, then the same result, and the barrier
 //    opens on "allow" (GET /device/gate/signal, asked about once a second).
+//  - Where an allowed car parked: the first bay that becomes taken within 60 s
+//    of an "allow" is taken to be that car's, and its lot is saved on the gate
+//    check (POST /device/gate/{id}/parked, shown in the web app's Activity).
+//    A best guess: two cars close together can be swapped.
 //  - Exit beam: printed in the Serial Monitor only (the bay sensors keep the counts right).
 //
 // Wiring and power: as in test 6 (hardware/tests), the setup that passed on 17 Dec.
@@ -157,6 +161,9 @@ enum Gate { IDLE, SETTLING, OPEN, CLOSING, DENIED, WAITING, NO_LINK, REMOTE } ga
 unsigned long gateSince = 0, lastPoll = 0, openedAt = 0, lastSignalPoll = 0;
 long lastSeq = -1;          // the last Gate tab check seen (-1 = none yet, set at the first poll)
 String reviewId;
+String parkId;                 // allowed gate check still waiting to see where the car parks
+unsigned long parkSince = 0;
+const unsigned long PARK_WINDOW_MS = 60000;
 
 void toIdle() {
   gate = IDLE;
@@ -190,7 +197,7 @@ void checkCar() {
 void applyDecision(const String& decision, const String& eventId) {
   gateSince = millis();
   if (decision == "allow") {
-    openBarrier();
+    openBarrier(); parkId = eventId; parkSince = millis();
   } else if (decision == "deny") {
     gate = DENIED; setGateLight(RED); lcdLines("     DENIED", "");
   } else if (decision == "review" || decision == "inspect") {
@@ -199,6 +206,14 @@ void applyDecision(const String& decision, const String& eventId) {
   } else {
     gate = NO_LINK; setGateLight(RED); lcdLines(" NO CONNECTION", "  Gate closed");
   }
+}
+
+// Saves the lot an allowed car parked in on its gate check.
+void reportParked(int lot) {
+  String body;
+  int code = callService("POST", "/device/gate/" + parkId + "/parked",
+                         String("{\"lot\":\"") + LOT_NAMES[lot] + "\"}", body, 5000);
+  Serial.printf("Car parked in %s: HTTP %d\n", LOT_NAMES[lot], code);
 }
 
 // Checks started from the web app's Gate tab. Returns true if one was started.
@@ -286,7 +301,7 @@ void runGate() {
         String body;
         if (callService("GET", "/device/gate/" + reviewId, "", body, 5000) == 200) {
           String status = jsonValue(body, "status");
-          if (status == "allow") { Serial.println("Security allowed the car"); openBarrier(); }
+          if (status == "allow") { Serial.println("Security allowed the car"); openBarrier(); parkId = reviewId; parkSince = millis(); }
           else if (status == "deny") { Serial.println("Security denied the car"); gate = DENIED; gateSince = now; setGateLight(RED); lcdLines("     DENIED", ""); }
         }
       }
@@ -346,6 +361,10 @@ void loop() {
     if (update(bays[i], BAY_STEADY_MS)) {
       strip.setPixelColor(BAY_PIXEL[i], bays[i].stable ? RED : GREEN);
       Serial.printf("Bay %s %s\n", BAY_NAMES[i], bays[i].stable ? "taken" : "free");
+      if (bays[i].stable && parkId.length()) {                  // an allowed car just parked
+        if (millis() - parkSince < PARK_WINDOW_MS) reportParked(i < 4 ? 0 : 1);
+        parkId = "";
+      }
       changed = true;
     }
   }

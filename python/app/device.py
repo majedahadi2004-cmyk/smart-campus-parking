@@ -7,6 +7,7 @@ hardware/lot_controller/wifi_secrets.h) in the X-Device-Key header.
     POST /device/gate/entry           car at the gate -> photo from the ESP32-CAM -> decision
     GET  /device/gate/signal          the latest check started from the web app's Gate tab
     GET  /device/gate/{gate_event_id} a review's outcome once security has decided
+    POST /device/gate/{gate_event_id}/parked  the lot an allowed car parked in
 """
 
 from __future__ import annotations
@@ -137,3 +138,31 @@ async def gate_status(gate_event_id: str, db: Database = Depends(get_db)) -> dic
     except DatabaseError as error:
         raise HTTPException(502, str(error)) from error
     return {"status": outcome or "pending"}
+
+
+class Parked(BaseModel):
+    lot: str = Field(min_length=1, max_length=60)
+
+
+@router.post("/gate/{gate_event_id}/parked", dependencies=[Depends(require_device)])
+async def gate_parked(gate_event_id: str, body: Parked, db: Database = Depends(get_db)) -> dict:
+    """After an allowed car passes the barrier, the first bay that becomes taken is
+    taken to be that car's: its lot is saved on the gate event (shown in Activity).
+    A best guess on the model: two cars close together can be swapped."""
+    try:
+        uuid.UUID(gate_event_id)
+    except ValueError as error:
+        raise HTTPException(400, "gate_event_id is not a valid ID.") from error
+    try:
+        lots = await db.lots_by_name()
+        if body.lot not in lots:
+            raise HTTPException(400, f"Unknown lot: {body.lot}")
+        decision = await db.gate_event_decision(gate_event_id)
+        if decision is None:
+            raise HTTPException(404, "No such gate check.")
+        if decision != "allow" and await db.review_outcome(gate_event_id) != "allow":
+            raise HTTPException(409, "Only an allowed car can be parked.")
+        await db.set_parked_lot(gate_event_id, lots[body.lot]["id"])
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    return {"lot": body.lot}

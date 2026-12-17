@@ -137,6 +137,11 @@ class Database:
         rows = await self._get("security_reviews", {"gate_event_id": f"eq.{event_id}", "select": "final_decision"})
         return rows[0]["final_decision"] if rows else None
 
+    async def gate_event_decision(self, event_id: str) -> str | None:
+        """The gate event's own decision ("allow", "deny", "review", "inspect"), None if no such event."""
+        rows = await self._get("gate_events", {"id": f"eq.{event_id}", "select": "decision"})
+        return rows[0]["decision"] if rows else None
+
     # ----- saving -----
 
     async def set_occupancy(self, lot_id: str, occupied: int) -> None:
@@ -148,6 +153,17 @@ class Database:
         )
         if response.status_code >= 400:
             raise DatabaseError(f"parking_lots: HTTP {response.status_code} {response.text[:300]}")
+
+    async def set_parked_lot(self, event_id: str, lot_id: str) -> None:
+        """The lot an allowed car parked in, seen by the model's bay sensors."""
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/gate_events",
+            params={"id": f"eq.{event_id}"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"lot_id": lot_id},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"gate_events: HTTP {response.status_code} {response.text[:300]}")
 
     async def add_sensor_events(self, lot_id: str, event_type: str, count: int) -> None:
         """One sensor_events row per car that came in ("entry") or left ("exit")."""
