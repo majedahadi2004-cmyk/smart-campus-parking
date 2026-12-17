@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" font-family="Arial, sans-serif">
+  <rect width="980" height="660" fill="#ffffff"/>
+  <text x="490" y="32" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Regulator test with ONE sensor (wire with the adapter unplugged)</text>
+  <text x="490" y="56" font-size="13" text-anchor="middle" fill="#555">Sketch: t2_ir_sensors (COM6, USB CDC On Boot: Enabled). Take the 2 test resistors and the GPIO 10 wire out first.</text>
+
+  <!-- socket -->
+  <rect x="30" y="90" width="150" height="70" rx="10" fill="#222"/>
+  <text x="105" y="122" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">5V adapter</text>
+  <text x="105" y="142" font-size="11" text-anchor="middle" fill="#ccc">+ DC socket</text>
+  <circle cx="70" cy="172" r="6" fill="#fff" stroke="#999" stroke-width="2"/>
+  <text x="70" y="196" font-size="12" text-anchor="middle" fill="#333">white = +</text>
+  <circle cx="140" cy="172" r="6" fill="#8a4ad6"/>
+  <text x="140" y="196" font-size="12" text-anchor="middle" fill="#6a2ab6">purple = −</text>
+  <text x="105" y="214" font-size="11" text-anchor="middle" fill="#888">(3rd lug: nothing)</text>
+
+  <!-- rows -->
+  <rect x="250" y="90" width="460" height="30" rx="3" fill="#fde2e2" stroke="#e33" stroke-width="2"/>
+  <text x="262" y="110" font-size="14" font-weight="bold" fill="#c22">5V row</text>
+  <rect x="250" y="230" width="460" height="30" rx="3" fill="#fff1d6" stroke="#e90" stroke-width="2"/>
+  <text x="262" y="250" font-size="14" font-weight="bold" fill="#b60">3.3V row</text>
+  <rect x="250" y="370" width="460" height="30" rx="3" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+  <text x="262" y="390" font-size="14" font-weight="bold" fill="#222">GND row</text>
+
+  <path d="M70 178 L70 240 L220 240 L220 105 L250 105" fill="none" stroke="#bbb" stroke-width="5"/>
+  <path d="M140 178 L140 385 L250 385" fill="none" stroke="#8a4ad6" stroke-width="5"/>
+
+  <!-- regulator -->
+  <rect x="440" y="134" width="90" height="12" fill="#aaa"/>
+  <rect x="440" y="144" width="90" height="56" rx="4" fill="#111"/>
+  <text x="485" y="170" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff">LD1117V33</text>
+  <text x="485" y="188" font-size="10" text-anchor="middle" fill="#ccc">writing facing you</text>
+  <!-- left GND -->
+  <path d="M455 200 L455 215 L420 215 L420 370" fill="none" stroke="#222" stroke-width="4"/>
+  <text x="372" y="300" font-size="12" fill="#222">left leg</text>
+  <text x="372" y="316" font-size="12" fill="#222">→ GND</text>
+  <!-- middle OUT -->
+  <path d="M485 200 L485 230" fill="none" stroke="#e90" stroke-width="4"/>
+  <text x="492" y="222" font-size="12" fill="#b60">middle → 3.3V</text>
+  <!-- right IN -->
+  <path d="M515 200 L515 208 L560 208 L560 120" fill="none" stroke="#e33" stroke-width="4"/>
+  <text x="566" y="170" font-size="12" fill="#c22">right → 5V</text>
+
+  <!-- caps -->
+  <rect x="640" y="140" width="22" height="34" rx="5" fill="#1d2b5a"/>
+  <line x1="646" y1="120" x2="646" y2="140" stroke="#999" stroke-width="3"/>
+  <path d="M657 174 L657 190 L690 190 L690 370" fill="none" stroke="#999" stroke-width="3"/>
+  <text x="600" y="132" font-size="11" fill="#333">10 µF</text>
+  <rect x="610" y="285" width="22" height="34" rx="5" fill="#1d2b5a"/>
+  <line x1="616" y1="260" x2="616" y2="285" stroke="#999" stroke-width="3"/>
+  <line x1="627" y1="319" x2="627" y2="370" stroke="#999" stroke-width="3"/>
+  <text x="640" y="306" font-size="11" fill="#333">10 µF</text>
+  <text x="560" y="348" font-size="11" fill="#555">short legs → GND row</text>
+
+  <!-- sensor -->
+  <rect x="790" y="200" width="150" height="170" rx="8" fill="#1d4fa8"/>
+  <text x="865" y="226" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">1 IR sensor</text>
+  <circle cx="830" cy="250" r="9" fill="#111"/><circle cx="860" cy="250" r="9" fill="#eee"/>
+  <circle cx="900" cy="300" r="5" fill="#f33"/><text x="910" y="304" font-size="10" fill="#fff">power LED</text>
+  <text x="805" y="330" font-size="12" fill="#fff">VCC</text>
+  <text x="805" y="348" font-size="12" fill="#fff">GND</text>
+  <text x="805" y="366" font-size="12" fill="#fff">OUT</text>
+  <path d="M710 245 L770 245 L770 326 L790 326" fill="none" stroke="#e90" stroke-width="4"/>
+  <path d="M710 385 L770 385 L770 344 L790 344" fill="none" stroke="#222" stroke-width="4"/>
+
+  <!-- ESP32 -->
+  <rect x="250" y="460" width="460" height="140" rx="10" fill="#1f2a44"/>
+  <text x="480" y="492" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">ESP32-S3 (laptop USB, COM6)</text>
+  <circle cx="310" cy="460" r="7" fill="#ddd"/><text x="310" y="530" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">GND</text>
+  <circle cx="640" cy="460" r="7" fill="#3b3"/><text x="640" y="530" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">GPIO 4</text>
+  <text x="480" y="570" font-size="12" text-anchor="middle" fill="#f99">3.3V row and 5V row are NOT connected to the ESP32</text>
+  <path d="M310 400 L310 460" fill="none" stroke="#222" stroke-width="5"/>
+  <text x="302" y="436" font-size="12" text-anchor="end" fill="#222">GND jumper</text>
+  <path d="M790 362 L760 362 L760 430 L640 430 L640 460" fill="none" stroke="#3b3" stroke-width="4"/>
+  <text x="700" y="424" font-size="12" fill="#282">OUT → GPIO 4</text>
+
+  <!-- result -->
+  <text x="40" y="630" font-size="14" fill="#111"><tspan font-weight="bold" fill="#282">Works:</tspan> power LED on, hand in front → A1(4)=TAKEN, hand away → free.   <tspan font-weight="bold" fill="#c22">LED off:</tspan> no output, check the legs. Regulator should stay cool.</text>
+</svg>

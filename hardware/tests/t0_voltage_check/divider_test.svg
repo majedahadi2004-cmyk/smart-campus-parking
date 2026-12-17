@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Arial, sans-serif">
+  <rect width="960" height="640" fill="#ffffff"/>
+  <text x="480" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Divider test — step 1 (adapter UNPLUGGED)</text>
+  <text x="480" y="60" font-size="14" text-anchor="middle" fill="#555">Only the ESP32 on USB. Sketch: t0_voltage_check (COM6, CDC Enabled)</text>
+
+  <!-- breadboard -->
+  <rect x="300" y="90" width="360" height="380" rx="10" fill="#f3f3f3" stroke="#bbb" stroke-width="2"/>
+  <text x="480" y="115" font-size="14" text-anchor="middle" fill="#555">breadboard (each row is one connection)</text>
+
+  <!-- row A: top -->
+  <rect x="320" y="140" width="320" height="30" rx="3" fill="#ffe4ef" stroke="#f08" stroke-width="2"/>
+  <text x="330" y="160" font-size="13" font-weight="bold" fill="#c06">Row A (top end)</text>
+  <!-- row B: middle -->
+  <rect x="320" y="270" width="320" height="30" rx="3" fill="#e3f7e3" stroke="#3b3" stroke-width="2"/>
+  <text x="330" y="290" font-size="13" font-weight="bold" fill="#282">Row B (MIDDLE)</text>
+  <!-- row C: GND -->
+  <rect x="320" y="400" width="320" height="30" rx="3" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+  <text x="330" y="420" font-size="13" font-weight="bold" fill="#222">Row C = GND row</text>
+
+  <!-- upper resistor A-B -->
+  <line x1="560" y1="170" x2="560" y2="190" stroke="#999" stroke-width="4"/>
+  <rect x="544" y="190" width="32" height="60" rx="5" fill="#e8c98a" stroke="#8a6a2a" stroke-width="2"/>
+  <line x1="560" y1="250" x2="560" y2="270" stroke="#999" stroke-width="4"/>
+  <text x="590" y="225" font-size="13" fill="#333">330 Ω</text>
+  <text x="590" y="242" font-size="11" fill="#777">upper</text>
+
+  <!-- lower resistor B-C -->
+  <line x1="560" y1="300" x2="560" y2="320" stroke="#999" stroke-width="4"/>
+  <rect x="544" y="320" width="32" height="60" rx="5" fill="#e8c98a" stroke="#8a6a2a" stroke-width="2"/>
+  <line x1="560" y1="380" x2="560" y2="400" stroke="#999" stroke-width="4"/>
+  <text x="590" y="355" font-size="13" fill="#333">330 Ω</text>
+  <text x="590" y="372" font-size="11" fill="#777">lower</text>
+
+  <!-- ESP32 -->
+  <rect x="30" y="140" width="200" height="320" rx="10" fill="#1f2a44"/>
+  <text x="130" y="172" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">ESP32-S3</text>
+  <text x="130" y="192" font-size="12" text-anchor="middle" fill="#cdd">USB to laptop</text>
+  <circle cx="230" cy="155" r="8" fill="#f9a"/><text x="70" y="160" font-size="15" font-weight="bold" fill="#fff">3V3</text>
+  <circle cx="230" cy="285" r="8" fill="#3b3"/><text x="70" y="290" font-size="15" font-weight="bold" fill="#fff">GPIO 10</text>
+  <circle cx="230" cy="415" r="8" fill="#ddd"/><text x="70" y="420" font-size="15" font-weight="bold" fill="#fff">GND</text>
+
+  <!-- wires -->
+  <path d="M238 155 L320 155" stroke="#f08" stroke-width="5"/>
+  <path d="M238 285 L320 285" stroke="#3b3" stroke-width="5"/>
+  <path d="M238 415 L320 415" stroke="#222" stroke-width="5"/>
+  <text x="279" y="145" font-size="11" text-anchor="middle" fill="#c06">wire 1</text>
+  <text x="279" y="275" font-size="11" text-anchor="middle" fill="#282">wire 2</text>
+  <text x="279" y="405" font-size="11" text-anchor="middle" fill="#222">wire 3</text>
+
+  <!-- checklist -->
+  <g font-size="14" fill="#111">
+    <text x="690" y="150" font-weight="bold">Check:</text>
+    <text x="690" y="176">• upper resistor: Row A → Row B</text>
+    <text x="690" y="200">• lower resistor: Row B → Row C</text>
+    <text x="690" y="224">• both resistors share Row B</text>
+    <text x="690" y="248">• GPIO 10 wire in Row B</text>
+    <text x="690" y="272">• GND wire in Row C</text>
+    <text x="690" y="296">• nothing else in these rows</text>
+    <text x="690" y="340" font-weight="bold" fill="#282">Expect: Row = about 3.3 V</text>
+    <text x="690" y="364" fill="#c22">6.31 V = lower resistor or</text>
+    <text x="690" y="382" fill="#c22">GND wire not connected</text>
+    <text x="690" y="406" fill="#c22">0 V = wire 1 or GPIO 10 wrong</text>
+  </g>
+
+  <line x1="30" y1="500" x2="930" y2="500" stroke="#ddd" stroke-width="2"/>
+  <text x="40" y="530" font-size="16" font-weight="bold" fill="#111">Only after step 1 reads about 3.3 V:</text>
+  <text x="40" y="556" font-size="14" fill="#333">Step 2: move wire 1 from the ESP32's 3V3 to the adapter's 5V row, plug in the adapter → expect about 5 V.</text>
+  <text x="40" y="580" font-size="14" fill="#333">Step 3: move wire 1 to the regulator's 3.3V row (its middle leg) → expect about 3.3 V.</text>
+  <text x="40" y="604" font-size="14" fill="#333">For steps 2–3 the GND row must also have the adapter's − and the regulator's left leg.</text>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" font-family="Arial, sans-serif">
+  <rect width="980" height="620" fill="#ffffff"/>
+  <text x="490" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Lights on 5 V with the level shifter (adapter unplugged while wiring)</text>
+
+  <!-- Adapter + socket -->
+  <rect x="30" y="70" width="140" height="80" rx="12" fill="#222"/>
+  <text x="100" y="104" font-size="16" font-weight="bold" text-anchor="middle" fill="#fff">5V 3A</text>
+  <text x="100" y="126" font-size="12" text-anchor="middle" fill="#ccc">adapter</text>
+  <line x1="100" y1="150" x2="100" y2="180" stroke="#222" stroke-width="5"/>
+  <rect x="65" y="180" width="70" height="50" rx="6" fill="#bbb" stroke="#666" stroke-width="2"/>
+  <text x="100" y="210" font-size="12" text-anchor="middle" fill="#111">DC socket</text>
+  <circle cx="80" cy="238" r="5" fill="#e33"/>
+  <circle cx="120" cy="238" r="5" fill="#222"/>
+
+  <!-- Breadboard rows -->
+  <rect x="230" y="90" width="520" height="34" rx="4" fill="#fde2e2" stroke="#e33" stroke-width="2"/>
+  <text x="250" y="113" font-size="15" font-weight="bold" fill="#c22">5V row</text>
+  <rect x="230" y="270" width="520" height="34" rx="4" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+  <text x="250" y="293" font-size="15" font-weight="bold" fill="#222">GND row</text>
+
+  <path d="M80 238 L80 255 L200 255 L200 107 L230 107" fill="none" stroke="#e33" stroke-width="5"/>
+  <path d="M120 238 L120 287 L230 287" fill="none" stroke="#222" stroke-width="5"/>
+
+  <!-- capacitor -->
+  <rect x="340" y="150" width="30" height="46" rx="6" fill="#1d2b5a"/>
+  <rect x="360" y="150" width="10" height="46" fill="#cfd6ea"/>
+  <line x1="348" y1="124" x2="348" y2="150" stroke="#999" stroke-width="3"/>
+  <line x1="364" y1="196" x2="364" y2="270" stroke="#999" stroke-width="3"/>
+  <text x="300" y="172" font-size="11" text-anchor="end" fill="#333">long leg → 5V</text>
+  <text x="300" y="188" font-size="11" text-anchor="end" fill="#333">short leg / stripe → GND</text>
+
+  <!-- Level shifter -->
+  <rect x="470" y="150" width="170" height="100" rx="8" fill="#2a6bd6"/>
+  <text x="555" y="172" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">level shifter</text>
+  <text x="490" y="196" font-size="12" fill="#fff">LV</text>
+  <text x="490" y="216" font-size="12" fill="#fff">LV3</text>
+  <text x="490" y="236" font-size="12" fill="#fff">GND</text>
+  <text x="620" y="196" font-size="12" text-anchor="end" fill="#fff">HV</text>
+  <text x="620" y="216" font-size="12" text-anchor="end" fill="#fff">HV3</text>
+  <text x="620" y="236" font-size="12" text-anchor="end" fill="#fff">GND</text>
+  <!-- HV to 5V row -->
+  <path d="M640 192 L670 192 L670 124" fill="none" stroke="#e33" stroke-width="4"/>
+  <!-- GND to GND row -->
+  <path d="M640 232 L660 232 L660 270" fill="none" stroke="#222" stroke-width="4"/>
+  <path d="M470 232 L450 232 L450 270" fill="none" stroke="#222" stroke-width="4"/>
+
+  <!-- ESP32 -->
+  <rect x="230" y="400" width="330" height="170" rx="10" fill="#1f2a44"/>
+  <text x="395" y="432" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">ESP32-S3</text>
+  <text x="395" y="454" font-size="12" text-anchor="middle" fill="#cdd">powered by laptop USB only</text>
+  <circle cx="280" cy="400" r="7" fill="#ddd"/><text x="280" y="490" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">GND</text>
+  <circle cx="400" cy="400" r="7" fill="#f9a"/><text x="400" y="490" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">3V3</text>
+  <circle cx="510" cy="400" r="7" fill="#3b3"/><text x="510" y="490" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">GPIO 13</text>
+  <text x="395" y="540" font-size="12" text-anchor="middle" fill="#f99">nothing from the adapter's + goes to the ESP32</text>
+
+  <!-- ESP GND to row -->
+  <path d="M280 304 L280 400" fill="none" stroke="#222" stroke-width="5"/>
+  <text x="272" y="360" font-size="12" text-anchor="end" fill="#222">GND jumper</text>
+  <!-- 3V3 to LV -->
+  <path d="M400 400 L400 340 L430 340 L430 192 L470 192" fill="none" stroke="#f08" stroke-width="4"/>
+  <text x="408" y="370" font-size="12" fill="#c06">3V3 → LV</text>
+  <!-- GPIO13 to LV3 -->
+  <path d="M510 400 L510 360 L455 360 L455 212 L470 212" fill="none" stroke="#3b3" stroke-width="4"/>
+  <text x="518" y="380" font-size="12" fill="#282">GPIO 13 → LV3</text>
+
+  <!-- HV3 to resistor to lights -->
+  <path d="M640 212 L700 212 L700 360 L720 360" fill="none" stroke="#3b3" stroke-width="4"/>
+  <rect x="720" y="347" width="62" height="26" rx="5" fill="#e8c98a" stroke="#8a6a2a" stroke-width="2"/>
+  <text x="751" y="395" font-size="12" text-anchor="middle" fill="#333">330 Ω</text>
+  <path d="M782 360 L850 360 L850 330" fill="none" stroke="#3b3" stroke-width="4"/>
+
+  <!-- Lights -->
+  <rect x="830" y="150" width="40" height="180" rx="6" fill="#333"/>
+  <text x="850" y="145" font-size="12" text-anchor="middle" fill="#333">plug (input end)</text>
+  <path d="M750 107 L800 107 L800 175 L830 175" fill="none" stroke="#e33" stroke-width="4"/>
+  <text x="790" y="195" font-size="11" text-anchor="end" fill="#c22">red</text>
+  <path d="M750 287 L800 287 L800 300 L830 300" fill="none" stroke="#999" stroke-width="4"/>
+  <text x="795" y="320" font-size="11" text-anchor="end" fill="#555">white</text>
+  <text x="895" y="370" font-size="11" fill="#282">green</text>
+  <line x1="870" y1="240" x2="960" y2="240" stroke="#555" stroke-width="4"/>
+  <circle cx="900" cy="240" r="13" fill="#fff" stroke="#999" stroke-width="2"/>
+  <circle cx="940" cy="240" r="13" fill="#fff" stroke="#999" stroke-width="2"/>
+
+  <text x="490" y="600" font-size="14" text-anchor="middle" fill="#111">Data path: GPIO 13 → LV3 → HV3 → 330 Ω → green.  Order: ESP32 on USB → adapter into the wall → RST.</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" font-family="Arial, sans-serif">
+  <rect width="980" height="640" fill="#ffffff"/>
+  <text x="490" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Lights on 3.3 V from the adapter (LD1117), no level shifter</text>
+
+  <!-- Adapter + socket -->
+  <rect x="30" y="70" width="140" height="80" rx="12" fill="#222"/>
+  <text x="100" y="104" font-size="16" font-weight="bold" text-anchor="middle" fill="#fff">5V 3A</text>
+  <text x="100" y="126" font-size="12" text-anchor="middle" fill="#ccc">adapter</text>
+  <line x1="100" y1="150" x2="100" y2="180" stroke="#222" stroke-width="5"/>
+  <rect x="65" y="180" width="70" height="50" rx="6" fill="#bbb" stroke="#666" stroke-width="2"/>
+  <text x="100" y="210" font-size="12" text-anchor="middle" fill="#111">DC socket</text>
+  <circle cx="80" cy="238" r="5" fill="#e33"/>
+  <circle cx="120" cy="238" r="5" fill="#222"/>
+
+  <!-- rows -->
+  <rect x="230" y="80" width="560" height="32" rx="4" fill="#fde2e2" stroke="#e33" stroke-width="2"/>
+  <text x="245" y="102" font-size="15" font-weight="bold" fill="#c22">5V row (adapter +)</text>
+  <rect x="230" y="200" width="560" height="32" rx="4" fill="#fff1d6" stroke="#e90" stroke-width="2"/>
+  <text x="245" y="222" font-size="15" font-weight="bold" fill="#b60">3.3V row (from LD1117)</text>
+  <rect x="230" y="320" width="560" height="32" rx="4" fill="#e6e6e6" stroke="#333" stroke-width="2"/>
+  <text x="245" y="342" font-size="15" font-weight="bold" fill="#222">GND row</text>
+
+  <path d="M80 238 L80 255 L200 255 L200 96 L230 96" fill="none" stroke="#e33" stroke-width="5"/>
+  <path d="M120 238 L120 336 L230 336" fill="none" stroke="#222" stroke-width="5"/>
+
+  <!-- LD1117 -->
+  <rect x="480" y="126" width="90" height="56" rx="4" fill="#111"/>
+  <rect x="480" y="120" width="90" height="10" fill="#aaa"/>
+  <text x="525" y="152" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff">LD1117</text>
+  <text x="525" y="168" font-size="10" text-anchor="middle" fill="#ccc">writing facing you</text>
+  <!-- legs: left GND, middle OUT, right IN -->
+  <line x1="495" y1="182" x2="495" y2="200" stroke="#999" stroke-width="3"/>
+  <text x="440" y="196" font-size="11" fill="#222">1 GND</text>
+  <line x1="525" y1="182" x2="525" y2="200" stroke="#999" stroke-width="3"/>
+  <line x1="555" y1="182" x2="555" y2="190" stroke="#999" stroke-width="3"/>
+  <!-- leg 1 GND goes down to GND row (drawn as wire jumping over 3.3 row) -->
+  <path d="M495 200 L465 200 L465 320" fill="none" stroke="#222" stroke-width="4"/>
+  <!-- leg 2 OUT into 3.3V row -->
+  <text x="532" y="196" font-size="11" fill="#b60">2 OUT</text>
+  <!-- leg 3 IN up to 5V row -->
+  <path d="M555 190 L600 190 L600 112" fill="none" stroke="#e33" stroke-width="4"/>
+  <text x="606" y="160" font-size="11" fill="#c22">3 IN</text>
+
+  <!-- caps -->
+  <rect x="680" y="128" width="22" height="34" rx="5" fill="#1d2b5a"/>
+  <line x1="686" y1="112" x2="686" y2="128" stroke="#999" stroke-width="3"/>
+  <path d="M697 162 L697 175 L740 175 L740 320" fill="none" stroke="#999" stroke-width="3"/>
+  <text x="710" y="150" font-size="11" fill="#333">10 µF</text>
+  <rect x="680" y="250" width="22" height="34" rx="5" fill="#1d2b5a"/>
+  <line x1="686" y1="232" x2="686" y2="250" stroke="#999" stroke-width="3"/>
+  <line x1="697" y1="284" x2="697" y2="320" stroke="#999" stroke-width="3"/>
+  <text x="710" y="272" font-size="11" fill="#333">10 µF</text>
+  <text x="760" y="300" font-size="11" fill="#333">short legs → GND</text>
+  <!-- big cap -->
+  <rect x="380" y="130" width="26" height="40" rx="5" fill="#1d2b5a"/>
+  <line x1="387" y1="112" x2="387" y2="130" stroke="#999" stroke-width="3"/>
+  <path d="M400 170 L400 260 L420 260 L420 320" fill="none" stroke="#999" stroke-width="3"/>
+  <text x="350" y="160" font-size="11" text-anchor="end" fill="#333">1000 µF</text>
+
+  <!-- Lights -->
+  <rect x="840" y="150" width="40" height="200" rx="6" fill="#333"/>
+  <text x="860" y="140" font-size="12" text-anchor="middle" fill="#333">plug (input end)</text>
+  <path d="M790 216 L840 216" fill="none" stroke="#e33" stroke-width="4"/>
+  <text x="815" y="208" font-size="11" text-anchor="middle" fill="#c22">red</text>
+  <path d="M790 336 L840 336" fill="none" stroke="#999" stroke-width="4"/>
+  <text x="815" y="328" font-size="11" text-anchor="middle" fill="#555">white</text>
+  <line x1="880" y1="250" x2="970" y2="250" stroke="#555" stroke-width="4"/>
+  <circle cx="910" cy="250" r="13" fill="#fff" stroke="#999" stroke-width="2"/>
+  <circle cx="950" cy="250" r="13" fill="#fff" stroke="#999" stroke-width="2"/>
+
+  <!-- ESP32 -->
+  <rect x="230" y="440" width="360" height="150" rx="10" fill="#1f2a44"/>
+  <text x="410" y="472" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">ESP32-S3</text>
+  <text x="410" y="494" font-size="12" text-anchor="middle" fill="#cdd">powered by laptop USB only</text>
+  <circle cx="290" cy="440" r="7" fill="#ddd"/><text x="290" y="530" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">GND</text>
+  <circle cx="530" cy="440" r="7" fill="#3b3"/><text x="530" y="530" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">GPIO 13</text>
+  <text x="410" y="565" font-size="12" text-anchor="middle" fill="#f99">no level shifter for the lights</text>
+
+  <path d="M290 352 L290 440" fill="none" stroke="#222" stroke-width="5"/>
+  <text x="282" y="400" font-size="12" text-anchor="end" fill="#222">GND jumper</text>
+
+  <path d="M530 440 L530 410 L650 410" fill="none" stroke="#3b3" stroke-width="4"/>
+  <rect x="650" y="397" width="62" height="26" rx="5" fill="#e8c98a" stroke="#8a6a2a" stroke-width="2"/>
+  <text x="681" y="445" font-size="12" text-anchor="middle" fill="#333">330 Ω</text>
+  <path d="M712 410 L860 410 L860 350" fill="none" stroke="#3b3" stroke-width="4"/>
+  <text x="790" y="400" font-size="12" fill="#282">green = data</text>
+
+  <text x="490" y="620" font-size="14" text-anchor="middle" fill="#111">Order: ESP32 on USB → adapter into the wall → RST. Later the IR sensors can use the 3.3V row too.</text>
+</svg>
