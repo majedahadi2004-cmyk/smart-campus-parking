@@ -144,6 +144,11 @@ function useLots() {
   }, [])
 
   useEffect(() => { reload() }, [reload])
+  // The model's bay sensors change the counts: refresh quietly every few seconds.
+  useEffect(() => {
+    const timer = window.setInterval(() => reload(true), 5000)
+    return () => window.clearInterval(timer)
+  }, [reload])
   return { lots, loading, error, lastUpdated, reload }
 }
 

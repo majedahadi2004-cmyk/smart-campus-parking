@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
 import { cleanReason, formatDateTime, one, percent } from '../lib/format.js'
 import { deleteGateChecks, photoLinks } from '../lib/gateChecks.js'
@@ -19,27 +19,44 @@ export default function ReviewQueue({ isAdmin = false }) {
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(null) // gate checks waiting for "Delete" in the confirm box
 
+  const photoKey = useRef('') // the photo paths the current links are for
+
   // Open reviews are review rows with no final decision yet, oldest gate check first.
-  const load = useCallback(async () => {
-    setLoading(true)
+  // silent = the background refresh: no loading state, keeps the ticked rows.
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     const { data, error: queryError } = await supabase
       .from('gate_events')
       .select('id, occurred_at, plate_number, confidence, decision, decision_reason, photo_path, parking_lots(name), security_reviews!inner(id, final_decision)')
       .is('security_reviews.final_decision', null)
       .order('occurred_at', { ascending: true })
     if (queryError) {
-      setError(queryError.message)
-      setCases([])
+      if (!silent) {
+        setError(queryError.message)
+        setCases([])
+      }
     } else {
+      const rows = data ?? []
       setError('')
-      setCases(data ?? [])
-      setPhotos(await photoLinks((data ?? []).map((event) => event.photo_path)))
+      setCases(rows)
+      const paths = rows.map((event) => event.photo_path)
+      const key = paths.join('|')
+      if (!silent || key !== photoKey.current) {          // new signed photo links only when the photos changed
+        setPhotos(await photoLinks(paths))
+        photoKey.current = key
+      }
+      const ids = new Set(rows.map((event) => event.id))
+      setSelected((current) => (silent ? new Set([...current].filter((id) => ids.has(id))) : new Set()))
     }
-    setSelected(new Set())
-    setLoading(false)
+    if (!silent) setLoading(false)
   }, [])
 
   useEffect(() => { load() }, [load])
+  // Live list: a car sent to security at the gate shows up within a few seconds.
+  useEffect(() => {
+    const timer = window.setInterval(() => load(true), 4000)
+    return () => window.clearInterval(timer)
+  }, [load])
 
   useEffect(() => {
     if (!toast) return
@@ -84,7 +101,7 @@ export default function ReviewQueue({ isAdmin = false }) {
           onCancel={() => setPending(null)}
         />
       )}
-      <PageHeader eyebrow="SECURITY" title="Reviews waiting" count={loading ? undefined : cases.length} subtitle="Gate checks the system could not decide on its own. Oldest first.">
+      <PageHeader eyebrow="SECURITY" title="Reviews waiting" count={loading ? undefined : cases.length} subtitle="Gate checks the system could not decide on its own. Oldest first · updates live.">
         {isAdmin && cases.length > 0 && (
           <>
             <button type="button" className="danger-button" disabled={deleting || !chosen.length} onClick={() => remove(chosen)}>
@@ -93,9 +110,9 @@ export default function ReviewQueue({ isAdmin = false }) {
             <button type="button" className="secondary-button" disabled={deleting} onClick={() => remove(cases)}>Delete all open</button>
           </>
         )}
-        <RefreshButton onClick={load} busy={loading} />
+        <RefreshButton onClick={() => load()} busy={loading} />
       </PageHeader>
-      {error && <ErrorBanner title="Something went wrong." detail={error} onRetry={load} />}
+      {error && <ErrorBanner title="Something went wrong." detail={error} onRetry={() => load()} />}
       <div className="table-card">
         {loading && !cases.length ? (
           <LoadingState>Loading reviews…</LoadingState>
