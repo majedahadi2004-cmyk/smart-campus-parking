@@ -11,7 +11,6 @@ import logging
 import random
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
 from pathlib import Path
 
 import httpx
@@ -23,8 +22,9 @@ from pydantic import BaseModel, Field, field_validator
 from . import errors, retention
 from .api import router as api_router
 from .auth import get_db, require_admin
-from .db import Database, DatabaseError
-from .rules import decide, normalize_plate, resolve_plate
+from .db import Database
+from .device import router as device_router
+from .gate import REVIEW_DECISIONS, CheckResult, keep_review_photo, run_check
 from .settings import get_settings
 
 settings = get_settings()
@@ -76,16 +76,7 @@ app.add_middleware(
     expose_headers=["X-Test-Photo", "X-Request-ID", "Location"],
 )
 app.include_router(api_router)
-
-
-class CheckResult(BaseModel):
-    decision: str
-    plate_number: str
-    confidence: float | None
-    decision_reason: str
-    gate_event_id: str
-    read_millis: int | None = None  # time spent reading the photo
-    found_by: str | None = None  # "yolo", "whole-photo" or "none"
+app.include_router(device_router)
 
 
 class TypedCheck(BaseModel):
@@ -99,41 +90,6 @@ class TypedCheck(BaseModel):
         if value:
             uuid.UUID(value)
         return value or None
-
-
-async def run_check(db: Database, plate: str, confidence: float | None, lot_id: str | None) -> CheckResult:
-    """Shared by the typed check and (from Phase 2) the photo check."""
-    plate = normalize_plate(plate)
-    try:
-        # The lot check and the list of known plates are independent: ask both at once.
-        lot_ok, known = await asyncio.gather(
-            db.lot_exists(lot_id) if lot_id else asyncio.sleep(0, result=True),
-            db.known_plates() if plate else asyncio.sleep(0, result=[]),
-        )
-        if not lot_ok:
-            raise HTTPException(400, "That lot does not exist.")
-        # "TST 1274" read from a photo is the stored "TST-1274".
-        plate = resolve_plate(plate, known)
-        lookups = await db.lookups(plate, known_plates=known)
-        result = decide(
-            plate,
-            confidence,
-            lookups,
-            today=date.today(),
-            threshold=settings.confidence_threshold,
-            spot_check_rate=settings.spot_check_rate,
-            rng=random.Random(),
-        )
-        event_id = await db.record_gate_check(plate, lot_id, confidence, result)
-    except DatabaseError as error:
-        raise HTTPException(502, str(error)) from error
-    return CheckResult(
-        decision=result.decision,
-        plate_number=plate,
-        confidence=confidence,
-        decision_reason=result.reason,
-        gate_event_id=str(event_id),
-    )
 
 
 @app.get("/health")
@@ -166,20 +122,6 @@ async def mock_camera_capture(plate: str | None = None) -> Response:
 async def check_plate(body: TypedCheck, _admin: str = Depends(require_admin), db: Database = Depends(get_db)) -> CheckResult:
     """Phase 1 test endpoint: a typed plate and confidence instead of a photo."""
     return await run_check(db, body.plate_number, body.confidence, body.lot_id)
-
-
-REVIEW_DECISIONS = {"review", "inspect"}
-
-
-async def keep_review_photo(db: Database, event_id: str, data: bytes) -> None:
-    """Runs after the answer is sent, so the gate is not slowed down."""
-    from .plate_reader import review_jpeg
-
-    try:
-        jpeg = await run_in_threadpool(review_jpeg, data)
-        await db.save_review_photo(event_id, jpeg)
-    except Exception as error:  # the check is already saved; a missing photo is not fatal
-        log.warning("Could not keep the review photo for %s: %s", event_id, error)
 
 
 @app.post("/check-permission", response_model=CheckResult)

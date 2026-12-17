@@ -126,7 +126,40 @@ class Database:
     async def lot_exists(self, lot_id: str) -> bool:
         return bool(await self._get("parking_lots", {"id": f"eq.{lot_id}", "select": "id"}))
 
+    async def lots_by_name(self) -> dict[str, dict]:
+        """Every lot as {name: {id, capacity, occupied_count}}."""
+        rows = await self._get("parking_lots", {"select": "id,name,capacity,occupied_count"})
+        return {row["name"]: row for row in rows}
+
+    async def review_outcome(self, event_id: str) -> str | None:
+        """The security officer's decision on a review/inspect gate event: "allow",
+        "deny", or None while it is still open."""
+        rows = await self._get("security_reviews", {"gate_event_id": f"eq.{event_id}", "select": "final_decision"})
+        return rows[0]["final_decision"] if rows else None
+
     # ----- saving -----
+
+    async def set_occupancy(self, lot_id: str, occupied: int) -> None:
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/parking_lots",
+            params={"id": f"eq.{lot_id}"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"occupied_count": occupied},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"parking_lots: HTTP {response.status_code} {response.text[:300]}")
+
+    async def add_sensor_events(self, lot_id: str, event_type: str, count: int) -> None:
+        """One sensor_events row per car that came in ("entry") or left ("exit")."""
+        if count <= 0:
+            return
+        response = await self.client.post(
+            f"{self.base}/rest/v1/sensor_events",
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json=[{"lot_id": lot_id, "event_type": event_type} for _ in range(count)],
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"sensor_events: HTTP {response.status_code} {response.text[:300]}")
 
     async def record_gate_check(self, plate: str, lot_id: str | None, confidence: float | None, decision: Decision) -> str:
         """Saves the gate event (and an open review for review/inspect). Returns its ID."""

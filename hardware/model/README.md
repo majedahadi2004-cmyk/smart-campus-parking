@@ -93,12 +93,12 @@ Do not use: 0, 3, 45, 46 (they affect boot), 19 and 20 (USB), 43 and 44 (serial)
   3. **allow:** gate light green, barrier up until the car has passed (entry beam clear + 2 s). **deny:** red, barrier stays down. **review / inspect:** amber blinking, barrier stays down until security decides in the web app.
 - **Exit:** the exit beam only logs the exit; the bay sensors already keep the counts right.
 
-## Software still to build (next steps)
+## Software (17 Dec 2026)
 
-1. **Firmware** `hardware/lot_controller/lot_controller.ino`: read bays, lights, servo, LCD, Wi-Fi, calls below. Wi-Fi details in an ignored `wifi_secrets.h`, like the camera.
-2. **Gate service routes for the device**, protected by a device key (kept in `python/.env` and `wifi_secrets.h`, never in the repo):
-   - `POST /device/lots`: bay states and counts → updates `parking_lots.occupied_count`, adds `sensor_events` rows.
-   - `POST /device/gate/entry`: fetches the photo from the ESP32-CAM, runs the existing check and returns the decision.
-   - `GET /device/gate/{gate_event_id}`: lets the controller see when security decides a review.
-3. **Lot sizes:** the course tasks use 50 spaces per lot. For a demo on the model only, run `database/model_lot_capacity.sql` (4 each) and switch back afterwards (see that file).
-4. Tests for the new routes, then update the README and the Task 7 hardware section.
+1. **Firmware** `hardware/lot_controller/lot_controller.ino` (written): bays, lights, servo, LCD, Wi-Fi and the calls below. The barrier opens only on "allow"; review/inspect waits for security's decision in the web app. Private settings in `wifi_secrets.h` (copy `wifi_secrets.example.h`; ignored by git).
+2. **Gate service routes for the device** (`python/app/device.py`, tests in `python/tests/test_device.py`), protected by `DEVICE_KEY` in the `X-Device-Key` header (kept in `python/.env` and `wifi_secrets.h`, never in the repo):
+   - `POST /device/lots`: counts per lot → `parking_lots.occupied_count`, plus one `sensor_events` row per car in or out.
+   - `POST /device/gate/entry`: photo from `CAMERA_URL` (the ESP32-CAM), the existing check, returns only the decision and the gate event ID (no plate).
+   - `GET /device/gate/{gate_event_id}`: `pending`, then the officer's `allow` or `deny`.
+3. **Running it:** set `DEVICE_KEY`, `CAMERA_URL` (and optionally `GATE_LOT_NAME`) in `python/.env`; start the service with `--host 0.0.0.0` so the ESP32 can reach it; put the laptop's IP in `SERVICE_URL`.
+4. **Lot sizes:** the course tasks use 50 spaces per lot. For a demo on the model only, run `database/model_lot_capacity.sql` (4 each) and switch back afterwards (see that file). With 50 the counts still work; the model only fills 4 of them.

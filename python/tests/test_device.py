@@ -1,0 +1,137 @@
+"""The lot controller's routes (/device/...) with a fake database and camera."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import device, main
+from app.auth import get_db
+from types import SimpleNamespace
+
+KEY = {"X-Device-Key": "test-device-key"}
+EVENT = "22222222-2222-2222-2222-222222222222"
+
+
+class FakeDB:
+    def __init__(self):
+        self.lots = {
+            "Lot A": {"id": "lot-a", "name": "Lot A", "capacity": 4, "occupied_count": 1},
+            "Lot B": {"id": "lot-b", "name": "Lot B", "capacity": 4, "occupied_count": 3},
+        }
+        self.events, self.reviews, self.checks = [], {}, []
+
+    async def lots_by_name(self):
+        return self.lots
+
+    async def set_occupancy(self, lot_id, occupied):
+        for lot in self.lots.values():
+            if lot["id"] == lot_id:
+                lot["occupied_count"] = occupied
+
+    async def add_sensor_events(self, lot_id, event_type, count):
+        self.events += [(lot_id, event_type)] * count
+
+    async def review_outcome(self, event_id):
+        return self.reviews.get(event_id)
+
+    async def known_plates(self):
+        return []
+
+    async def lot_exists(self, lot_id):
+        return True
+
+    async def lookups(self, plate, known_plates=None):
+        from app.rules import Lookups
+
+        return Lookups()
+
+    async def record_gate_check(self, plate, lot_id, confidence, decision):
+        self.checks.append((plate, lot_id, decision.decision))
+        return EVENT
+
+
+class FakeReader:
+    detector = None
+
+    def read(self, data):
+        return SimpleNamespace(plate="ZZZ-9999", confidence=0.95, millis=5, found_by="test")
+
+
+@pytest.fixture
+def setup(monkeypatch):
+    settings = main.settings
+    monkeypatch.setattr(settings, "device_key", "test-device-key")
+    monkeypatch.setattr(settings, "camera_url", "")
+    monkeypatch.setattr(settings, "mock_camera", True)
+    monkeypatch.setattr(settings, "save_review_photos", False)
+    monkeypatch.setattr(settings, "gate_lot_name", "")
+
+    async def fake_photo(request):
+        return b"jpeg-bytes"
+
+    monkeypatch.setattr(device, "take_photo", fake_photo)
+    db = FakeDB()
+    main.app.dependency_overrides[get_db] = lambda: db
+    # No "with": the start-up (real plate reader, photo clean-up on the real database) must not run.
+    old_reader = getattr(main.app.state, "reader", None)
+    main.app.state.reader = FakeReader()
+    yield TestClient(main.app), db, settings
+    main.app.state.reader = old_reader
+    main.app.dependency_overrides.clear()
+
+
+def test_wrong_key_is_401(setup):
+    client, _, _ = setup
+    assert client.post("/device/lots", json={"lots": []}, headers={"X-Device-Key": "nope"}).status_code == 401
+    assert client.post("/device/lots", json={"lots": []}).status_code == 401
+
+
+def test_routes_off_without_a_key(setup, monkeypatch):
+    client, _, settings = setup
+    monkeypatch.setattr(settings, "device_key", "")
+    assert client.post("/device/lots", json={"lots": []}, headers=KEY).status_code == 503
+
+
+def test_lot_counts_update_occupancy_and_add_events(setup):
+    client, db, _ = setup
+    response = client.post("/device/lots", json={"lots": [{"name": "Lot A", "occupied": 3}, {"name": "Lot B", "occupied": 1}]}, headers=KEY)
+    assert response.status_code == 200
+    assert db.lots["Lot A"]["occupied_count"] == 3 and db.lots["Lot B"]["occupied_count"] == 1
+    assert db.events.count(("lot-a", "entry")) == 2 and db.events.count(("lot-b", "exit")) == 2
+
+
+def test_count_above_capacity_is_capped(setup):
+    client, db, _ = setup
+    client.post("/device/lots", json={"lots": [{"name": "Lot A", "occupied": 9}]}, headers=KEY)
+    assert db.lots["Lot A"]["occupied_count"] == 4
+
+
+def test_unknown_lot_is_400(setup):
+    client, _, _ = setup
+    assert client.post("/device/lots", json={"lots": [{"name": "Lot Z", "occupied": 1}]}, headers=KEY).status_code == 400
+
+
+def test_gate_entry_returns_a_decision_without_the_plate(setup):
+    client, db, _ = setup
+    response = client.post("/device/gate/entry", headers=KEY)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["decision"] in {"allow", "deny", "review", "inspect"}
+    assert body["gate_event_id"] == EVENT and "plate_number" not in body
+    assert db.checks and db.checks[0][0] == "ZZZ-9999"
+
+
+def test_unknown_plate_is_not_allowed(setup):
+    client, _, _ = setup
+    assert client.post("/device/gate/entry", headers=KEY).json()["decision"] != "allow"
+
+
+def test_review_status_pending_then_decided(setup):
+    client, db, _ = setup
+    assert client.get(f"/device/gate/{EVENT}", headers=KEY).json() == {"status": "pending"}
+    db.reviews[EVENT] = "allow"
+    assert client.get(f"/device/gate/{EVENT}", headers=KEY).json() == {"status": "allow"}
+
+
+def test_review_status_bad_id_is_400(setup):
+    client, _, _ = setup
+    assert client.get("/device/gate/not-an-id", headers=KEY).status_code == 400

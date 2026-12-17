@@ -1,0 +1,131 @@
+"""Routes for the lot controller on the physical model (hardware/lot_controller).
+
+The controller is not a signed-in user: it sends DEVICE_KEY (python/.env, and
+hardware/lot_controller/wifi_secrets.h) in the X-Device-Key header.
+
+    POST /device/lots                 bay counts per lot -> occupied_count + sensor_events
+    POST /device/gate/entry           car at the gate -> photo from the ESP32-CAM -> decision
+    GET  /device/gate/{gate_event_id} a review's outcome once security has decided
+"""
+
+from __future__ import annotations
+
+import secrets
+import uuid
+
+import httpx
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field
+
+from .auth import get_db
+from .db import Database, DatabaseError
+from .gate import REVIEW_DECISIONS, keep_review_photo, run_check
+from .settings import get_settings
+
+router = APIRouter(prefix="/device", tags=["device"])
+
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
+
+
+def require_device(x_device_key: str | None = Header(default=None)) -> None:
+    expected = get_settings().device_key
+    if not expected:
+        raise HTTPException(503, "The device routes are off. Set DEVICE_KEY in python/.env and restart the service.")
+    if not x_device_key or not secrets.compare_digest(x_device_key, expected):
+        raise HTTPException(401, "Wrong or missing device key.")
+
+
+class LotCount(BaseModel):
+    name: str = Field(max_length=60)
+    occupied: int = Field(ge=0)
+
+
+class LotReport(BaseModel):
+    lots: list[LotCount] = Field(max_length=20)
+
+
+@router.post("/lots", dependencies=[Depends(require_device)])
+async def report_lots(body: LotReport, db: Database = Depends(get_db)) -> dict:
+    """The bay sensors' counts. Each change is saved as occupied_count, plus one
+    sensor_events row per car that came in or left."""
+    try:
+        lots = await db.lots_by_name()
+        saved = []
+        for report in body.lots:
+            lot = lots.get(report.name)
+            if lot is None:
+                raise HTTPException(400, f"No lot is called {report.name!r}.")
+            occupied = min(report.occupied, lot["capacity"])  # the database refuses more than capacity
+            change = occupied - lot["occupied_count"]
+            if change:
+                await db.set_occupancy(lot["id"], occupied)
+                await db.add_sensor_events(lot["id"], "entry" if change > 0 else "exit", abs(change))
+            saved.append({"name": report.name, "occupied": occupied, "capacity": lot["capacity"], "change": change})
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    return {"lots": saved}
+
+
+async def take_photo(request: Request) -> bytes:
+    """A photo from the ESP32-CAM, or a test photo when MOCK_CAMERA is on and no camera is set."""
+    settings = get_settings()
+    client: httpx.AsyncClient = request.app.state.http
+    if settings.camera_url:
+        url = settings.camera_url
+    elif settings.mock_camera:
+        url = str(request.url_for("mock_camera_capture"))
+    else:
+        raise HTTPException(503, "No camera: set CAMERA_URL (or MOCK_CAMERA=true) in python/.env.")
+    try:
+        response = await client.get(url, timeout=10)
+    except httpx.HTTPError as error:
+        raise HTTPException(504, f"The camera did not answer ({type(error).__name__}).") from error
+    if response.status_code != 200 or not response.content:
+        raise HTTPException(502, f"The camera answered HTTP {response.status_code}.")
+    if len(response.content) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "The camera photo is larger than 8 MB.")
+    return response.content
+
+
+@router.post("/gate/entry", dependencies=[Depends(require_device)])
+async def gate_entry(request: Request, background: BackgroundTasks, db: Database = Depends(get_db)) -> dict:
+    """A car broke the entry beam: photo, plate, rules, saved event. The
+    controller opens the barrier only on "allow"."""
+    from .plate_reader import NotAnImage
+
+    settings = get_settings()
+    reader = getattr(request.app.state, "reader", None)
+    if reader is None:
+        raise HTTPException(503, "Plate reading is not installed on the service. Install requirements-vision.txt and restart it.")
+    lot_id = None
+    if settings.gate_lot_name:
+        try:
+            lot = (await db.lots_by_name()).get(settings.gate_lot_name)
+        except DatabaseError as error:
+            raise HTTPException(502, str(error)) from error
+        lot_id = lot["id"] if lot else None
+    data = await take_photo(request)
+    try:
+        read = await run_in_threadpool(reader.read, data)
+    except NotAnImage as error:
+        raise HTTPException(502, f"The camera photo could not be read: {error}") from error
+    result = await run_check(db, read.plate, read.confidence, lot_id)
+    if settings.save_review_photos and result.decision in REVIEW_DECISIONS:
+        background.add_task(keep_review_photo, db, result.gate_event_id, data)
+    # Short answer for the controller; no plate number goes back to the device.
+    return {"decision": result.decision, "gate_event_id": result.gate_event_id}
+
+
+@router.get("/gate/{gate_event_id}", dependencies=[Depends(require_device)])
+async def gate_status(gate_event_id: str, db: Database = Depends(get_db)) -> dict:
+    """For a car waiting on a review: "pending", then the officer's "allow" or "deny"."""
+    try:
+        uuid.UUID(gate_event_id)
+    except ValueError as error:
+        raise HTTPException(400, "gate_event_id is not a valid ID.") from error
+    try:
+        outcome = await db.review_outcome(gate_event_id)
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    return {"status": outcome or "pending"}

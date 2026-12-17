@@ -29,6 +29,14 @@ class Settings(BaseSettings):
     # this many days at most. The sweep runs at start-up and every N minutes (0 = off).
     photo_retention_days: int = Field(default=30, ge=1)
     photo_cleanup_minutes: int = Field(default=60, ge=0)
+    # The lot controller on the physical model (hardware/lot_controller). It sends
+    # this key in the X-Device-Key header; empty = the /device routes are off.
+    device_key: str = ""
+    # The ESP32-CAM's snapshot address, e.g. http://192.168.1.50/capture. Empty with
+    # MOCK_CAMERA=true = use the service's own test photos.
+    camera_url: str = ""
+    # The lot the model's entry gate belongs to (by name); empty = no lot on the gate event.
+    gate_lot_name: str = ""
     # One line per API request (no tokens, plates or request bodies). Empty = console only.
     log_file: str = "logs/api.log"
 
