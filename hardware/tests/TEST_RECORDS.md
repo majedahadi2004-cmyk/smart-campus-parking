@@ -35,6 +35,10 @@ Firmware: `hardware/lot_controller/lot_controller.ino`. Service routes: `python/
 | HW-16 | UC-06 | Car on PLEASE WAIT after an unreadable photo; take a new photo in the Gate tab | New result applies to the car; the first unreadable check leaves the review list | Built 17 Dec; covered by automated tests only | Not yet run |
 | HW-17 | UC-07, UC-12 | Allowed car parks in a bay within 60 s | Its lot appears in the Activity tab's Lot column | Built 17 Dec; covered by automated tests only | Not yet run |
 | HW-18 | UC-02 | Change a bay while the web app is open | Lot counts update by themselves within about 5 s | The live site serves the auto-refresh build (checked 17 Dec); not timed on a phone | Not yet run |
+| HW-19 | UC-04 | Student plate card (TST-1411) at the entry, 07:00–22:00, Lot B with space | APPROVED, LCD "Go to Lot B", barrier up | Rules checked on real data without saving (18 Dec); firmware not uploaded yet | Not yet run |
+| HW-20 | UC-04 | Student card outside 07:00–22:00, or with Lot B full | DENIED, barrier down, reason names the hours or the full lot | Same as HW-19 | Not yet run |
+| HW-21 | UC-06 | Manual open from the Reviews screen (security account) | Barrier up; Activity shows "Manual open by <name>: <reason>" | Automated tests only | Not yet run |
+| HW-22 | NFR | Time a car at the entry after the 18 Dec speed change | Service answers in under 3 s (log line) | Before the change: 4.6 s (17 Dec) | Not yet run |
 
 ## Automated tests
 
