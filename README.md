@@ -106,9 +106,13 @@ Source files are in `app/src/`:
 
 - Supabase staff sign-in and sign-out, and setting a new password from a Supabase reset email.
 - Staff profile check: only users with an active profile can use the app.
-- Top bar with tabs for each role. Admin: all tabs. Security: Overview, Reviews, Visitor passes. Staff: Overview, Visitor passes. Opening a tab your role can't use goes back to Overview.
-- **Overview** (Screen 2): lot cards, free spaces, recommendation with ties and "No free spaces".
-- **Driver view** (Screen 3, `#/driver`, no sign-in): recommended lot and free spaces, built for phones. Link on the sign-in page.
+- Top bar with tabs for each role. Admin: all tabs. Security: Overview, Reviews, Visitor passes, Violations. Staff: Overview, Visitor passes. Opening a tab your role can't use goes back to Overview.
+- **Overview** (Screen 2): lot cards, free spaces, recommendation with ties and "No free spaces", and the 12-hour forecast.
+- **Driver view** (Screen 3, `#/driver`, no sign-in): recommended lot and free spaces, built for phones, and a 6-hour forecast of free spaces. Link on the sign-in page.
+- **Forecast** (18 Dec): public `GET /forecast` on the gate service; ridge regression on 10 weeks of **synthetic** history built from a class timetable (the brief's fallback), corrected by the current count. Held-out error 1.72 spaces vs 2.05 for the same-hour-last-week baseline (`python/forecast/EVALUATION.md`).
+- **Manual barrier open** (18 Dec, Gate and Reviews screens, admin and security): reason and optional plate; saved in Activity as an allow "Manual open by <name>: <reason>" and opens the model's barrier.
+- **Violations** (18 Dec, admin and security): report a violation (plate, type, lot, note, photo); list of reports. Photos go to the private bucket and are deleted after 30 days. Needs `database/violations.sql` (written, **not yet applied**).
+- **Lot and hour rules** (18 Dec): `permit_type_lots`, listed read-only on Permits; see "Course requirements".
 - **Gate** (Screens 4–5, admin): camera stream and snapshot, Capture and check, result card for allow / deny / review / inspect, "Camera not reachable" banner, Save tests the camera, lot model. **Demo mode** (off by default) shows a random result from the sample data and saves nothing.
 - **Reviews** (Screens 6–7, admin and security): open review and inspect cases, oldest first; correct the plate, see a possible match, Allow or Deny with a note. Guarded so two officers cannot decide the same case.
 - **Activity** (Screen 8, admin): gate decisions with decision and date filters, 50 at a time, refreshes every 6 seconds, shows review outcomes.
@@ -117,7 +121,7 @@ Source files are in `app/src/`:
 - **Staff** (UC-10, admin): change role, set active or inactive (not for your own account), add a profile for a login made in Supabase.
 
 - **Live site:** https://smart-campus-parking-topaz.vercel.app (Vercel). The driver view opens by default; staff sign in at `#/signin`. A printable driver sign with a QR code to the site is in `submissions/sign/`.
-- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. Device routes for the physical model (`python/app/device.py`, see "Physical model" below). 91 tests pass (17 Dec).
+- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. Device routes for the physical model (`python/app/device.py`, see "Physical model" below). 116 tests pass (18 Dec).
 - **Live updates:** the Reviews list refreshes every 4 seconds and the lot counts every 5 seconds, so cars sent to security and bay changes on the model appear without pressing Refresh.
 - **Release v1.0.0** (Task 8, 13 Dec 2026): tested and tagged; test plan, results, traceability matrix, defect log, deployment and recovery plan in `submissions/task8/release_v1.0.0.pdf`; summary in `RELEASE_NOTES.md`. Live checks: `python/tools/api_demo.py`, `python/tools/e2e_check.py`; data backup: `python/tools/backup_data.py`.
 - **Test accounts:** `test.admin`, `test.staff` and `test.security` (passwords only in `python/.env`).
@@ -144,7 +148,8 @@ Source files are in `app/src/`:
 **Planned**
 
 - A one-step "invite staff" form. Creating a login needs Supabase's secret key, so it must run in a Supabase Edge Function or the FastAPI service. Today the admin invites the user in Supabase, then adds the profile in the Staff tab.
-- The occupancy forecast.
+- Real occupancy history for the forecast (it uses synthetic history today).
+- Plate accuracy on 100+ real photos (tool ready: `python/accuracy/README.md`).
 
 ## Database
 
@@ -265,7 +270,7 @@ What each deliverable needs:
 - **Also required:** a DFD, a requirement traceability matrix (requirement → use case → screen → table → test), and a test record for each test case (ID, steps, expected result, actual result, pass/fail).
 - **Technical report sections:** overview, requirements, system design, database design, implementation, testing, screenshots, conclusions, references.
 
-**Progress against the guide (17 Dec 2026)**
+**Progress against the guide (18 Dec 2026)**
 
 | Deliverable | Status |
 |---|---|
@@ -276,9 +281,9 @@ What each deliverable needs:
 | ERD and data dictionary | Done (Task 5) |
 | Implementation | Done: web app, gate service, database, release v1.0.0 (Tasks 6–8) and the physical model |
 | Traceability matrix and test records | Software: Task 8 PDF. Hardware: `hardware/tests/TEST_RECORDS.md` and `submissions/task8/release_v1.1_addendum.pdf` (updated matrix rows) |
-| DFD | Not started |
-| Final presentation | Not started (needs a live demo, the six talking points, a recorded backup and the AI-use statement) |
-| Technical report | Not started |
+| DFD | Done: `submissions/dfd/dfd.pdf` (context and level 1, 18 Dec) |
+| Final presentation | In progress: `submissions/presentation/` (live demo, recorded backup and AI-use statement still to do) |
+| Technical report | In progress: `submissions/report/` |
 
 ## Design deliverables
 
@@ -328,9 +333,10 @@ Design choices to keep consistent in code:
 
 ## Next steps
 
-1. Finish the model: run the open system tests (HW-14 to HW-18), glue it, power the ESP32-CAM from the 5 V rail, add wire slack for the hinged lid.
-2. DFD, add the hardware tests to the traceability matrix, and the technical report.
-3. Final presentation with a live demo, a recorded backup and the approved AI-use statement.
+1. Upload the new firmware (LCD shows the lot), run `database/violations.sql` (needs approval), re-time the gate check (NFR-01) on the model.
+2. Finish the model: run the open system tests (HW-14 to HW-18), glue it, power the ESP32-CAM from the 5 V rail, add wire slack for the hinged lid.
+3. Take the 100+ plate accuracy photos and run `python/tools/plate_accuracy.py`.
+4. Final presentation: rehearse the live demo, record the backup video.
 4. Set the lots back to 50 spaces after the model demos.
 5. Ethics quiz: follow up on the instructor's email answer.
 6. Apply any feedback on Tasks 4, 6 and 7.
@@ -381,6 +387,7 @@ Design choices to keep consistent in code:
 - 13 Dec 2026: Model template changed to cut-out pieces on 2 A4 sheets (`hardware/model/template_2xA4.pdf`): Lot A, gate and display base on sheet 1, Lot B and a layout plan on sheet 2; the ESP32 and power parts go on a bottom cardboard layer and are not printed. Wire list regenerated (22 runs, 22.2 m). Old A2 version moved to `hardware/model/a2_version/`. Added `plate_test_sheet.pdf` (4–10 mm letters) to find the plate size the camera reads.
 - 14 Dec 2026: Bought the model parts; part tests 1–3 (board, IR sensors, lights) on the breadboard.
 - 15–17 Dec 2026: Part tests 2b, 4, 5 and 6 passed (lights with sensors, servo down 90° / up 0°, LCD at 0x27, everything together). Final power layout: lights on the ESP32's 3V3 pin, sensors on an LD1117V33 regulator, servo and LCD on the 5 V adapter. Laser-cut cardboard files and change request CR-01.
+- 18 Dec 2026: Manual barrier open (`POST /api/gate/manual-open`), violation reports (`/api/violations`, Violations tab, `database/violations.sql` not applied yet, photo retention 30 days), forecast (`GET /forecast`, `app/forecast.py`, panels on Driver and Overview), gate speed (plates and lot fetched during the photo), plate accuracy tools (`python/tools/plate_accuracy.py`), DFD (`submissions/dfd/`). 116 tests pass.
 - 18 Dec 2026: Permit rules by lot and hour (from the project brief): new table `permit_type_lots` (`database/permit_type_lots.sql`, applied), gate rules choose the lot (`app/rules.py` `choose_lot`), the decision reason names the lot, `/device/gate/entry` and the Gate tab signal return `lot`, the model's LCD shows "Go to Lot B" (firmware needs re-uploading), Permits screen lists the rules. 101 tests pass.
 - 17 Dec 2026: Documents: release v1.1 addendum (model test records, updated traceability rows, defects; `submissions/task8/release_v1.1_addendum.pdf`), Record of Changes (`submissions/change_requests/record_of_changes.pdf`), Task 7 API v1.1 note on the device routes (`submissions/task7/api_v1.1_device_routes.pdf`). The submitted v1.0.0 and Task 7 PDFs are unchanged.
 - 17 Dec 2026: Lot controller firmware and gate service device routes. Lots set to 4 spaces each for the model (with approval). Web app review list and lot counts refresh live. Gate tab checks drive the model's gate; 1.5 s wait before the gate photo; deleting a review releases the gate; a retake replaces an unreadable check; the lot an allowed car parks in is recorded. System tests and defects in `hardware/tests/TEST_RECORDS.md`. 91 tests pass. MQTT replaced by HTTP in the notes.
