@@ -18,6 +18,9 @@
 //                        even if the car leaves the beam
 //      no answer      -> NO CONNECTION, barrier stays down
 //    The LCD never shows the plate.
+//  - A check started from the web app's Gate tab (snapshot from the PC) is shown
+//    the same way: amber while checking, then the same result, and the barrier
+//    opens on "allow" (GET /device/gate/signal, asked about once a second).
 //  - Exit beam: printed in the Serial Monitor only (the bay sensors keep the counts right).
 //
 // Wiring and power: as in test 6 (hardware/tests), the setup that passed on 17 Dec.
@@ -49,6 +52,9 @@ const unsigned long REPORT_EVERY_MS = 30000;   // send the counts at least this 
 const unsigned long PASS_CLEAR_MS = 2000;      // barrier down this long after the car has passed
 const unsigned long REVIEW_POLL_MS = 2000;     // ask about a review this often
 const unsigned long MESSAGE_MS = 4000;         // DENIED / NO CONNECTION stays at least this long
+const unsigned long MIN_OPEN_MS = 5000;        // barrier stays up at least this long
+const unsigned long SIGNAL_POLL_MS = 1000;     // ask about Gate tab checks this often
+const unsigned long REMOTE_TIMEOUT_MS = 30000; // give up on a Gate tab check after this
 const int ENTRY_TIMEOUT_MS = 20000;            // photo + plate reading can take a few seconds
 
 Adafruit_NeoPixel strip(9, PIXEL_PIN, PIXEL_ORDER + NEO_KHZ800);
@@ -95,6 +101,14 @@ void showCounts() {
 
 // ---- gate service calls ----
 
+// A number in a small flat JSON answer, e.g. {"seq":3,...}; -1 if missing
+long jsonNumber(const String& body, const char* key) {
+  String find = String("\"") + key + "\":";
+  int start = body.indexOf(find);
+  if (start < 0) return -1;
+  return body.substring(start + find.length()).toInt();
+}
+
 // The value of "key" in a small flat JSON answer, e.g. {"decision":"allow",...}
 String jsonValue(const String& body, const char* key) {
   String find = String("\"") + key + "\":\"";
@@ -137,8 +151,9 @@ void reportLots(bool force) {
 
 // ---- the gate ----
 
-enum Gate { IDLE, OPEN, CLOSING, DENIED, WAITING, NO_LINK } gate = IDLE;
-unsigned long gateSince = 0, lastPoll = 0;
+enum Gate { IDLE, OPEN, CLOSING, DENIED, WAITING, NO_LINK, REMOTE } gate = IDLE;
+unsigned long gateSince = 0, lastPoll = 0, openedAt = 0, lastSignalPoll = 0;
+long lastSeq = -1;          // the last Gate tab check seen (-1 = none yet, set at the first poll)
 String reviewId;
 
 void toIdle() {
@@ -149,12 +164,14 @@ void toIdle() {
 }
 
 void openBarrier() {
-  gate = OPEN; gateSince = millis();
+  gate = OPEN; gateSince = millis(); openedAt = millis();
   setGateLight(GREEN);
   servoTo(UP_ANGLE);
   lcdLines("    APPROVED", "  Please enter");
   Serial.println("Barrier up");
 }
+
+void applyDecision(const String& decision, const String& eventId);
 
 void checkCar() {
   setGateLight(AMBER);
@@ -163,18 +180,59 @@ void checkCar() {
   int code = callService("POST", "/device/gate/entry", "{}", body, ENTRY_TIMEOUT_MS);
   String decision = code == 200 ? jsonValue(body, "decision") : "";
   Serial.printf("Answer: HTTP %d, decision \"%s\"\n", code, decision.c_str());
+  if (decision == "" && body.length()) Serial.println(body);
+  applyDecision(decision, jsonValue(body, "gate_event_id"));
+}
+
+// The same for a car at the beam and a check from the Gate tab.
+void applyDecision(const String& decision, const String& eventId) {
   gateSince = millis();
   if (decision == "allow") {
     openBarrier();
   } else if (decision == "deny") {
     gate = DENIED; setGateLight(RED); lcdLines("     DENIED", "");
   } else if (decision == "review" || decision == "inspect") {
-    gate = WAITING; reviewId = jsonValue(body, "gate_event_id"); lastPoll = millis();
+    gate = WAITING; reviewId = eventId; lastPoll = millis();
     lcdLines("  PLEASE WAIT", " Security check");
   } else {
     gate = NO_LINK; setGateLight(RED); lcdLines(" NO CONNECTION", "  Gate closed");
-    if (body.length()) Serial.println(body);
   }
+}
+
+// Checks started from the web app's Gate tab. Returns true if one was started.
+bool pollSignal() {
+  unsigned long now = millis();
+  if (now - lastSignalPoll < (gate == REMOTE ? 500 : SIGNAL_POLL_MS)) return false;
+  lastSignalPoll = now;
+  String body;
+  if (callService("GET", "/device/gate/signal", "", body, 3000) != 200) return false;
+  long seq = jsonNumber(body, "seq");
+  String state = jsonValue(body, "state");
+  if (gate == IDLE) {
+    if (lastSeq < 0 || seq == lastSeq) { lastSeq = seq; return false; }   // first poll: only remember
+    lastSeq = seq;                                                       // != also covers a service restart
+    if (state == "checking") {
+      gate = REMOTE; gateSince = now; setGateLight(AMBER);
+      Serial.println("Gate tab check started: waiting for its result");
+      return true;
+    }
+    if (state == "decided" && jsonNumber(body, "age_seconds") < 10) {   // finished between two polls
+      Serial.println("Gate tab check: " + jsonValue(body, "decision"));
+      applyDecision(jsonValue(body, "decision"), jsonValue(body, "gate_event_id"));
+      return true;
+    }
+    return false;
+  }
+  // gate == REMOTE
+  if (seq != lastSeq) { lastSeq = seq; gateSince = now; return false; } // a newer check started: follow that one
+  if (state == "decided") {
+    Serial.println("Gate tab check: " + jsonValue(body, "decision"));
+    applyDecision(jsonValue(body, "decision"), jsonValue(body, "gate_event_id"));
+  } else if (state == "failed") {
+    Serial.println("Gate tab check failed");
+    toIdle();
+  }
+  return false;
 }
 
 void runGate() {
@@ -182,13 +240,18 @@ void runGate() {
   switch (gate) {
     case IDLE:
       if (entryBeam.stable) checkCar();
+      else if (WiFi.status() == WL_CONNECTED) pollSignal();
+      break;
+    case REMOTE:                                 // a Gate tab check is running on the PC
+      if (now - gateSince > REMOTE_TIMEOUT_MS) { Serial.println("Gate tab check: no result"); toIdle(); }
+      else pollSignal();
       break;
     case OPEN:                                   // wait for the car to drive through
       if (!entryBeam.stable) { gate = CLOSING; gateSince = now; }
       break;
     case CLOSING:
       if (entryBeam.stable) gate = OPEN;
-      else if (now - gateSince > PASS_CLEAR_MS) { Serial.println("Car passed: barrier down"); toIdle(); }
+      else if (now - gateSince > PASS_CLEAR_MS && now - openedAt > MIN_OPEN_MS) { Serial.println("Car passed: barrier down"); toIdle(); }
       break;
     case DENIED:
     case NO_LINK:                                // stays until the car has left the beam

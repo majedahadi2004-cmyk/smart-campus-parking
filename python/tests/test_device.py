@@ -135,3 +135,18 @@ def test_review_status_pending_then_decided(setup):
 def test_review_status_bad_id_is_400(setup):
     client, _, _ = setup
     assert client.get("/device/gate/not-an-id", headers=KEY).status_code == 400
+
+
+def test_gate_signal_follows_web_app_checks():
+    from app.gate import CheckResult, GateSignal
+
+    signal = GateSignal()
+    assert signal.as_dict()["state"] == "idle"
+    signal.checking()
+    assert signal.as_dict()["seq"] == 1 and signal.as_dict()["state"] == "checking"
+    signal.decided(CheckResult.model_construct(decision="allow", gate_event_id="abc"))
+    data = signal.as_dict()
+    assert (data["seq"], data["state"], data["decision"], data["gate_event_id"]) == (1, "decided", "allow", "abc")
+    signal.checking()
+    signal.failed()
+    assert signal.as_dict()["seq"] == 2 and signal.as_dict()["state"] == "failed"

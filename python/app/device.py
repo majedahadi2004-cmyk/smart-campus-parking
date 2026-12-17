@@ -5,6 +5,7 @@ hardware/lot_controller/wifi_secrets.h) in the X-Device-Key header.
 
     POST /device/lots                 bay counts per lot -> occupied_count + sensor_events
     POST /device/gate/entry           car at the gate -> photo from the ESP32-CAM -> decision
+    GET  /device/gate/signal          the latest check started from the web app's Gate tab
     GET  /device/gate/{gate_event_id} a review's outcome once security has decided
 """
 
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from .auth import get_db
 from .db import Database, DatabaseError
-from .gate import REVIEW_DECISIONS, keep_review_photo, run_check
+from .gate import REVIEW_DECISIONS, gate_signal, keep_review_photo, run_check
 from .settings import get_settings
 
 router = APIRouter(prefix="/device", tags=["device"])
@@ -115,6 +116,13 @@ async def gate_entry(request: Request, background: BackgroundTasks, db: Database
         background.add_task(keep_review_photo, db, result.gate_event_id, data)
     # Short answer for the controller; no plate number goes back to the device.
     return {"decision": result.decision, "gate_event_id": result.gate_event_id}
+
+
+@router.get("/gate/signal", dependencies=[Depends(require_device)])
+async def gate_signal_status() -> dict:
+    """The controller asks this about once a second: a new seq means the Gate tab
+    started a check, and the controller then acts as if a car were at the beam."""
+    return gate_signal.as_dict()
 
 
 @router.get("/gate/{gate_event_id}", dependencies=[Depends(require_device)])

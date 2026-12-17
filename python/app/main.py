@@ -24,7 +24,7 @@ from .api import router as api_router
 from .auth import get_db, require_admin
 from .db import Database
 from .device import router as device_router
-from .gate import REVIEW_DECISIONS, CheckResult, keep_review_photo, run_check
+from .gate import REVIEW_DECISIONS, CheckResult, gate_signal, keep_review_photo, run_check
 from .settings import get_settings
 
 settings = get_settings()
@@ -148,11 +148,17 @@ async def check_permission(
     data = await image.read(MAX_PHOTO_BYTES + 1)
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(413, "The photo is larger than 8 MB.")
+    gate_signal.checking()  # the model's gate shows "checking" too
     try:
         read = await run_in_threadpool(reader.read, data)
+        result = await run_check(db, read.plate, read.confidence, lot_id or None)
     except NotAnImage as error:
+        gate_signal.failed()
         raise HTTPException(400, str(error)) from error
-    result = await run_check(db, read.plate, read.confidence, lot_id or None)
+    except Exception:
+        gate_signal.failed()
+        raise
+    gate_signal.decided(result)  # the model's gate follows: barrier up only on "allow"
     result.read_millis = read.millis
     result.found_by = read.found_by
     if settings.save_review_photos and result.decision in REVIEW_DECISIONS:

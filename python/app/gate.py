@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import time
 from datetime import date
 
 from fastapi import HTTPException
@@ -76,3 +77,33 @@ async def keep_review_photo(db: Database, event_id: str, data: bytes) -> None:
         await db.save_review_photo(event_id, jpeg)
     except Exception as error:  # the check is already saved; a missing photo is not fatal
         log.warning("Could not keep the review photo for %s: %s", event_id, error)
+
+
+class GateSignal:
+    """The latest check started from the web app's Gate tab, for the lot controller
+    on the model: it shows the same lights and LCD and opens the barrier on "allow",
+    as if a car had stopped at its entry beam. Kept in memory (one service process)."""
+
+    def __init__(self) -> None:
+        self.seq = 0
+        self.state = "idle"  # "checking", "decided" or "failed"
+        self.decision: str | None = None
+        self.gate_event_id: str | None = None
+        self.at = 0.0
+
+    def checking(self) -> None:
+        self.seq += 1
+        self.state, self.decision, self.gate_event_id, self.at = "checking", None, None, time.time()
+
+    def decided(self, result: CheckResult) -> None:
+        self.state, self.decision, self.gate_event_id, self.at = "decided", result.decision, result.gate_event_id, time.time()
+
+    def failed(self) -> None:
+        self.state, self.at = "failed", time.time()
+
+    def as_dict(self) -> dict:
+        return {"seq": self.seq, "state": self.state, "decision": self.decision,
+                "gate_event_id": self.gate_event_id, "age_seconds": round(time.time() - self.at, 1) if self.at else None}
+
+
+gate_signal = GateSignal()
