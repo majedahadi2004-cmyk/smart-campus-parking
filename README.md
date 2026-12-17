@@ -275,7 +275,7 @@ What each deliverable needs:
 | Ethics quiz | Asked the instructor by email; waiting for the answer |
 | ERD and data dictionary | Done (Task 5) |
 | Implementation | Done: web app, gate service, database, release v1.0.0 (Tasks 6–8) and the physical model |
-| Traceability matrix and test records | Software: Task 8 PDF. Hardware: `hardware/tests/TEST_RECORDS.md` (not yet in the matrix) |
+| Traceability matrix and test records | Software: Task 8 PDF. Hardware: `hardware/tests/TEST_RECORDS.md` and `submissions/task8/release_v1.1_addendum.pdf` (updated matrix rows) |
 | DFD | Not started |
 | Final presentation | Not started (needs a live demo, the six talking points, a recorded backup and the AI-use statement) |
 | Technical report | Not started |
@@ -381,4 +381,5 @@ Design choices to keep consistent in code:
 - 13 Dec 2026: Model template changed to cut-out pieces on 2 A4 sheets (`hardware/model/template_2xA4.pdf`): Lot A, gate and display base on sheet 1, Lot B and a layout plan on sheet 2; the ESP32 and power parts go on a bottom cardboard layer and are not printed. Wire list regenerated (22 runs, 22.2 m). Old A2 version moved to `hardware/model/a2_version/`. Added `plate_test_sheet.pdf` (4–10 mm letters) to find the plate size the camera reads.
 - 14 Dec 2026: Bought the model parts; part tests 1–3 (board, IR sensors, lights) on the breadboard.
 - 15–17 Dec 2026: Part tests 2b, 4, 5 and 6 passed (lights with sensors, servo down 90° / up 0°, LCD at 0x27, everything together). Final power layout: lights on the ESP32's 3V3 pin, sensors on an LD1117V33 regulator, servo and LCD on the 5 V adapter. Laser-cut cardboard files and change request CR-01.
+- 17 Dec 2026: Documents: release v1.1 addendum (model test records, updated traceability rows, defects; `submissions/task8/release_v1.1_addendum.pdf`), Record of Changes (`submissions/change_requests/record_of_changes.pdf`), Task 7 API v1.1 note on the device routes (`submissions/task7/api_v1.1_device_routes.pdf`). The submitted v1.0.0 and Task 7 PDFs are unchanged.
 - 17 Dec 2026: Lot controller firmware and gate service device routes. Lots set to 4 spaces each for the model (with approval). Web app review list and lot counts refresh live. Gate tab checks drive the model's gate; 1.5 s wait before the gate photo; deleting a review releases the gate; a retake replaces an unreadable check; the lot an allowed car parks in is recorded. System tests and defects in `hardware/tests/TEST_RECORDS.md`. 91 tests pass. MQTT replaced by HTTP in the notes.

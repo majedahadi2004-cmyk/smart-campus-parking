@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – Release v1.1 Addendum: Physical Model Tests and Traceability</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  h2.page { break-before: page; margin-top: 0; }
+  table { break-inside: auto; }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.2pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  td code { font-size: 7.6pt; }
+  .ok { color: #17734f; font-weight: 800; } .bad { color: #b3261e; font-weight: 800; } .nr { color: #8a6d00; font-weight: 800; }
+  .tight td, .tight th { padding: 1.1mm 1.5mm; font-size: 7.8pt; }
+  .xs td, .xs th { padding: .9mm 1.3mm; font-size: 7.2pt; }
+  ul.sm li { font-size: 8.8pt; margin-bottom: .6mm; }
+  .new { background: #fff6d6; }
+</style>
+</head>
+<body>
+
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Task 8 addendum · Physical model</p>
+  <h1 class="cover-title">Release<br><span>v1.1 addendum</span></h1>
+  <p class="cover-sub">Smart Campus Parking System: the physical model (bay sensors, gate camera, barrier, lights and display) now runs with the gate service and the database. This addendum adds the model's test records, updates the traceability matrix and the defect log of release v1.0.0, and lists what changed. Release v1.0.0 and its document stay as submitted.</p>
+  <div class="plate"><div class="flag"></div><div class="num">v1.1</div></div>
+  <p class="plate-cap">Live: smart-campus-parking-topaz.vercel.app · Repository main branch, 17 December 2026</p>
+  <div class="cover-points">
+    <div><b>91/91</b>automated tests</div>
+    <div><b>7/7</b>part tests on the model</div>
+    <div><b>6 of 11</b>system tests run, all passed</div>
+    <div><b>4</b>model defects, 3 fixed</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>17 December 2026</div>
+  </div>
+</section>
+
+<h2 class="first"><span class="n">01</span>What changed since release v1.0.0</h2>
+<p class="lead">Release v1.0.0 (13 December) listed the sensors, barrier and display as not built (limitation L-01, FR-16 "not built"). They are now built and tested on the breadboard model. Hardware changes are in change request CR-01; changes against the submitted design documents are in the Record of Changes.</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Area</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td>Lot controller (new)</td><td>ESP32-S3 firmware (<code>hardware/lot_controller/</code>): 8 bay IR sensors → bay lights and the LCD's free-space count; counts sent to the gate service; entry gate with servo barrier, gate light and LCD (APPROVED, DENIED, PLEASE WAIT, NO CONNECTION; the plate is never shown).</td></tr>
+    <tr><td>Gate service</td><td>Six device routes protected by a device key (<code>python/app/device.py</code>, Task 7 v1.1 note). The barrier opens only on <b>allow</b>; review and inspect wait for security's decision.</td></tr>
+    <tr><td>Web app</td><td>Reviews list refreshes every 4 s and lot counts every 5 s. A Capture and check in the Gate tab drives the model's gate; for a car on PLEASE WAIT it is a retake.</td></tr>
+    <tr><td>Database</td><td>No schema change. Lot A and Lot B set to 4 spaces each for the model demos (17 Dec, with approval; before: 50 each, 23 and 41 taken). <code>demo_lot_capacity.sql</code> sets them back to 50.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page"><span class="n">02</span>Test records: physical model</h2>
+<p class="small">Results are what was seen on the model and in the gate service log on 14–17 December 2026. Tests marked NOT RUN were built and pass their automated tests but have not been tried on the model. The same records are kept in <code>hardware/tests/TEST_RECORDS.md</code>.</p>
+<h3>Part tests (breadboard sketches in <code>hardware/tests/</code>)</h3>
+<table class="xs">
+  <thead><tr><th style="width:7%">ID</th><th style="width:22%">Steps</th><th style="width:18%">Expected</th><th>Actual</th><th style="width:8%">Result</th><th style="width:9%">Req.</th></tr></thead>
+  <tbody>
+    <tr><td>HW-01</td><td><code>t1_blink</code>, Serial Monitor</td><td>Chip info, 16 MB flash, ~8000 KB PSRAM</td><td>16 MB flash, PSRAM 8192 KB, ticks printed (needed USB CDC On Boot enabled)</td><td><span class="ok">PASS</span></td><td>setup</td></tr>
+    <tr><td>HW-02</td><td><code>t2_ir_sensors</code>: hand in front of a sensor, then away</td><td>TAKEN, then free</td><td><code>A1(4)=TAKEN</code>, then free</td><td><span class="ok">PASS</span></td><td>FR-16</td></tr>
+    <tr><td>HW-03</td><td><code>t2b_ir_and_pixels</code>: block each bay, entry and exit sensor</td><td>Bay light red/green; gate light amber; exit printed</td><td>All bay lights followed their sensors; <code>EXIT (GPIO 1) car</code> printed</td><td><span class="ok">PASS</span></td><td>FR-16</td></tr>
+    <tr><td>HW-04</td><td><code>t3_pixels</code>, <code>t3b_pixel_map</code></td><td>Correct colours; each pixel's bay found</td><td>All white on the 5 V rail (HW-D3); correct on the ESP32's 3V3 pin with <code>NEO_RGB</code>; order A1–A4, gate, B4–B1, code remapped</td><td><span class="ok">PASS</span> after fix</td><td>FR-16</td></tr>
+    <tr><td>HW-05</td><td><code>t4_servo</code>: type angles</td><td>Arm moves; down and up found</td><td>Down 90°, up 0°</td><td><span class="ok">PASS</span></td><td>FR-10</td></tr>
+    <tr><td>HW-06</td><td><code>t5_lcd</code>: I2C scan, text</td><td>Address found, text shown</td><td>0x27; text shown</td><td><span class="ok">PASS</span></td><td>FR-16</td></tr>
+    <tr><td>HW-07</td><td><code>t6_all_together</code> on the adapter, cars in bays, car at the entry</td><td>No reset; lights follow bays; barrier opens</td><td>"Started because: power on", no brownout; 7 bays shown taken with cars in them; barrier up</td><td><span class="ok">PASS</span></td><td>FR-10, FR-16</td></tr>
+  </tbody>
+</table>
+<h3>System tests (firmware + gate service + database)</h3>
+<table class="xs">
+  <thead><tr><th style="width:7%">ID</th><th style="width:22%">Steps</th><th style="width:18%">Expected</th><th>Actual</th><th style="width:8%">Result</th><th style="width:9%">Req.</th></tr></thead>
+  <tbody>
+    <tr><td>HW-08</td><td>Car into bay B3</td><td>Count sent; Lot B 1 of 4 in the web app</td><td><code>Counts sent: A 0, B 1</code>; <code>POST /device/lots 200</code></td><td><span class="ok">PASS</span></td><td>FR-16</td></tr>
+    <tr><td>HW-09</td><td>Car with plate card TST-1274 (active permit) at the entry</td><td>APPROVED, barrier up, gate event allow</td><td><code>allow TST-1274 0.981</code>, "Plate matches an active permit"; barrier opened</td><td><span class="ok">PASS</span></td><td>FR-10, FR-11, FR-14</td></tr>
+    <tr><td>HW-10</td><td>Car with TST-2644 (expired permit)</td><td>PLEASE WAIT, barrier down, open review</td><td><code>inspect TST-2644 0.977</code>, "Permit has expired"; gate waited</td><td><span class="ok">PASS</span></td><td>FR-11, FR-12</td></tr>
+    <tr><td>HW-11</td><td>Card tilted or too far</td><td>Review, barrier down</td><td>Three gate events <code>review UNREADABLE 0.0</code></td><td><span class="ok">PASS</span></td><td>FR-10, FR-12</td></tr>
+    <tr><td>HW-12</td><td>Camera off the network, car at the entry</td><td>NO CONNECTION, barrier down</td><td><code>POST /device/gate/entry 504</code> after 10 s; LCD NO CONNECTION</td><td><span class="ok">PASS</span></td><td>FR-10</td></tr>
+    <tr><td>HW-13</td><td>Capture and check in the Gate tab</td><td>Model's gate acts as for a car</td><td>First try: ALLOW but barrier stayed down (HW-D1). After the fix and upload the student reported it working</td><td><span class="ok">PASS</span> after fix</td><td>FR-10</td></tr>
+    <tr><td>HW-14</td><td>Car on PLEASE WAIT; delete its review</td><td>Gate back to free spaces</td><td>Before the fix: stuck (HW-D1). Fixed; not checked separately on the model</td><td><span class="nr">NOT RUN</span></td><td>FR-13, FR-17</td></tr>
+    <tr><td>HW-15</td><td>Laptop address changes while running</td><td>Bay lights stay fast</td><td>Before the fix: lights slowed by several seconds (HW-D2). Fixed; not timed again</td><td><span class="nr">NOT RUN</span></td><td>FR-16</td></tr>
+    <tr><td>HW-16</td><td>Unreadable photo, then a retake in the Gate tab</td><td>New result applies; first check leaves the review list</td><td>Automated tests only</td><td><span class="nr">NOT RUN</span></td><td>FR-12, FR-17</td></tr>
+    <tr><td>HW-17</td><td>Allowed car parks within 60 s</td><td>Its lot shown in Activity</td><td>Automated tests only</td><td><span class="nr">NOT RUN</span></td><td>FR-14</td></tr>
+    <tr><td>HW-18</td><td>Change a bay with the web app open</td><td>Counts update within ~5 s</td><td>Live site serves the auto-refresh build; not timed on a phone</td><td><span class="nr">NOT RUN</span></td><td>FR-15</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">03</span>Traceability matrix: updated rows</h2>
+<p class="small">Only the rows that change are shown; all other rows are as in section 05 of release v1.0.0. Requirement, use-case and screen IDs are those of Task 3. New evidence is highlighted.</p>
+<table class="tight">
+  <thead><tr><th style="width:7%">Req.</th><th style="width:22%">Requirement</th><th style="width:9%">Use case</th><th style="width:7%">Screen</th><th>Tests (v1.1 additions highlighted)</th><th style="width:15%">Outcome v1.1</th></tr></thead>
+  <tbody>
+    <tr><td>FR-10</td><td>Photo in → allow/deny/review/inspect with reason</td><td>UC-08</td><td>S4, S5</td><td>v1.0.0 tests; <span class="new">HW-05, HW-07, HW-09, HW-11, HW-12, HW-13; test_gate_entry_returns_a_decision_without_the_plate, test_unknown_plate_is_not_allowed</span></td><td><span class="ok">PASS</span> (DEF-03)</td></tr>
+    <tr><td>FR-11</td><td>Decision rules in order</td><td>UC-08</td><td>S5</td><td>v1.0.0 tests; <span class="new">HW-09, HW-10</span></td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-12</td><td>Open cases oldest first with photo, read, reason</td><td>UC-09</td><td>S6</td><td>v1.0.0 tests; <span class="new">HW-10, HW-11; test_review_status_pending_then_decided; HW-16 not run</span></td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-13</td><td>Correct plate, note, decide once</td><td>UC-09</td><td>S7</td><td>v1.0.0 tests; <span class="new">HW-14 not run</span></td><td><span class="ok">PASS</span> (HW-14 not run)</td></tr>
+    <tr><td>FR-14</td><td>Save every decision; admin filters</td><td>UC-08, UC-10</td><td>S8</td><td>v1.0.0 tests; <span class="new">HW-09; test_parked_lot_saved_only_for_allowed_cars; HW-17 not run</span></td><td><span class="ok">PASS</span> saving; filters not re-run</td></tr>
+    <tr><td>FR-15</td><td>Driver: free spaces and recommended lot, no sign-in</td><td>UC-02, UC-03</td><td>S3</td><td>v1.0.0 tests; <span class="new">HW-18 not run</span></td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>FR-16</td><td>Lot counts from sensors</td><td>UC-02, UC-03</td><td>S2, S3</td><td><span class="new">HW-02, HW-03, HW-04, HW-06, HW-07, HW-08; test_lot_counts_update_occupancy_and_add_events, test_count_above_capacity_is_capped, test_unknown_lot_is_400; HW-15 not run</span></td><td><span class="ok">PASS</span> (was NOT BUILT)</td></tr>
+    <tr><td>FR-17</td><td>Admin deletes test gate records and photos</td><td>UC-11</td><td>S6, S7</td><td>TC-E2E-09; <span class="new">test_replaced_check_is_passed_to_the_database; HW-14, HW-16 not run</span></td><td><span class="ok">PASS</span></td></tr>
+    <tr><td>NFR-01</td><td>Gate decision in under 3 s</td><td>UC-08</td><td>S5</td><td>v1.0.0 timings; <span class="new">model entry check 4.6 s including the camera photo (service log, 17 Dec)</span></td><td><span class="bad">FAIL</span> DEF-04</td></tr>
+  </tbody>
+</table>
+<p class="small">Bay sensors replace the planned entry/exit sensors (CR-01). Device-route security (key required, 401 for a wrong key, 503 when off) is covered by test_wrong_key_is_401 and test_routes_off_without_a_key (FR-02 for devices).</p>
+
+<h2><span class="n">04</span>Defects and limitations: updates</h2>
+<table class="tight">
+  <thead><tr><th style="width:8%">ID</th><th>Problem</th><th style="width:11%">Severity</th><th style="width:11%">Status</th><th style="width:30%">Fix</th></tr></thead>
+  <tbody>
+    <tr><td>HW-D1</td><td>A deleted review left the model's gate on PLEASE WAIT for ever, and it ignored new checks (HW-13).</td><td>Major</td><td>Fixed</td><td>Service answers <code>gone</code> for a deleted check; firmware returns to idle. Automated test added.</td></tr>
+    <tr><td>HW-D2</td><td>An unreachable service slowed the bay lights by several seconds (HW-15).</td><td>Major</td><td>Fixed</td><td>1 s connect limit, 10 s back-off; firmware address updated.</td></tr>
+    <tr><td>HW-D3</td><td>Lights all white on the 5 V rail (3.3 V data too weak).</td><td>Minor</td><td>Fixed</td><td>Lights powered from the ESP32's 3V3 pin.</td></tr>
+    <tr><td>HW-D4</td><td>The ESP32-CAM dropped off the network twice.</td><td>Major</td><td>Open</td><td>Workaround: press RST. Planned: power it from the 5 V rail with a short cable.</td></tr>
+    <tr><td>DEF-04</td><td>Gate check over 3 s (NFR-01).</td><td>Major (NFR)</td><td>Open</td><td>Unchanged; the model's check also includes the camera photo.</td></tr>
+  </tbody>
+</table>
+<ul class="sm">
+  <li><b>L-01 Sensors not built:</b> closed. The model's sensors, barrier and display work on the breadboard; the model is not glued yet.</li>
+  <li><b>L-08 (new) Where a car parked is a guess:</b> the first bay taken within 60 s of an allow is taken as that car's; two cars close together can be swapped.</li>
+  <li><b>L-09 (new) Model follows only the laptop's service:</b> the Gate tab signal is kept in the service's memory, so Gate tab checks on the live site do not drive the model.</li>
+  <li><b>L-10 (new) Lots at 4 spaces:</b> for the model demos; set back to 50 afterwards.</li>
+</ul>
+
+<h2><span class="n">05</span>Automated tests</h2>
+<p><code>pytest</code>: <b>91 passed</b> on 17 December 2026 (79 in release v1.0.0). The 12 new tests in <code>test_device.py</code> use a fake database and camera: test_wrong_key_is_401, test_routes_off_without_a_key, test_lot_counts_update_occupancy_and_add_events, test_count_above_capacity_is_capped, test_unknown_lot_is_400, test_gate_entry_returns_a_decision_without_the_plate, test_unknown_plate_is_not_allowed, test_review_status_pending_then_decided, test_review_status_bad_id_is_400, test_gate_signal_follows_web_app_checks, test_parked_lot_saved_only_for_allowed_cars, test_replaced_check_is_passed_to_the_database.</p>
+
+<h2><span class="n">06</span>AI use</h2>
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the rules, and the fixes and extensions made along the way (how the gate and LCD behave, keeping a review on PLEASE WAIT until security decides, the retake, recording where a car parked, the 1.5 s wait) are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code (the firmware, the device routes and their tests), helped diagnose the wiring, and laid out this document. The student built and wired the model, ran the tests on it, directed and reviewed every change and is responsible for the content.</div>
+
+</body>
+</html>

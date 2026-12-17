@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Campus Parking System – API v1.1 note: device routes for the physical model</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  code { font-family: Consolas, monospace; font-size: 8.2pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  td code { font-size: 7.6pt; }
+  .tight td, .tight th { padding: 1.1mm 1.5mm; font-size: 7.8pt; }
+  tr { break-inside: avoid; }
+  .head1 { border-bottom: .5mm solid var(--green); margin-bottom: 4mm; padding-bottom: 2mm; }
+  .head1 p { margin: 0; color: var(--muted); font-size: 8.5pt; }
+  .head1 h1 { margin: 1mm 0; font-size: 17pt; color: var(--deep); }
+</style>
+</head>
+<body>
+
+<div class="head1">
+  <p>CSCI490 · Task 7 · API v1.1 note · 17 December 2026</p>
+  <h1>Device routes for the physical model</h1>
+  <p>Smart Campus Parking System · Majed Abdelhadi · 12234947 · Prepared for Dr. Haydar Moussalem</p>
+</div>
+
+<p class="lead">This note updates section 05, "Hardware: status and plan", of the Task 7 API document (8 December 2026), which stays as submitted. The model's lot controller (ESP32-S3) now talks to the gate service over Wi-Fi through six routes under <code>/device</code>. The staff <code>/api</code> routes are unchanged.</p>
+
+<h2><span class="n">01</span>Hardware status (replaces the Task 7 table)</h2>
+<table class="tight">
+  <thead><tr><th style="width:26%">Part</th><th style="width:14%">Status</th><th>How it connects to the server</th></tr></thead>
+  <tbody>
+    <tr><td>ESP32-CAM (gate camera)</td><td>Working</td><td>Serves a photo at <code>/capture</code>. For a car at the model's gate, the service fetches it itself (<code>CAMERA_URL</code>); the Gate screen still uses it for Capture and check.</td></tr>
+    <tr><td>ESP32-S3 lot controller with servo barrier, gate light and 16×2 LCD</td><td>Working on the breadboard</td><td>Calls <code>POST /device/gate/entry</code> when a car stops in the entry beam and opens the barrier only on <b>allow</b>.</td></tr>
+    <tr><td>8 bay IR sensors, entry and exit beams, 9 lights</td><td>Working on the breadboard</td><td>Bay counts per lot go to <code>POST /device/lots</code>; each change becomes rows in <code>sensor_events</code> and updates <code>parking_lots.occupied_count</code>. Bay sensors replace the 4 entry/exit sensors (CR-01).</td></tr>
+    <tr><td>Model board</td><td>Cutting files ready, not assembled</td><td>Holds the parts for the final demonstration.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">02</span>The routes</h2>
+<p class="small">Every route needs the header <code>X-Device-Key</code>. The key is kept in <code>python/.env</code> (<code>DEVICE_KEY</code>) and in the controller's <code>wifi_secrets.h</code>, never in the repository, and is compared in constant time. No key set on the service: <b>503</b> (routes off). Wrong or missing key: <b>401</b>. Database error: <b>502</b>. Errors use FastAPI's <code>{"detail": "..."}</code> shape; a malformed body gets <b>422</b>.</p>
+<table class="tight">
+  <thead><tr><th style="width:27%">Route</th><th style="width:25%">Body</th><th style="width:24%">Answer</th><th>Other errors</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST /device/lots</code><br>Lot counts</td><td><code>{"lots":[{"name":"Lot A","occupied":2}, …]}</code> (at most 20 lots)</td><td>Counts saved (capped at capacity); one <code>sensor_events</code> row per car in or out</td><td>400 unknown lot</td></tr>
+    <tr><td><code>POST /device/gate/entry</code><br>Car at the gate</td><td>none (the service takes the camera photo)</td><td><code>{"decision","gate_event_id"}</code>; the plate is not returned</td><td>503 no camera or no plate reader; 504 camera did not answer; 502 bad photo; 413 photo over 8 MB</td></tr>
+    <tr><td><code>GET /device/gate/signal</code><br>Gate tab checks</td><td>–</td><td><code>{"seq","state","decision","gate_event_id","age_seconds"}</code>: the latest Capture and check from the Gate screen</td><td>–</td></tr>
+    <tr><td><code>GET /device/gate/{id}</code><br>Review outcome</td><td>–</td><td><code>{"status"}</code>: <code>pending</code>, <code>allow</code>, <code>deny</code>, or <code>gone</code> if the check was deleted</td><td>400 not a valid ID</td></tr>
+    <tr><td><code>POST /device/gate/{id}/parked</code><br>Where the car parked</td><td><code>{"lot":"Lot B"}</code></td><td>The lot is saved on the gate event (Activity's Lot column)</td><td>400 bad ID or unknown lot; 404 no such check; 409 car not allowed</td></tr>
+    <tr><td><code>POST /device/gate/{id}/replaced</code><br>Retake</td><td>none</td><td><code>{"removed": true|false}</code>: the first check, its review and photo are deleted only if its plate was unreadable and the review is still open</td><td>400 not a valid ID</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">03</span>Rules kept from Task 7</h2>
+<ul class="sm">
+  <li><b>The barrier opens only on allow.</b> Review and inspect wait for an officer; deny and any error keep it down.</li>
+  <li><b>No personal data to the device.</b> The entry answer has no plate; the LCD shows only the result and the free spaces.</li>
+  <li><b>Server-side checks.</b> Lot names, counts and IDs are validated on the service; a car can be "parked" only if it was allowed.</li>
+  <li><b>Logged like the other routes.</b> One line per request in the request log (method, path, status, time), no key and no plate.</li>
+</ul>
+
+<h2><span class="n">04</span>Tests</h2>
+<p class="small"><code>python/tests/test_device.py</code>: 12 tests with a fake database and camera (wrong key, routes off, counts and events, capacity cap, unknown lot, entry answer without the plate, unknown plate not allowed, review status including <code>gone</code>, bad ID, Gate tab signal, parked only for allowed cars, replaced check). Full suite: <b>91 passed</b> on 17 December 2026. Tests on the model: release v1.1 addendum, section 02.</p>
+
+<div class="callout"><strong>AI use.</strong> The routes' behaviour (barrier only on allow, no plate to the device, the review wait, the retake, recording the lot) is the student's design. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into the routes and their tests and laid out this note. The student directed and reviewed every change, tested it on the model and is responsible for the content.</div>
+
+</body>
+</html>
