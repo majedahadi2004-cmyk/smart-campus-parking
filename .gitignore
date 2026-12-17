@@ -29,3 +29,6 @@ python/logs/
 
 # Data backups (real data, never commit)
 python/backups/
+
+# Plate accuracy photos (may show people; never committed)
+python/accuracy/photos/
