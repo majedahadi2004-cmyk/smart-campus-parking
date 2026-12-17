@@ -29,6 +29,7 @@ PG_ERRORS = {
     "42501": (403, "Your role is not allowed to do this."),
     "P0002": (404, "The record was not found."),
     "PGRST116": (404, "The record was not found."),
+    "PGRST205": (503, "This part of the database is not set up yet. Run its script in database/ first."),
 }
 
 

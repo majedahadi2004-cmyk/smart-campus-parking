@@ -11,6 +11,7 @@ import Permits from './screens/Permits.jsx'
 import Staff from './screens/Staff.jsx'
 import Driver from './screens/Driver.jsx'
 import VisitorPasses from './screens/VisitorPasses.jsx'
+import Violations from './screens/Violations.jsx'
 
 function Login({ onLogin, busy, error }) {
   const [email, setEmail] = useState('')
@@ -176,6 +177,7 @@ function Shell({ user, profile, onSignOut }) {
       ? <ReviewDecision reviewId={route.param} user={user} isAdmin={profile.role === 'admin'} />
       : <ReviewQueue isAdmin={profile.role === 'admin'} />,
     passes: <VisitorPasses user={user} />,
+    violations: <Violations lots={lotsState.lots} />,
     permits: <Permits />,
     staff: <Staff user={user} />,
   }

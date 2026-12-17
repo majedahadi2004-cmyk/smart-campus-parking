@@ -253,6 +253,60 @@ class Database:
             raise DatabaseError(f"photo link: HTTP {response.status_code} {response.text[:300]}")
         return path
 
+    # ----- violation reports -----
+
+    async def vehicle_id_for_plate(self, plate: str) -> str | None:
+        rows = await self._get("vehicles", {"plate_number": f"eq.{normalize_plate(plate)}", "select": "id"})
+        return rows[0]["id"] if rows else None
+
+    async def save_violation_photo(self, violation_id: str, jpeg: bytes) -> str:
+        """Uploads a violation photo to gate-photos/violations/ and links it."""
+        path = f"violations/{violation_id}.jpg"
+        response = await self.client.post(
+            f"{self.base}/storage/v1/object/gate-photos/{path}",
+            headers={**self.headers, "Content-Type": "image/jpeg", "x-upsert": "true"},
+            content=jpeg,
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo upload: HTTP {response.status_code} {response.text[:300]}")
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/violations",
+            params={"id": f"eq.{violation_id}"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"photo_path": path},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo link: HTTP {response.status_code} {response.text[:300]}")
+        return path
+
+    async def old_violation_photos(self, before_iso: str) -> list[dict]:
+        """Violations with a photo reported before the given time ([] if the table is missing)."""
+        response = await self.client.get(
+            f"{self.base}/rest/v1/violations",
+            params={"select": "id,photo_path", "photo_path": "not.is.null", "occurred_at": f"lt.{before_iso}"},
+            headers=self.headers,
+        )
+        if response.status_code == 404:
+            return []
+        if response.status_code >= 400:
+            raise DatabaseError(f"violations: HTTP {response.status_code} {response.text[:300]}")
+        return response.json()
+
+    async def delete_violation_photos(self, ids: list[str], paths: list[str]) -> None:
+        response = await self.client.request(
+            "DELETE", f"{self.base}/storage/v1/object/gate-photos", headers=self.headers, json={"prefixes": paths}
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo delete: HTTP {response.status_code} {response.text[:300]}")
+        response = await self.client.patch(
+            f"{self.base}/rest/v1/violations",
+            params={"id": f"in.({','.join(ids)})"},
+            headers={**self.headers, "Prefer": "return=minimal"},
+            json={"photo_path": None},
+        )
+        if response.status_code >= 400:
+            raise DatabaseError(f"photo unlink: HTTP {response.status_code} {response.text[:300]}")
+
     # ----- photo retention -----
 
     async def events_with_photos(self) -> list[dict]:

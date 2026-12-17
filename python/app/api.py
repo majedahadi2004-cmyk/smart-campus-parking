@@ -432,3 +432,98 @@ async def manual_open(body: ManualOpen, staff: Staff = Depends(REVIEWERS), servi
     gate_signal.decided(result)
     log.info("manual open event=%s by=%s", str(event_id)[:8], staff.user_id[:8])
     return {"gate_event_id": str(event_id), "decision": ALLOW, "decision_reason": decision.reason}
+
+
+# ----- violation reports (database/violations.sql) -----
+
+
+class ViolationType(str, Enum):
+    no_permit = "no_permit"
+    wrong_lot = "wrong_lot"
+    outside_hours = "outside_hours"
+    blocking = "blocking"
+    other = "other"
+
+
+class NewViolation(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    plate_number: str = Field(min_length=2, max_length=32)
+    violation_type: ViolationType
+    lot_id: uuid.UUID | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("plate_number")
+    @classmethod
+    def plate_ok(cls, value: str) -> str:
+        value = normalize_plate(value)
+        if not re.fullmatch(r"[A-Z0-9 -]{2,16}", value):
+            raise ValueError("Use 2 to 16 letters, digits, spaces or dashes.")
+        return value
+
+
+VIOLATION_FIELDS = "id,plate_number,violation_type,note,photo_path,occurred_at,reported_by,parking_lots(name),profiles(display_name)"
+
+
+@router.get("/violations")
+async def list_violations(_: Staff = Depends(REVIEWERS), db: UserDB = Depends(user_db)) -> list[dict]:
+    return await db.select("violations", {"select": VIOLATION_FIELDS, "order": "occurred_at.desc", "limit": "100"})
+
+
+@router.post("/violations", status_code=201)
+async def report_violation(
+    body: NewViolation, response: Response, staff: Staff = Depends(REVIEWERS),
+    db: UserDB = Depends(user_db), service_db: Database = Depends(get_db),
+) -> dict:
+    """Saved in the officer's own name (row-level security checks reported_by)."""
+    from .db import DatabaseError
+
+    try:
+        vehicle_id = await service_db.vehicle_id_for_plate(body.plate_number)
+    except DatabaseError:
+        vehicle_id = None  # the report still counts without the link
+    row = await db.insert(
+        "violations",
+        {
+            "plate_number": body.plate_number,
+            "violation_type": body.violation_type.value,
+            "lot_id": str(body.lot_id) if body.lot_id else None,
+            "note": body.note or None,
+            "vehicle_id": vehicle_id,
+            "reported_by": staff.user_id,
+        },
+        select=VIOLATION_FIELDS,
+    )
+    response.headers["Location"] = f"/api/violations/{row['id']}"
+    log.info("violation reported id=%s type=%s by=%s", row["id"][:8], row["violation_type"], staff.user_id[:8])
+    return row
+
+
+@router.post("/violations/{violation_id}/photo")
+async def violation_photo(
+    violation_id: str, request: Request, staff: Staff = Depends(REVIEWERS),
+    db: UserDB = Depends(user_db), service_db: Database = Depends(get_db),
+) -> dict:
+    """Body: the photo (image/jpeg or image/png), at most 8 MB. Shrunk like review photos."""
+    from fastapi.concurrency import run_in_threadpool
+
+    from .db import DatabaseError
+
+    violation_id = check_uuid(violation_id, "violation_id")
+    if not await db.select("violations", {"id": f"eq.{violation_id}", "select": "id"}):
+        raise HTTPException(404, "That violation was not found.")
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "Send the photo as the request body.")
+    if len(data) > 8 * 1024 * 1024:
+        raise HTTPException(413, "The photo is larger than 8 MB.")
+    try:
+        from .plate_reader import review_jpeg
+
+        jpeg = await run_in_threadpool(review_jpeg, data)
+    except Exception as error:
+        raise HTTPException(400, "The file is not a photo that can be read.") from error
+    try:
+        path = await service_db.save_violation_photo(violation_id, jpeg)
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    return {"photo_path": path}

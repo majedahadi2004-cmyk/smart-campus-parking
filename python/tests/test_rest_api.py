@@ -42,6 +42,9 @@ class FakeAuthDB:
     async def _get(self, path, params):
         return [{"display_name": "Test Officer"}] if path == "profiles" else []
 
+    async def vehicle_id_for_plate(self, plate):
+        return VEHICLE if plate == "TST-1274" else None
+
     async def record_gate_check(self, plate, lot_id, confidence, decision):
         self.saved.append((plate, decision.decision, decision.reason))
         return "44444444-4444-4444-4444-444444444444"
@@ -52,7 +55,7 @@ class FakeUserDB:
 
     def __init__(self):
         self.tables = {"visitor_passes": [], "vehicles": [{"id": VEHICLE, "plate_number": "TST-1274"}],
-                       "vehicle_permits": [{"id": PERMIT, "status": "active"}], "profiles": []}
+                       "vehicle_permits": [{"id": PERMIT, "status": "active"}], "profiles": [], "violations": []}
         self.decided = set()
 
     async def select(self, table, params):
@@ -304,3 +307,27 @@ def test_manual_open_needs_a_reason_and_the_right_role(api):
     assert api.post("/api/gate/manual-open", json={"reason": ""}, headers=as_("security")).status_code == 400
     assert api.post("/api/gate/manual-open", json={"reason": "Visitor at gate"}, headers=as_("staff")).status_code == 403
     assert api.post("/api/gate/manual-open", json={"reason": "Visitor at gate"}).status_code == 401
+
+
+# ----- violation reports -----
+
+def test_security_reports_violation_in_own_name(api):
+    response = api.post("/api/violations", json={"plate_number": " tst-1274 ", "violation_type": "wrong_lot", "note": "Parked in Lot A"}, headers=as_("security"))
+    assert response.status_code == 201
+    row = api.store.tables["violations"][0]
+    assert row["plate_number"] == "TST-1274" and row["violation_type"] == "wrong_lot"
+    assert row["reported_by"] == USERS["security-token"][0]
+    assert row["vehicle_id"] == VEHICLE  # linked to the registered car
+
+
+def test_violation_rules(api):
+    assert api.post("/api/violations", json={"plate_number": "TST-1274", "violation_type": "speeding"}, headers=as_("security")).status_code == 400
+    assert api.post("/api/violations", json={"plate_number": "!!", "violation_type": "other"}, headers=as_("security")).status_code == 400
+    assert api.post("/api/violations", json={"plate_number": "TST-1274", "violation_type": "other"}, headers=as_("staff")).status_code == 403
+    assert api.get("/api/violations", headers=as_("staff")).status_code == 403
+    assert api.get("/api/violations", headers=as_("admin")).status_code == 200
+
+
+def test_violation_photo_needs_existing_report(api):
+    response = api.post("/api/violations/55555555-5555-5555-5555-555555555555/photo", content=b"x", headers=as_("security"))
+    assert response.status_code == 404

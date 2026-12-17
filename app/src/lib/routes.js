@@ -7,6 +7,7 @@ export const TABS = [
   { id: 'reviews', label: 'Reviews', roles: ['admin', 'security'] },
   { id: 'activity', label: 'Activity', roles: ['admin'] },
   { id: 'passes', label: 'Visitor passes', roles: ['admin', 'staff', 'security'] },
+  { id: 'violations', label: 'Violations', roles: ['admin', 'security'] },
   { id: 'permits', label: 'Permits', roles: ['admin'] },
   { id: 'staff', label: 'Staff', roles: ['admin'] },
 ]

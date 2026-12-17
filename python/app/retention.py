@@ -46,12 +46,18 @@ def photos_due(rows: list[dict], now: datetime, max_days: int) -> list[dict]:
 
 async def sweep(db, max_days: int, now: datetime | None = None) -> int:
     """Deletes every photo that is due. Returns how many were deleted."""
+    now = now or datetime.now(timezone.utc)
     rows = await db.events_with_photos()
-    due = photos_due(rows, now or datetime.now(timezone.utc), max_days)
-    if not due:
-        return 0
-    await db.delete_photos([row["id"] for row in due], [row["photo_path"] for row in due])
-    return len(due)
+    due = photos_due(rows, now, max_days)
+    if due:
+        await db.delete_photos([row["id"] for row in due], [row["photo_path"] for row in due])
+    # Violation photos: kept max_days from the report, then deleted.
+    old = []
+    if hasattr(db, "old_violation_photos"):
+        old = await db.old_violation_photos((now - timedelta(days=max_days)).isoformat())
+        if old:
+            await db.delete_violation_photos([row["id"] for row in old], [row["photo_path"] for row in old])
+    return len(due) + len(old)
 
 
 async def run_forever(db, max_days: int, every_minutes: int) -> None:
