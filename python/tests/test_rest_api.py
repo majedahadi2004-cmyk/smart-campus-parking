@@ -36,6 +36,16 @@ class FakeAuthDB:
                 return {"role": role, "is_active": active}
         return None
 
+    # used by the manual barrier open
+    saved = []
+
+    async def _get(self, path, params):
+        return [{"display_name": "Test Officer"}] if path == "profiles" else []
+
+    async def record_gate_check(self, plate, lot_id, confidence, decision):
+        self.saved.append((plate, decision.decision, decision.reason))
+        return "44444444-4444-4444-4444-444444444444"
+
 
 class FakeUserDB:
     """Stands in for PostgREST: keeps rows in memory."""
@@ -274,3 +284,23 @@ def test_permit_ending_before_it_starts_is_400(api):
     """FR-06: a permit's end date must be on or after its start date."""
     response = api.post(f"/api/vehicles/{VEHICLE}/permits", json={"permit_type": "staff", "valid_from": "2027-01-10", "valid_until": "2027-01-09"}, headers=as_("admin"))
     assert response.status_code == 400
+
+
+# ----- manual barrier open -----
+
+def test_security_opens_barrier_by_hand(api):
+    from app.gate import gate_signal
+
+    FakeAuthDB.saved.clear()
+    seq = gate_signal.seq
+    response = api.post("/api/gate/manual-open", json={"reason": "Plate card damaged", "plate_number": "tst-1274"}, headers=as_("security"))
+    assert response.status_code == 201
+    assert response.json()["decision_reason"] == "Manual open by Test Officer: Plate card damaged"
+    assert FakeAuthDB.saved == [("TST-1274", "allow", "Manual open by Test Officer: Plate card damaged")]
+    assert gate_signal.seq == seq + 1 and gate_signal.decision == "allow"  # the model's gate opens
+
+
+def test_manual_open_needs_a_reason_and_the_right_role(api):
+    assert api.post("/api/gate/manual-open", json={"reason": ""}, headers=as_("security")).status_code == 400
+    assert api.post("/api/gate/manual-open", json={"reason": "Visitor at gate"}, headers=as_("staff")).status_code == 403
+    assert api.post("/api/gate/manual-open", json={"reason": "Visitor at gate"}).status_code == 401

@@ -25,7 +25,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .auth import Staff, current_staff, require_role
+from .auth import Staff, current_staff, get_db, require_role
+from .db import Database
 from .rules import normalize_plate
 from .userdb import UserDB
 
@@ -398,3 +399,36 @@ async def change_staff(user_id: str, body: StaffChange, staff: Staff = Depends(A
         raise HTTPException(404, "That staff profile was not found.")
     log.info("staff profile changed user=%s fields=%s by=%s", user_id[:8], ",".join(changes), staff.user_id[:8])
     return updated[0]
+
+
+# ----- manual barrier open (security gate screen) -----
+
+
+class ManualOpen(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    reason: str = Field(min_length=3, max_length=200, description="Why the barrier is opened by hand")
+    plate_number: str | None = Field(default=None, max_length=32, description="The car's plate, if known")
+
+
+@router.post("/gate/manual-open", status_code=201)
+async def manual_open(body: ManualOpen, staff: Staff = Depends(REVIEWERS), service_db: Database = Depends(get_db)) -> dict:
+    """A security officer or admin opens the barrier by hand (a misread plate never
+    locks anyone out). Saved as an "allow" gate event naming the officer and the
+    reason; the model's gate opens through the same signal as a Gate tab check."""
+    from .db import DatabaseError
+    from .gate import CheckResult, gate_signal
+    from .rules import ALLOW, Decision as GateDecision
+
+    plate = normalize_plate(body.plate_number) or "MANUAL OPEN"
+    try:
+        rows = await service_db._get("profiles", {"user_id": f"eq.{staff.user_id}", "select": "display_name"})
+        name = rows[0]["display_name"] if rows else staff.role
+        decision = GateDecision(ALLOW, f"Manual open by {name}: {body.reason}")
+        event_id = await service_db.record_gate_check(plate, None, None, decision)
+    except DatabaseError as error:
+        raise HTTPException(502, str(error)) from error
+    result = CheckResult(decision=ALLOW, plate_number=plate, confidence=None, decision_reason=decision.reason, gate_event_id=str(event_id))
+    gate_signal.checking()
+    gate_signal.decided(result)
+    log.info("manual open event=%s by=%s", str(event_id)[:8], staff.user_id[:8])
+    return {"gate_event_id": str(event_id), "decision": ALLOW, "decision_reason": decision.reason}

@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient.js'
 import { cleanReason, formatDateTime, one, percent } from '../lib/format.js'
 import { deleteGateChecks, photoLinks } from '../lib/gateChecks.js'
 import { navigate } from '../lib/routes.js'
+import ManualOpen from '../components/ManualOpen.jsx'
 import { ConfirmBox, DecisionTag, EmptyState, ErrorBanner, LoadingState, PageHeader, PlateBox, RefreshButton, Toast } from '../components/ui.jsx'
 
 export function PhotoPlaceholder() {
@@ -112,6 +113,7 @@ export default function ReviewQueue({ isAdmin = false }) {
         )}
         <RefreshButton onClick={() => load()} busy={loading} />
       </PageHeader>
+      <ManualOpen />
       {error && <ErrorBanner title="Something went wrong." detail={error} onRetry={() => load()} />}
       <div className="table-card">
         {loading && !cases.length ? (

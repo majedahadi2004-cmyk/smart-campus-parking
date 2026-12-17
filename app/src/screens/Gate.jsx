@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
 import { cleanReason, formatClock, percent } from '../lib/format.js'
 import { DECISIONS, DecisionTag, PageHeader, PlateBox } from '../components/ui.jsx'
+import ManualOpen from '../components/ManualOpen.jsx'
 
 // Default: the gate service on port 8000 of the same computer that serves this
 // page (localhost on the laptop, the laptop's address on a phone).
@@ -289,6 +290,7 @@ export default function Gate({ lotsState }) {
   return (
     <>
       <PageHeader eyebrow="GATE CAMERA" title="Gate checks" subtitle="Capture a photo at the gate and check it against permits and visitor passes." />
+      <ManualOpen />
       <div className="admin-layout">
         <article className="camera-card">
           <div className="camera-card-heading">
