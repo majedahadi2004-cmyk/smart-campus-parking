@@ -30,7 +30,7 @@ const int GATE_PIXEL = 4;
 // ---- settings to adjust after tests 3-5 ----
 #define PIXEL_ORDER NEO_RGB          // our bullet string is RGB (test 3, 14 Dec)
 const uint8_t LCD_ADDR = 0x27;       // the address test 5 found (0x27 or 0x3F)
-const int DOWN_ANGLE = 0, UP_ANGLE = 90;   // the angles from test 4
+const int DOWN_ANGLE = 90, UP_ANGLE = 0;   // from test 4 (17 Dec): 90 = flat across the lane, 0 = up
 const unsigned long STEADY_MS = 1000;
 
 Adafruit_NeoPixel strip(9, PIXEL_PIN, PIXEL_ORDER + NEO_KHZ800);

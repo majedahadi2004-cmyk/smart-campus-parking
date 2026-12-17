@@ -8,8 +8,8 @@
 // Type "s" to go back to swinging. Write the two angles down for the final code.
 
 const int SERVO_PIN = 12;
-int DOWN_ANGLE = 0;
-int UP_ANGLE = 90;
+int DOWN_ANGLE = 90;                             // found in test 4 (17 Dec)
+int UP_ANGLE = 0;
 bool swinging = true;
 
 void moveTo(int angle) {
