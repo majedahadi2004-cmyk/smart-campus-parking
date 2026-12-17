@@ -14,7 +14,8 @@
 //      allow          -> APPROVED, gate light green, barrier up until the car has passed
 //      deny           -> DENIED, gate light red, barrier stays down
 //      review/inspect -> PLEASE WAIT, gate light blinks amber, barrier stays down
-//                        until security decides in the web app (GET /device/gate/{id})
+//                        until security decides in the web app (GET /device/gate/{id}),
+//                        even if the car leaves the beam
 //      no answer      -> NO CONNECTION, barrier stays down
 //    The LCD never shows the plate.
 //  - Exit beam: printed in the Serial Monitor only (the bay sensors keep the counts right).
@@ -194,8 +195,9 @@ void runGate() {
       if (!entryBeam.stable && now - gateSince > MESSAGE_MS) toIdle();
       break;
     case WAITING:
+      // Stays here (PLEASE WAIT, blinking amber, barrier down) until security decides,
+      // even if the car moves out of the beam.
       setGateLight((now / 500) % 2 ? AMBER : OFF);
-      if (!entryBeam.stable && now - gateSince > MESSAGE_MS) { Serial.println("Car left before the review"); toIdle(); break; }
       if (now - lastPoll > REVIEW_POLL_MS) {
         lastPoll = now;
         String body;
