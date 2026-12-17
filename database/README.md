@@ -33,8 +33,9 @@ dashboard: **SQL Editor → New query → paste → Run**.
 | 9 | 8 Dec 2026 | `task5_feedback.sql` | unique lot name, `permit_type` enum |
 | 10 | 8 Dec 2026 | `tighten_vehicle_policies.sql` | vehicles/permits: admin only (matches the API) |
 | 11 | 18 Dec 2026 | `permit_type_lots.sql` | permit rules by lot and hour (new table, its policies, 5 starting rules) |
+| 12 | 18 Dec 2026 | `violations.sql` | violation reports (enum, table, policies) |
 
 `demo_lot_capacity.sql` and `model_lot_capacity.sql` only change lot sizes.
-`permit_type_lots.sql` is not yet folded into `schema.sql`/`security.sql`: on a
-fresh setup run it after step 7. `schema.sql` and
+`permit_type_lots.sql` and `violations.sql` are not yet folded into `schema.sql`/`security.sql`: on a
+fresh setup run them after step 7. `schema.sql` and
 `security.sql` are the end result of all of the above.
