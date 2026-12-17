@@ -16,7 +16,7 @@
 
 const char* NAMES[8]   = {"A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4"};
 const int BAY_PINS[8]  = {4, 5, 6, 7, 15, 16, 17, 18};
-const int BAY_PIXEL[8] = {3, 2, 1, 0, 5, 6, 7, 8};   // planned chain order: A4..A1, gate, B1..B4
+const int BAY_PIXEL[8] = {0, 1, 2, 3, 8, 7, 6, 5};   // chain as built (16 Dec): A1..A4, gate, B4..B1
 const int ENTRY_PIN = 2, EXIT_PIN = 1;   // as wired (16 Dec)
 const int GATE_PIXEL = 4, PIXEL_PIN = 13, PIXEL_COUNT = 9;
 const unsigned long STEADY_MS = 500;

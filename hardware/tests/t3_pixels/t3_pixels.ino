@@ -16,11 +16,11 @@
 #include <Adafruit_NeoPixel.h>
 
 const int PIXEL_PIN = 13;
-const int PIXEL_COUNT = 9;                       // 0-3 = A4..A1, 4 = gate light, 5-8 = B1..B4
+const int PIXEL_COUNT = 9;                       // 0-3 = A1..A4, 4 = gate light, 5-8 = B4..B1 (as built, 16 Dec)
 #define PIXEL_ORDER NEO_RGB                      // our WS2811 bullet string is RGB (found in test 3, 14 Dec)
 
 Adafruit_NeoPixel strip(PIXEL_COUNT, PIXEL_PIN, PIXEL_ORDER + NEO_KHZ800);
-const char* LABEL[] = {"A4", "A3", "A2", "A1", "gate", "B1", "B2", "B3", "B4"};
+const char* LABEL[] = {"A1", "A2", "A3", "A4", "gate", "B4", "B3", "B2", "B1"};
 
 void fill(uint32_t c) { for (int i = 0; i < PIXEL_COUNT; i++) strip.setPixelColor(i, c); strip.show(); }
 

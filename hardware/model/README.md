@@ -74,7 +74,7 @@ If the lights flicker, send the light data through a spare channel of the level 
 
 Do not use: 0, 3, 45, 46 (they affect boot), 19 and 20 (USB), 43 and 44 (serial), 26–32 (flash), 33–37 (the N16R8's PSRAM), 38 and 48 (the board's RGB light). GPIO 22–25 don't exist on the S3.
 
-**Light order** on the data line (also printed on the template), following the wire route: pixel 0–3 = A4, A3, A2, A1; pixel 4 = gate light; pixel 5–8 = B1–B4.
+**Light order** on the data line (also printed on the template), following the wire route: pixel 0–3 = A1, A2, A3, A4; pixel 4 = gate light; pixel 5–8 = B4, B3, B2, B1 (as built, 16 Dec).
 
 ## Power
 

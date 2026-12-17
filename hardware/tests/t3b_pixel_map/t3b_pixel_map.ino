@@ -6,7 +6,7 @@
 // Type a number (0-8) in the Serial Monitor and press Enter to hold that one.
 // Type "a" and Enter to go back to stepping through them.
 //
-// Planned order: 0-3 = A4, A3, A2, A1; 4 = gate light; 5-8 = B1, B2, B3, B4.
+// Order as built (16 Dec): 0-3 = A1, A2, A3, A4; 4 = gate light; 5-8 = B4, B3, B2, B1.
 // Write down where each number really is; if it differs, tell Claude and the
 // order in the firmware gets changed (no need to rewire).
 
@@ -17,7 +17,7 @@ const int PIXEL_COUNT = 9;
 #define PIXEL_ORDER NEO_RGB                      // our bullet string is RGB (test 3, 14 Dec)
 
 Adafruit_NeoPixel strip(PIXEL_COUNT, PIXEL_PIN, PIXEL_ORDER + NEO_KHZ800);
-const char* PLANNED[] = {"A4", "A3", "A2", "A1", "gate", "B1", "B2", "B3", "B4"};
+const char* PLANNED[] = {"A1", "A2", "A3", "A4", "gate", "B4", "B3", "B2", "B1"};
 
 int current = 0;
 bool stepping = true;
