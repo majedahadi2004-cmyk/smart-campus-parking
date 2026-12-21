@@ -190,3 +190,40 @@ def test_replaced_check_is_passed_to_the_database(setup):
     assert db.removed == [event]
     assert client.post("/device/gate/nope/replaced", headers=KEY).status_code == 400
     assert client.post(f"/device/gate/{event}/replaced").status_code == 401
+
+
+@pytest.mark.parametrize("confidence,decision,kept", [(0.95, "deny", 0), (0.40, "review", 1)])
+def test_photo_is_kept_only_for_a_review(setup, monkeypatch, confidence, decision, kept):
+    client, _, settings = setup
+    saved = []
+
+    async def keep(db, event_id, data):
+        saved.append((event_id, data))
+
+    monkeypatch.setattr(settings, "save_review_photos", True)
+    monkeypatch.setattr(device, "keep_review_photo", keep)
+    monkeypatch.setattr(FakeReader, "read", lambda self, data: SimpleNamespace(plate="ZZZ-9999", confidence=confidence, millis=5, found_by="test"))
+    assert client.post("/device/gate/entry", headers=KEY).json()["decision"] == decision
+    assert len(saved) == kept
+
+
+def test_no_photo_is_kept_for_an_allowed_car(setup, monkeypatch):
+    from datetime import date, timedelta
+
+    from app.rules import Lookups, Permit, Vehicle
+
+    client, db, settings = setup
+    saved, today = [], date.today()
+
+    async def keep(db, event_id, data):
+        saved.append(event_id)
+
+    async def lookups(plate, known_plates=None):
+        return Lookups(vehicle=Vehicle("v1", plate, (Permit("p1", "staff", "active", today - timedelta(days=1), today + timedelta(days=1)),)))
+
+    monkeypatch.setattr(settings, "save_review_photos", True)
+    monkeypatch.setattr(settings, "spot_check_rate", 0.0)
+    monkeypatch.setattr(device, "keep_review_photo", keep)
+    db.lookups = lookups
+    assert client.post("/device/gate/entry", headers=KEY).json()["decision"] == "allow"
+    assert saved == []

@@ -52,6 +52,12 @@ class FakeAuthDB:
         self.saved.append((plate, decision.decision, decision.reason))
         return "44444444-4444-4444-4444-444444444444"
 
+    photos = {}
+
+    async def save_violation_photo(self, violation_id, jpeg):
+        self.photos[violation_id] = jpeg
+        return f"violations/{violation_id}.jpg"
+
 
 class FakeUserDB:
     """Stands in for PostgREST: keeps rows in memory."""
@@ -347,3 +353,32 @@ def test_forecast_is_public_and_within_capacity(api):
         assert len(lot["hours"]) == 6
         assert all(0 <= h["predicted_occupied"] <= 4 and h["capacity"] == 4 for h in lot["hours"])
     assert body["lots"][1]["hours"][0]["predicted_occupied"] >= 3  # starts near the real count (4 of 4)
+
+
+# ----- staff accounts and violation photos -----
+
+def test_admin_adds_staff_and_changes_role_and_access(api):
+    new = "66666666-6666-6666-6666-666666666666"
+    response = api.post("/api/staff", json={"user_id": new, "display_name": " New Officer ", "role": "staff"}, headers=as_("admin"))
+    assert response.status_code == 201
+    assert response.json()["display_name"] == "New Officer" and response.json()["is_active"] is True
+    response = api.patch(f"/api/staff/{new}", json={"role": "security", "is_active": False}, headers=as_("admin"))
+    assert response.status_code == 200
+    assert response.json()["role"] == "security" and response.json()["is_active"] is False
+
+
+def test_violation_photo_is_shrunk_and_saved(api):
+    import io
+
+    from PIL import Image
+
+    report = "77777777-7777-7777-7777-777777777777"
+    api.store.tables["violations"].append({"id": report, "plate_number": "TST-1274"})
+    FakeAuthDB.photos.clear()
+    photo = io.BytesIO()
+    Image.new("RGB", (2400, 1800), "gray").save(photo, "PNG")
+    response = api.post(f"/api/violations/{report}/photo", content=photo.getvalue(), headers=as_("security"))
+    assert response.status_code == 200 and response.json()["photo_path"] == f"violations/{report}.jpg"
+    saved = Image.open(io.BytesIO(FakeAuthDB.photos[report]))
+    assert saved.format == "JPEG" and max(saved.size) < 2400
+    assert api.post(f"/api/violations/{report}/photo", content=b"not a photo", headers=as_("security")).status_code == 400

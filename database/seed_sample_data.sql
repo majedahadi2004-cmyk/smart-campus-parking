@@ -11,7 +11,8 @@ delete from public.vehicle_permits where vehicle_id in (select id from public.ve
 delete from public.vehicles where plate_number like 'TST-%';
 delete from public.sensor_events where lot_id in (select id from public.parking_lots where name in ('Lot A','Lot B'));
 
--- 1. Lot occupancy (out of 50 each)
+-- 1. The two lots (added only if missing) and their occupancy (out of 50 each)
+insert into public.parking_lots (name, capacity) values ('Lot A', 50), ('Lot B', 50) on conflict (name) do nothing;
 update public.parking_lots set occupied_count = 23 where name = 'Lot A';
 update public.parking_lots set occupied_count = 41 where name = 'Lot B';
 
@@ -22,7 +23,7 @@ select 'TST-' || lpad((1000 + g * 137)::text, 4, '0') from generate_series(1, 12
 -- 3. Permits: 8 active, 2 suspended, 1 revoked, 1 expired-but-active
 insert into public.vehicle_permits (vehicle_id, permit_type, status, valid_from, valid_until)
 select v.id,
-       (array['student','faculty','staff','student'])[1 + (v.rn % 4)],
+       (array['student','faculty','staff','student'])[1 + (v.rn % 4)]::public.permit_type,
        case when v.rn <= 8 then 'active' when v.rn <= 10 then 'suspended' when v.rn = 11 then 'revoked' else 'active' end::permit_status,
        case when v.rn = 12 then current_date - 400 else current_date - 60 end,
        case when v.rn = 12 then current_date - 35  else current_date + 300 end

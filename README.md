@@ -4,7 +4,7 @@ CSCI490 (Information Systems Development) senior project by Majed Abdelhadi (122
 
 This is the single project note. It replaces the old `HANDOFF.md`, `database/README.md` and `python/README.md`. Read it before changing anything, and update it after any change, because more than one assistant works on this project.
 
-Last updated: 17 December 2026.
+Last updated: 22 December 2026.
 
 ## Contents
 
@@ -104,7 +104,7 @@ Source files are in `app/src/`:
 
 **Working now** (all 8 storyboard screens plus UC-08, UC-09 and UC-10)
 
-- Supabase staff sign-in and sign-out, and setting a new password from a Supabase reset email.
+- Supabase staff sign-in and sign-out; **Forgot password?** on the sign-in page (22 Dec) emails a reset link that opens "Set a new password". The real email is not tested yet (UAT-07); the site address must be in Supabase → Authentication → URL Configuration.
 - Staff profile check: only users with an active profile can use the app.
 - Top bar with tabs for each role. Admin: all tabs. Security: Overview, Reviews, Visitor passes, Violations. Staff: Overview, Visitor passes. Opening a tab your role can't use goes back to Overview.
 - **Overview** (Screen 2): lot cards, free spaces, recommendation with ties and "No free spaces", and the 12-hour forecast.
@@ -121,9 +121,10 @@ Source files are in `app/src/`:
 - **Staff** (UC-10, admin): change role, set active or inactive (not for your own account), add a profile for a login made in Supabase.
 
 - **Live site:** https://smart-campus-parking-topaz.vercel.app (Vercel). The driver view opens by default; staff sign in at `#/signin`. A printable driver sign with a QR code to the site is in `submissions/sign/`.
-- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. Device routes for the physical model (`python/app/device.py`, see "Physical model" below). 116 tests pass (18 Dec).
+- **Gate service** (`python/`): permission check from a photo, typed-plate check, and `/api` routes for every staff action (passes, vehicles and permits, reviews, staff), each with a server-side role check, input validation, one error format and a request log. Device routes for the physical model (`python/app/device.py`, see "Physical model" below). 125 tests pass (22 Dec).
 - **Live updates:** the Reviews list refreshes every 4 seconds and the lot counts every 5 seconds, so cars sent to security and bay changes on the model appear without pressing Refresh.
-- **Release v1.0.0** (Task 8, 13 Dec 2026): tested and tagged; test plan, results, traceability matrix, defect log, deployment and recovery plan in `submissions/task8/release_v1.0.0.pdf`; summary in `RELEASE_NOTES.md`. Live checks: `python/tools/api_demo.py`, `python/tools/e2e_check.py`; data backup: `python/tools/backup_data.py`.
+- **Release v1.0.0** (Task 8, 13 Dec 2026): tested and tagged; test plan, results, traceability matrix, defect log, deployment and recovery plan in `submissions/task8/release_v1.0.0.pdf`; summary in `RELEASE_NOTES.md`. Live checks: `python/tools/api_demo.py`, `python/tools/e2e_check.py`; data backup (all 10 tables): `python/tools/backup_data.py`.
+- **Final documents:** Week 14 draft report (`submissions/report/`), presentation, demo script and Q&A (`submissions/presentation/`), Week 15 final report with the operating guide and appendices (`submissions/final_report/final_report.pdf`, built by `make_final_report.py`), data flow diagrams (`submissions/dfd/`).
 - **Test accounts:** `test.admin`, `test.staff` and `test.security` (passwords only in `python/.env`).
 
 **Physical model** (working on the breadboard since 17 Dec 2026; not glued yet)
@@ -137,7 +138,7 @@ Source files are in `app/src/`:
 - **Gate tab link:** a Capture and check in the web app drives the model's gate the same way. For a car on PLEASE WAIT it is a retake: the new result applies, and a first check with an unreadable plate is removed from the review list.
 - **Where the car parked:** the first bay taken within 60 s of an allow puts that lot on the gate event (Activity's Lot column). A best guess: two cars close together can be swapped.
 - **Device routes** (key in the `X-Device-Key` header, `DEVICE_KEY` in `python/.env` and `wifi_secrets.h`): `POST /device/lots`, `POST /device/gate/entry`, `GET /device/gate/signal`, `GET /device/gate/{id}`, `POST /device/gate/{id}/parked`, `POST /device/gate/{id}/replaced`.
-- **Test records:** `hardware/tests/TEST_RECORDS.md` (part tests HW-01 to HW-07, system tests HW-08 to HW-18, defects).
+- **Test records:** `hardware/tests/TEST_RECORDS.md` (part tests HW-01 to HW-07, system tests HW-08 to HW-22, of which HW-14 to HW-22 are not run yet, defects).
 - **Running it:** set `DEVICE_KEY` and `CAMERA_URL` in `python/.env`; copy `hardware/lot_controller/wifi_secrets.example.h` to `wifi_secrets.h` and fill in the Wi-Fi, the laptop's address (`SERVICE_URL`) and the same key. The laptop, controller and camera must be on the same 2.4 GHz network; if the laptop's address changes, update `SERVICE_URL` and upload again.
 
 **Limits**
@@ -333,17 +334,26 @@ Design choices to keep consistent in code:
 
 ## Next steps
 
-1. Upload the new firmware (LCD shows the lot), run `database/violations.sql` (needs approval), re-time the gate check (NFR-01) on the model.
-2. Finish the model: run the open system tests (HW-14 to HW-18), glue it, power the ESP32-CAM from the 5 V rail, add wire slack for the hinged lid.
-3. Take the 100+ plate accuracy photos and run `python/tools/plate_accuracy.py`.
-4. Final presentation: rehearse the live demo, record the backup video.
-4. Set the lots back to 50 spaces after the model demos.
-5. Ethics quiz: follow up on the instructor's email answer.
-6. Apply any feedback on Tasks 4, 6 and 7.
-7. Turn on leaked password protection in Supabase (Authentication → Policies), flagged by the security advisor.
+1. Write the individual reflection in Appendix F (`submissions/final_report/appendices.html`), then run `make_final_report.py` again.
+2. Upload the new firmware (LCD shows the lot) and time 20 gate checks on the model (HW-22, NFR-01).
+3. Test the password reset email on the live site and file one violation report with a photo.
+4. Finish the model: run the open system tests (HW-14 to HW-21), glue it, power the ESP32-CAM from the 5 V rail, add wire slack for the hinged lid.
+5. Take the 100+ plate accuracy photos and run `python/tools/plate_accuracy.py`.
+6. Compare the lot count with a manual count over 50 movements (O4).
+7. Final presentation: add the model photo to slide 4, rehearse the live demo, record the backup video.
+8. Set the lots back to 50 spaces after the model demos.
+9. Ethics quiz: follow up on the instructor's email answer.
+10. CR-01 still has blank decision and signature boxes: ask the sponsor.
+11. Decide on a final release tag (only `v1.0.0` exists).
+12. Turn on leaked password protection in Supabase (Authentication → Policies), flagged by the security advisor.
 
 ## Change log
 
+- 22 Dec 2026: Week 15 final report built (`submissions/final_report/final_report.pdf`: report, operating guide, appendices A–F) and checked against the rubric and the repository. FR-19 to FR-22, UC-13 and UC-14 added to the requirements. The reflection is left blank for the student.
+- 22 Dec 2026: "Forgot password?" on the sign-in page. Checked in the browser with the email call intercepted; no real email sent yet.
+- 22 Dec 2026: 9 new tests (125 pass): visitor pass before, inside and after its window; photos kept only for reviews; violation photo upload and deletion; admin adds staff and changes roles.
+- 22 Dec 2026: `backup_data.py` now also covers `permit_type_lots` and `violations` (it skipped them before). Fresh-setup order in `database/README.md` corrected; `seed_sample_data.sql` creates Lot A and Lot B and casts the permit type. Not yet run on a new project.
+- 22 Dec 2026: Gate time re-read from the service log: median 4.2 s over 77 checks on 17 Dec (NFR-01 still not met). Report, slides and Q&A use this instead of the single 4.6 s check.
 - 3 Nov 2026: Combined the project notes into this README and cleaned the vault.
 - 3 Nov 2026: `npm start` now works from the vault, project or app folder (port 3000).
 - 3 Nov 2026: Changed to 50 spaces per lot. The admin lot model now draws one bay per space.

@@ -68,3 +68,18 @@ def test_sweep_with_nothing_due_makes_no_delete_call():
     db = FakeDB([row("keep", 1)])
     assert asyncio.run(sweep(db, 30, now=NOW)) == 0
     assert db.deleted is None
+
+
+def test_old_violation_photo_is_deleted_after_the_limit():
+    class ViolationDB(FakeDB):
+        async def old_violation_photos(self, before_iso):
+            self.before = before_iso
+            return [{"id": "v1", "photo_path": "violations/v1.jpg"}]
+
+        async def delete_violation_photos(self, ids, paths):
+            self.violations_deleted = (ids, paths)
+
+    db = ViolationDB([])
+    assert asyncio.run(sweep(db, 30, now=NOW)) == 1
+    assert db.before == (NOW - timedelta(days=30)).isoformat()
+    assert db.violations_deleted == (["v1"], ["violations/v1.jpg"])

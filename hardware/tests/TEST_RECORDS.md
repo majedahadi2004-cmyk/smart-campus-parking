@@ -38,7 +38,7 @@ Firmware: `hardware/lot_controller/lot_controller.ino`. Service routes: `python/
 | HW-19 | UC-04 | Student plate card (TST-1411) at the entry, 07:00–22:00, Lot B with space | APPROVED, LCD "Go to Lot B", barrier up | Rules checked on real data without saving (18 Dec); firmware not uploaded yet | Not yet run |
 | HW-20 | UC-04 | Student card outside 07:00–22:00, or with Lot B full | DENIED, barrier down, reason names the hours or the full lot | Same as HW-19 | Not yet run |
 | HW-21 | UC-06 | Manual open from the Reviews screen (security account) | Barrier up; Activity shows "Manual open by <name>: <reason>" | Automated tests only | Not yet run |
-| HW-22 | NFR | Time a car at the entry after the 18 Dec speed change | Service answers in under 3 s (log line) | Before the change: 4.6 s (17 Dec) | Not yet run |
+| HW-22 | NFR | Time a car at the entry after the 18 Dec speed change | Service answers in under 3 s (log line) | Before the change: median 4.2 s over 77 logged checks (17 Dec, 2.8 to 11.3 s) | Not yet run |
 
 ## Automated tests
 
