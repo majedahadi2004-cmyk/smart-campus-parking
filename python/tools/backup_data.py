@@ -7,7 +7,7 @@ Uses the server key from python/.env (it never leaves this laptop) and reads
 each table page by page, so row-level security does not hide rows. The tables'
 structure and access rules are not here: they are in database/schema.sql and
 database/security.sql in the repository. Login accounts (auth.users) and the
-temporary review photos are not included (see the Task 8 recovery plan).
+temporary photos are not included (see the Task 8 recovery plan).
 The backups folder is in .gitignore: it holds real data, never commit it.
 """
 
@@ -25,7 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.settings import get_settings  # noqa: E402
 
 TABLES = ["parking_lots", "profiles", "vehicles", "vehicle_permits", "visitor_passes",
-          "sensor_events", "gate_events", "security_reviews"]
+          "sensor_events", "gate_events", "security_reviews", "permit_type_lots", "violations"]
+ORDER = {"profiles": "user_id", "permit_type_lots": "permit_type,lot_id"}  # every other table has an id
 PAGE = 1000
 
 
@@ -43,7 +44,7 @@ def main() -> None:
             rows, start = [], 0
             while True:
                 r = client.get(base + table, headers={**headers, "Range": f"{start}-{start + PAGE - 1}"},
-                               params={"select": "*", "order": "id" if table != "profiles" else "user_id"})
+                               params={"select": "*", "order": ORDER.get(table, "id")})
                 r.raise_for_status()
                 rows += r.json()
                 total = int(r.headers.get("content-range", "*/0").split("/")[-1] or 0)

@@ -16,11 +16,14 @@ import Violations from './screens/Violations.jsx'
 function Login({ onLogin, busy, error }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [forgot, setForgot] = useState(false)
 
   async function submit(event) {
     event.preventDefault()
     await onLogin(email.trim(), password)
   }
+
+  if (forgot) return <ForgotPassword initialEmail={email} onBack={() => setForgot(false)} />
 
   return (
     <main className="login-layout">
@@ -57,6 +60,7 @@ function Login({ onLogin, busy, error }) {
           <button className="primary-button full-width" type="submit" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
+          <button className="link-button forgot-link" type="button" onClick={() => setForgot(true)}>Forgot password?</button>
         </form>
         <p className="login-note">Accounts are created by an administrator. There is no public sign-up.</p>
         <a className="driver-link" href="#/driver">Driver view: where to park now →</a>
@@ -72,6 +76,48 @@ function Login({ onLogin, busy, error }) {
         <div className="road-line road-one" />
         <div className="road-line road-two" />
       </aside>
+    </main>
+  )
+}
+
+// Asks Supabase to email a reset link; the link opens SetNewPassword below.
+function ForgotPassword({ initialEmail, onBack }) {
+  const [email, setEmail] = useState(initialEmail)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/` })
+    setBusy(false)
+    if (resetError) setError(resetError.message)
+    else setSent(true)
+  }
+
+  return (
+    <main className="notice-page">
+      <section className="notice-card" aria-labelledby="forgot-title">
+        <p className="eyebrow">ACCOUNT RECOVERY</p>
+        <h1 id="forgot-title">Forgot your password?</h1>
+        {sent ? (
+          // Same message whether or not the account exists, so nobody can test which emails are registered.
+          <p className="muted" role="status">If this email has an account, a reset link is on its way. Open it on this device to choose a new password.</p>
+        ) : (
+          <>
+            <p className="muted">Enter your account email and we will send you a link to set a new password.</p>
+            <form className="login-form" onSubmit={submit}>
+              <label htmlFor="forgot-email">Email</label>
+              <input id="forgot-email" type="email" autoComplete="username" autoFocus value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? 'forgot-error' : undefined} required />
+              {error && <p className="form-error" id="forgot-error" role="alert">{error}</p>}
+              <button className="primary-button full-width" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
+            </form>
+          </>
+        )}
+        <button className="link-button forgot-link" type="button" onClick={onBack}>Back to sign in</button>
+      </section>
     </main>
   )
 }
