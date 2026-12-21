@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 940" width="720" height="940" font-family="Segoe UI, Arial, sans-serif">
+<rect width="720" height="940" fill="#ffffff"/>
+<defs>
+    <marker id="gen" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="#fff" stroke="#14221c" stroke-width="1.3"/></marker>
+  </defs>
+<style>
+    .uc-e { fill: #f6f9f7; stroke: #17734f; stroke-width: 1.4; }
+    .uc-t { font-size: 12.5px; fill: #0c3324; text-anchor: middle; font-weight: 600; }
+    .uc-id { font-size: 10px; fill: #17734f; font-weight: 800; }
+    .a { stroke: #14221c; stroke-width: 1.6; fill: none; }
+    .al { font-size: 12px; text-anchor: middle; font-weight: 700; fill: #14221c; }
+    .as { font-size: 9.5px; text-anchor: middle; fill: #5b6b63; }
+    .ln { stroke: #5b6b63; stroke-width: 1.1; }
+  </style>
+<rect x="200" y="20" width="340" height="906" rx="6" fill="none" stroke="#0c3324" stroke-width="2"/>
+<text x="370" y="44" text-anchor="middle" font-size="14" font-weight="800" fill="#0c3324">Smart Campus Parking System</text>
+<ellipse class="uc-e" cx="370" cy="95" rx="148" ry="23"/><text class="uc-t" x="370" y="99"><tspan class="uc-id">UC-02 </tspan>View free spaces</text>
+<ellipse class="uc-e" cx="370" cy="153" rx="148" ry="23"/><text class="uc-t" x="370" y="157"><tspan class="uc-id">UC-01 </tspan>Sign in</text>
+<ellipse class="uc-e" cx="370" cy="211" rx="148" ry="23"/><text class="uc-t" x="370" y="215"><tspan class="uc-id">UC-03 </tspan>View parking overview</text>
+<ellipse class="uc-e" cx="370" cy="269" rx="148" ry="23"/><text class="uc-t" x="370" y="273"><tspan class="uc-id">UC-06 </tspan>Create visitor pass</text>
+<ellipse class="uc-e" cx="370" cy="327" rx="148" ry="23"/><text class="uc-t" x="370" y="331"><tspan class="uc-id">UC-07 </tspan>Extend visitor pass</text>
+<ellipse class="uc-e" cx="370" cy="385" rx="148" ry="23"/><text class="uc-t" x="370" y="389"><tspan class="uc-id">UC-09 </tspan>Decide review case</text>
+<ellipse class="uc-e" cx="370" cy="443" rx="148" ry="23"/><text class="uc-t" x="370" y="447"><tspan class="uc-id">UC-13 </tspan>Open barrier by hand</text>
+<ellipse class="uc-e" cx="370" cy="501" rx="148" ry="23"/><text class="uc-t" x="370" y="505"><tspan class="uc-id">UC-14 </tspan>Report violation</text>
+<ellipse class="uc-e" cx="370" cy="559" rx="148" ry="23"/><text class="uc-t" x="370" y="563"><tspan class="uc-id">UC-08 </tspan>Check vehicle at gate</text>
+<ellipse class="uc-e" cx="370" cy="617" rx="148" ry="23"/><text class="uc-t" x="370" y="621"><tspan class="uc-id">UC-04 </tspan>Register vehicle</text>
+<ellipse class="uc-e" cx="370" cy="675" rx="148" ry="23"/><text class="uc-t" x="370" y="679"><tspan class="uc-id">UC-05 </tspan>Manage permit</text>
+<ellipse class="uc-e" cx="370" cy="733" rx="148" ry="23"/><text class="uc-t" x="370" y="737"><tspan class="uc-id">UC-10 </tspan>Search gate activity</text>
+<ellipse class="uc-e" cx="370" cy="791" rx="148" ry="23"/><text class="uc-t" x="370" y="795"><tspan class="uc-id">UC-11 </tspan>Delete test gate records</text>
+<ellipse class="uc-e" cx="370" cy="849" rx="148" ry="23"/><text class="uc-t" x="370" y="853"><tspan class="uc-id">UC-12 </tspan>Manage staff accounts</text>
+<g><circle class="a" cx="80" cy="65" r="10"/><path class="a" d="M80 75 V102 M62 85 H98 M80 102 L67 122 M80 102 L93 122"/><text class="al" x="80" y="138">Driver</text></g>
+<g><circle class="a" cx="80" cy="210" r="10"/><path class="a" d="M80 220 V247 M62 230 H98 M80 247 L67 267 M80 247 L93 267"/><text class="al" x="80" y="283">Staff member</text><text class="as" x="80" y="296">(host)</text></g>
+<g><circle class="a" cx="80" cy="410" r="10"/><path class="a" d="M80 420 V447 M62 430 H98 M80 447 L67 467 M80 447 L93 467"/><text class="al" x="80" y="483">Security officer</text></g>
+<g><circle class="a" cx="80" cy="686" r="10"/><path class="a" d="M80 696 V723 M62 706 H98 M80 723 L67 743 M80 723 L93 743"/><text class="al" x="80" y="759">Administrator</text></g>
+<line class="a" x1="80" y1="398" x2="80" y2="302" marker-end="url(#gen)"/>
+<line class="a" x1="80" y1="674" x2="80" y2="490" marker-end="url(#gen)"/>
+<line class="ln" x1="100" y1="92" x2="222" y2="95"/>
+<line class="ln" x1="100" y1="236" x2="222" y2="153"/>
+<line class="ln" x1="100" y1="238" x2="222" y2="211"/>
+<line class="ln" x1="100" y1="242" x2="222" y2="269"/>
+<line class="ln" x1="100" y1="246" x2="222" y2="327"/>
+<line class="ln" x1="100" y1="436" x2="222" y2="385"/>
+<line class="ln" x1="100" y1="440" x2="222" y2="443"/>
+<line class="ln" x1="100" y1="444" x2="222" y2="501"/>
+<line class="ln" x1="100" y1="708" x2="222" y2="559"/>
+<line class="ln" x1="100" y1="711" x2="222" y2="617"/>
+<line class="ln" x1="100" y1="714" x2="222" y2="675"/>
+<line class="ln" x1="100" y1="717" x2="222" y2="733"/>
+<line class="ln" x1="100" y1="720" x2="222" y2="791"/>
+<line class="ln" x1="100" y1="723" x2="222" y2="849"/>
+<g><circle class="a" cx="640" cy="123" r="10"/><path class="a" d="M640 133 V160 M622 143 H658 M640 160 L627 180 M640 160 L653 180"/><text class="as" x="640" y="194">«system»</text><text class="al" x="640" y="208">Email service</text></g>
+<line class="ln" x1="620" y1="150" x2="518" y2="153"/>
+<g><circle class="a" cx="640" cy="529" r="10"/><path class="a" d="M640 539 V566 M622 549 H658 M640 566 L627 586 M640 566 L653 586"/><text class="as" x="640" y="600">«system»</text><text class="al" x="640" y="614">Gate camera</text></g>
+<line class="ln" x1="620" y1="556" x2="518" y2="559"/>
+<g font-size="10" fill="#5b6b63"><line x1="560" y1="816" x2="600" y2="816" class="a" marker-end="url(#gen)"/><text x="560" y="834">generalization</text>
+<text x="560" y="848">(child inherits</text><text x="560" y="861">parent's use cases)</text><line x1="560" y1="886" x2="600" y2="886" class="ln"/><text x="560" y="902">association</text></g>
+</svg>

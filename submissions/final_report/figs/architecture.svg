@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 644" width="1080" height="644" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1080" height="644" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#14221c"/></marker></defs>
+<rect x="16" y="30" width="222" height="392" rx="8" fill="#f6f9f7" stroke="#5b6b63" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="127" y="54" font-size="12.5" fill="#5b6b63" text-anchor="middle" font-weight="700">Campus / gate Wi-Fi (2.4 GHz)</text>
+<rect x="30" y="72" width="194" height="196" rx="6" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<text x="127" y="98" font-size="14" fill="#0c3324" text-anchor="middle" font-weight="800">ESP32-S3</text>
+<text x="127" y="116" font-size="14" fill="#0c3324" text-anchor="middle" font-weight="800">lot controller</text>
+<text x="127" y="142" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">8 bay sensors</text>
+<text x="127" y="166" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">entry / exit beams</text>
+<text x="127" y="190" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">servo barrier</text>
+<text x="127" y="214" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">LCD display</text>
+<text x="127" y="238" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">9 lights</text>
+<rect x="30" y="304" width="194" height="92" rx="6" fill="#fff" stroke="#0c3324" stroke-width="1.4"/>
+<text x="127" y="334" font-size="14" fill="#0c3324" text-anchor="middle" font-weight="800">ESP32-CAM</text>
+<text x="127" y="352" font-size="14" fill="#0c3324" text-anchor="middle" font-weight="800">gate camera</text>
+<text x="127" y="376" font-size="12" fill="#5b6b63" text-anchor="middle" font-weight="400">plate photo (JPEG)</text>
+<rect x="432" y="30" width="284" height="392" rx="8" fill="#e6f4ec" stroke="#17734f" stroke-width="1.8"/>
+<text x="574.0" y="56" font-size="16" fill="#0c3324" text-anchor="middle" font-weight="800">Gate service</text>
+<text x="574.0" y="75" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">Python 3.12, FastAPI</text>
+<text x="574.0" y="91" font-size="12" fill="#14221c" text-anchor="middle" font-weight="400">on the laptop (port 8000)</text>
+<rect x="446" y="108" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="508.0" y="150.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Device routes</text>
+<text x="508.0" y="166.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">/device</text>
+<rect x="578" y="108" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="640.0" y="142.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Plate reader</text>
+<text x="640.0" y="158.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">YOLO/ONNX</text>
+<text x="640.0" y="174.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">+ EasyOCR</text>
+<rect x="446" y="210" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="508.0" y="244.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Decision rules</text>
+<text x="508.0" y="260.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">allow, deny,</text>
+<text x="508.0" y="276.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">review, inspect</text>
+<rect x="578" y="210" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="640.0" y="252.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Staff API</text>
+<text x="640.0" y="268.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">/api</text>
+<rect x="446" y="312" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="508.0" y="354.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Forecast</text>
+<text x="508.0" y="370.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">/forecast</text>
+<rect x="578" y="312" width="124" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="640.0" y="338.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Photo retention</text>
+<text x="640.0" y="354.0" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">sweep</text>
+<text x="640.0" y="370.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">deletes old</text>
+<text x="640.0" y="386.0" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">plate photos</text>
+<rect x="880" y="30" width="184" height="392" rx="8" fill="#f6f9f7" stroke="#0c3324" stroke-width="1.8"/>
+<text x="972.0" y="56" font-size="16" fill="#0c3324" text-anchor="middle" font-weight="800">Supabase</text>
+<text x="972.0" y="75" font-size="12" fill="#5b6b63" text-anchor="middle" font-weight="400">cloud backend</text>
+<rect x="894" y="108" width="156" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="972.0" y="142" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">PostgreSQL</text>
+<text x="972.0" y="158" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">with row-level</text>
+<text x="972.0" y="174" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">security (RLS)</text>
+<rect x="894" y="210" width="156" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="972.0" y="252" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Auth</text>
+<text x="972.0" y="268" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">staff sign-in</text>
+<rect x="894" y="312" width="156" height="92" rx="5" fill="#fff" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="972.0" y="346" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Storage</text>
+<text x="972.0" y="362" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">private</text>
+<text x="972.0" y="378" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">gate-photos bucket</text>
+<polyline points="224,136 432,136" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="335.0" y="113" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">HTTP/JSON + X-Device-Key:</text>
+<text x="335.0" y="128" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">entry, counts, parked</text>
+<polyline points="432,208 224,208" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="335.0" y="185" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">allow / deny / review / inspect</text>
+<text x="335.0" y="200" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">+ lot (never the plate)</text>
+<polyline points="432,350 224,350" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="335.0" y="342" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">GET /capture</text>
+<polyline points="716,226 880,226" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="798.0" y="218" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">service key</text>
+<text x="798.0" y="243" font-size="11.5" fill="#14221c" text-anchor="middle" font-weight="400">(server only)</text>
+<rect x="456" y="516" width="608" height="112" rx="8" fill="#fff" stroke="#f2b632" stroke-width="2.2"/>
+<text x="760.0" y="541" font-size="16" fill="#0c3324" text-anchor="middle" font-weight="800">React web app on Vercel</text>
+<rect x="472" y="556" width="282.0" height="56" rx="5" fill="#f6f9f7" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="613.0" y="580" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Drivers (no sign-in)</text>
+<text x="613.0" y="598" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">free spaces and forecast</text>
+<rect x="766.0" y="556" width="282.0" height="56" rx="5" fill="#f6f9f7" stroke="#d6e3db" stroke-width="1.4"/>
+<text x="907.0" y="580" font-size="12.5" fill="#0c3324" text-anchor="middle" font-weight="700">Staff (signed in)</text>
+<text x="907.0" y="598" font-size="11.5" fill="#5b6b63" text-anchor="middle" font-weight="400">admin, security, staff</text>
+<polyline points="490,516 490,422" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="502" y="456" font-size="11.5" fill="#14221c" text-anchor="start" font-weight="400">user token: gate check, manual open,</text>
+<text x="502" y="472" font-size="11.5" fill="#14221c" text-anchor="start" font-weight="400">violations; public forecast</text>
+<polyline points="972,516 972,422" fill="none" stroke="#14221c" stroke-width="1.4" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text x="960" y="456" font-size="11.5" fill="#14221c" text-anchor="end" font-weight="400">publishable key +</text>
+<text x="960" y="472" font-size="11.5" fill="#14221c" text-anchor="end" font-weight="400">user token, RLS</text>
+</svg>

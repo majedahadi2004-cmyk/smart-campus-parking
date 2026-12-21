@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Smart Campus Parking System – Final Report</title><link rel="stylesheet" href="../task8/doc.css"><style>
+h2.page { break-before: page; margin-top: 0; } table { break-inside: auto !important; } tr { break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 8pt; background: var(--soft); padding: 0 .8mm; border-radius: 1mm; }
+th code { background: none; color: inherit; }
+td code { font-size: 7.3pt; overflow-wrap: anywhere; }
+.tight td, .tight th { padding: 1.1mm 1.6mm; font-size: 8pt; line-height: 1.38; vertical-align: top; }
+.xs td, .xs th { padding: .9mm 1.3mm; font-size: 7.6pt; line-height: 1.36; vertical-align: top; }
+.appx .tight td, .appx .tight th { padding: 1mm 1.4mm; font-size: 7.7pt; }
+.met,.pass { color: #17734f; font-weight: 800; } .not,.fail { color: #b3261e; font-weight: 800; } .part,.open { color: #8a6d00; font-weight: 800; } .nyt { color: #5b6b63; font-weight: 800; }
+.appx .pass,.appx .open,.appx .fail { font-weight: 600; }
+.req td { padding: .62mm 1.3mm; } pre { break-inside: avoid; } ol.steps li { break-inside: avoid; } h3, .keep { break-after: avoid; } table { box-decoration-break: clone; -webkit-box-decoration-break: clone; border-color: transparent !important; }
+svg.dfd { width: 80%; height: auto; display: block; margin: 1mm auto; }
+.fig { font-size: 8.2pt; color: var(--muted); margin: 1mm 0 4mm; } .small { font-size: 8.8pt; }
+.refs li { font-size: 8.4pt; margin-bottom: 1mm; overflow-wrap: anywhere; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.box { border: 1px solid var(--line); border-radius: 2mm; padding: 2.5mm 3.5mm; background: var(--soft); font-size: 8.8pt; }
+img.figure { display: block; width: 100%; max-height: 150mm; object-fit: contain; margin: 0 auto; break-inside: avoid; }
+img.uc { max-height: 142mm; } img.erd { max-height: 185mm; } img.flow-svg { max-height: 135mm; margin-top: 3mm; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; } .shots figure { margin: 0; break-inside: avoid; }
+.shots img { width: 100%; height: 41mm; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 1.5mm; background: #f6f9f7; }
+.shots .phone img { object-fit: contain; }
+.shots figcaption { font-size: 7.8pt; color: var(--muted); margin-top: .5mm; }
+.abbr { font-size: 8pt; color: var(--muted); margin-top: 4mm; line-height: 1.5; }
+.toc { columns: 2; column-gap: 9mm; font-size: 8.8pt; } .toc a { display: flex; gap: 2mm; color: var(--ink); text-decoration: none; margin-bottom: .7mm; break-inside: avoid; }
+.toc a i { flex: 1; border-bottom: 1px dotted #9bb3a4; margin-bottom: 1mm; } .toc a.p { font-weight: 800; color: var(--green); margin-top: 1.5mm; }
+.part-page { break-before: page; break-after: page; padding-top: 75mm; } .part-page p { color: var(--green); font-weight: 800; letter-spacing: 2px; margin: 0; }
+.part-page h1 { font-size: 30pt; line-height: 1.15; color: var(--deep); margin: 3mm 0 5mm; border-bottom: 1.5mm solid var(--amber); padding-bottom: 5mm; } .part-page p.d { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+pre { font-family: Consolas, monospace; font-size: 8pt; background: #f4f7f4; border: .3mm solid #dfe7df; border-radius: 1.5mm; padding: 2mm 3mm; white-space: pre-wrap; margin: 1.5mm 0 3mm; }
+ol.steps li, ul.sm li { font-size: 8.9pt; margin-bottom: .8mm; }
+.warn { border-left: 1.2mm solid #b3261e; background: #fbeeed; padding: 2mm 3mm; font-size: 8.6pt; margin: 2mm 0 3mm; }
+.template { border: .4mm dashed #9bb3a4; border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 2mm 0; font-size: 8.6pt; } .template p { margin: 1mm 0 6mm; color: #5d6b63; }
+.appx td:first-child code { white-space: nowrap; font-size: 6.7pt; padding: 0; background: none; }
+.appx h3 { font-size: 10pt; margin: 4mm 0 1.5mm; }
+</style></head>
+<body>
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Week 15 · Final report · CLO 4, CLO 5</p>
+  <h1 class="cover-title">Smart Campus<br><span>Parking System</span></h1>
+  <p class="cover-sub">Final technical report, with the installation and operating guide (Part II) and appendices (Part III).</p>
+  <div class="plate"><div class="flag"></div><div class="num">FINAL</div></div>
+  <p class="plate-cap">Live: smart-campus-parking-topaz.vercel.app · Repository: github.com/majedahadi2004-cmyk/smart-campus-parking (tag v1.0.0; later work on main)</p>
+  <div class="cover-points">
+    <div><b>24</b>requirements traced to tests</div>
+    <div><b>17</b>requirements met</div>
+    <div><b>125</b>automated tests passing (22 Dec)</div>
+    <div><b>13 / 22</b>model tests run, all passed</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947 (sole member)</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>22 December 2026</div>
+  </div>
+</section>
+
+<h2 id="h1" class="first">Abstract</h2>
+<p>By informal observation it takes about ten minutes to find a parking space on campus at peak hours [9]; permits are checked by eye and no gate record is kept. This project built a low-cost information system that reads a plate at the gate, applies permit, visitor, lot and hour rules, records every decision with its reason, sends unclear cases to a security officer, and shows drivers the free spaces, a recommended lot and an hourly forecast. It consists of a React web app, a Python (FastAPI) gate service with YOLO and EasyOCR plate reading, a Supabase PostgreSQL database with row-level security, and a physical model with an ESP32-S3 lot controller and an ESP32-CAM.</p>
+<p>Of 24 traced requirements, 17 are met, 5 are partly met, 1 is not met and 1 is not yet tested. All 125 automated tests pass, and all 13 model tests run so far passed. The main shortfall is speed: a gate check on the model takes 4.2 s (median of 77 logged checks) against the 3 s target, and an improvement made on 18 December still has to be timed over 20 checks. Plate accuracy on at least 100 photos and the 50-movement count check have not been measured. The forecast beats its baseline (mean error 1.72 against 2.05 spaces on 50-space lots), but only on synthetic history.</p>
+<h3>Contents</h3>
+<div class="toc"><a href="#h2"><span>1&nbsp; Problem and stakeholders</span><i></i><b>3</b></a><a href="#h3"><span>2&nbsp; Objectives and charter summary</span><i></i><b>3</b></a><a href="#h4"><span>3&nbsp; Literature review</span><i></i><b>4</b></a><a href="#h5"><span>4&nbsp; Feasibility</span><i></i><b>5</b></a><a href="#h6"><span>5&nbsp; Requirements</span><i></i><b>5</b></a><a href="#h7"><span>6&nbsp; Use cases</span><i></i><b>6</b></a><a href="#h8"><span>7&nbsp; Storyboard and screens</span><i></i><b>7</b></a><a href="#h9"><span>8&nbsp; Data design</span><i></i><b>8</b></a><a href="#h10"><span>9&nbsp; Architecture</span><i></i><b>9</b></a><a href="#h11"><span>10&nbsp; Implementation</span><i></i><b>10</b></a><a href="#h12"><span>11&nbsp; Testing</span><i></i><b>12</b></a><a href="#h13"><span>12&nbsp; Deployment</span><i></i><b>12</b></a><a href="#h14"><span>13&nbsp; Evaluation</span><i></i><b>13</b></a><a href="#h15"><span>14&nbsp; Impact and implications</span><i></i><b>15</b></a><a href="#h16"><span>15&nbsp; Limitations and future work</span><i></i><b>16</b></a><a href="#h17"><span>16&nbsp; Conclusion</span><i></i><b>17</b></a><a href="#h18"><span>17&nbsp; References</span><i></i><b>18</b></a><a href="#h19" class=p><span>Part II · Installation, configuration and operating guide</span><i></i><b>19</b></a><a href="#h20"><span>G1&nbsp; Prerequisites</span><i></i><b>20</b></a><a href="#h21"><span>G2&nbsp; Database (Supabase)</span><i></i><b>20</b></a><a href="#h22"><span>G3&nbsp; Gate service (python/)</span><i></i><b>20</b></a><a href="#h23"><span>G4&nbsp; Web app (app/)</span><i></i><b>21</b></a><a href="#h24"><span>G5&nbsp; Physical model</span><i></i><b>22</b></a><a href="#h25"><span>G6&nbsp; Test users</span><i></i><b>22</b></a><a href="#h26"><span>G7&nbsp; Operating the system</span><i></i><b>23</b></a><a href="#h27"><span>G8&nbsp; Troubleshooting (problems met during the project)</span><i></i><b>23</b></a><a href="#h28"><span>G9&nbsp; Backup and recovery</span><i></i><b>24</b></a><a href="#h29" class=p><span>Part III · Appendices</span><i></i><b>25</b></a><a href="#h30"><span>A&nbsp; Requirements traceability matrix</span><i></i><b>26</b></a><a href="#h31"><span>B&nbsp; Data dictionary</span><i></i><b>28</b></a><a href="#h32"><span>C&nbsp; Test summary</span><i></i><b>29</b></a><a href="#h33"><span>D&nbsp; Release notes</span><i></i><b>29</b></a><a href="#h34"><span>E&nbsp; Configuration management</span><i></i><b>30</b></a><a href="#h35"><span>F&nbsp; Contributions and reflection</span><i></i><b>31</b></a></div>
+<p class="abbr"><b>Identifiers and abbreviations.</b> FR / NFR: functional / non-functional requirement. UC: use case. S: screen. O: charter objective. DEF, HW-D: defect in the software, on the model. L: known limitation in the v1.0.0 release document [12]. R: open action (section 15). CR: change request. RoC: row in the Record of Changes. UAT: user acceptance test. MAE: mean absolute error. OCR: optical character recognition. RLS: row-level security. RTM: requirements traceability matrix.</p>
+
+<h2 id="h2" class="page"><span class="n">1</span>Problem and stakeholders</h2>
+<p>Drivers go from lot to lot without knowing where spaces are left. Security officers check stickers by eye, so an expired or cancelled permit can pass, and visitors are written in a paper notebook. The evidence comes from direct observation of the main campus lot and gate on two to three weekday mornings (08:00–10:00, more than 100 vehicles, no plates or names recorded) [10], and agrees with published search times of 3.5 to 14 minutes across 16 studies [19].</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Stakeholder</th><th style="width:36%">Need</th><th>What the system gives</th></tr></thead>
+  <tbody>
+    <tr><td>Drivers</td><td>Find a space quickly</td><td>Public page: free spaces, recommended lot, forecast; no account</td></tr>
+    <tr><td>Security officers</td><td>Faster entry, control of unclear cases</td><td>Review queue with photo, manual barrier open, violation reports</td></tr>
+    <tr><td>Staff hosts and visitors</td><td>Approve a visit in advance</td><td>Time-limited visitor passes checked at the gate</td></tr>
+    <tr><td>Parking administration</td><td>Correct permits, records</td><td>Vehicles, permits, staff roles, searchable gate activity</td></tr>
+    <tr><td>University IT</td><td>Protect plate photos</td><td>Role security, private storage, automatic photo deletion</td></tr>
+    <tr><td>Sponsor (Dr. Haydar Moussalem)</td><td>Course outcomes met</td><td>Tested release, this report and the demonstration</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h3"><span class="n">2</span>Objectives and charter summary</h2>
+<p>The charter (version 2.0, 30 November 2026 [9]) set six measurable objectives. Section 13 evaluates each one.</p>
+<table class="tight">
+  <thead><tr><th style="width:26%">Objective</th><th>Success measure</th></tr></thead>
+  <tbody>
+    <tr><td>O1 Fast gate decision</td><td>Median photo-to-decision time under 3 s over 20 checks</td></tr>
+    <tr><td>O2 Reliable plate reading</td><td>At least 100 photos, daylight and low light reported apart; unreadable plates go to review</td></tr>
+    <tr><td>O3 Every rule applied correctly</td><td>One allowed and one refused test for each rule</td></tr>
+    <tr><td>O4 Accurate occupancy</td><td>Within 2 spaces of a manual count over 50 movements</td></tr>
+    <tr><td>O5 Personal data protected</td><td>Photos only for review and inspect; staff screens need sign-in; officers cannot change permits or staff</td></tr>
+    <tr><td>O6 Hourly forecast (should-have)</td><td>Lower error than a same-hour-last-week baseline on held-out days</td></tr>
+  </tbody>
+</table>
+<div class="two">
+  <div class="box"><b>In scope.</b> One model gate, two model lots, web app by role, gate service with plate reading and rules, database with role security, testing, demonstration and report.</div>
+  <div class="box"><b>Out of scope.</b> Payments and fines, links to real student or HR systems, installation at a real gate, per-space navigation, native mobile apps, tracking individual drivers. The charter also excluded per-space sensors; change request CR-01 added one sensor per bay on the model.</div>
+</div>
+<p class="small" style="margin-top:3mm"><b>Schedule and budget.</b> One student over 14 weeks and 12 milestones. The hardware estimate was USD 40–60; the actual cost was about USD 84–89 plus board cutting, explained in change request CR-01 [11]. Software and hosting cost nothing (open source and free tiers). <b>Main risks:</b> plate reading accuracy, demo Wi-Fi, hardware failure, leaked photos and a one-person team; each had a planned response in the charter.</p>
+
+<h2 id="h4" class="page"><span class="n">3</span>Literature review</h2>
+<p>Six sources shaped the design. They cover the problem (why drivers search), the structure of smart parking systems, the plate-reading technique and the privacy duties that come with it.</p>
+<table class="xs">
+  <thead><tr><th style="width:19%">Source</th><th style="width:30%">Key finding</th><th style="width:22%">Limitation</th><th>Effect on this project</th></tr></thead>
+  <tbody>
+    <tr><td>Shoup (2006) [19]</td><td>Drivers who cannot see free spaces cruise; 3.5–14 minutes across 16 studies</td><td>City streets, priced parking, older data</td><td>Show availability before arrival: public driver page</td></tr>
+    <tr><td>Lin, Rivano and Le Mouël (2017) [20]</td><td>Smart parking has three layers: collecting information, deploying the system, delivering the service</td><td>City scale; no campus design</td><td>Devices, gate service and database, and web app are separate parts, tested separately</td></tr>
+    <tr><td>Al-Turjman and Malekloo (2019) [21]</td><td>Classifies IoT parking systems; stresses interoperable data</td><td>Survey; measures no single system</td><td>Simple HTTP/JSON messages, so a device can be replaced</td></tr>
+    <tr><td>Du et al. (2013) [22]</td><td>Plate recognition is a pipeline: capture, find, separate, recognise</td><td>Before modern deep-learning detectors</td><td>The gate service follows the pipeline; accuracy must be measured on our own photos</td></tr>
+    <tr><td>Laroca et al. (2018) [23]</td><td>YOLO-based reading reached a 78.33 % recognition rate on a hard dataset, better than the commercial systems tested</td><td>About 1 in 5 plates misread; needed a GPU for real time</td><td>A YOLO detector before OCR, and a human review for doubtful reads</td></tr>
+    <tr><td>EDPB Guidelines 3/2019 [24]</td><td>Video that can identify people is personal data: state the purpose, inform people, limit storage</td><td>EU guidance, not Lebanese law</td><td>Photos kept only for review cases and deleted automatically; a gate notice is planned</td></tr>
+  </tbody>
+</table>
+<p><b>Synthesis.</b> The sources agree that showing availability reduces searching and that plate reading is mature but imperfect. They leave a gap: surveys describe city systems, recognition papers stop at the read, and neither covers what a small campus should do when the read is wrong. This project joins the two and treats a doubtful read as a normal case that a person decides, not an error.</p>
+<h3>Existing products</h3>
+<table class="xs">
+  <thead><tr><th style="width:18%"></th><th>Manual stickers (today)</th><th>T2 Systems Flex [25]</th><th>Genetec AutoVu [26]</th><th>This project</th></tr></thead>
+  <tbody>
+    <tr><td><b>Main function</b></td><td>Look at the sticker, open the barrier</td><td>Permit sales, virtual permits, enforcement</td><td>Fixed cameras; plate as access credential</td><td>Plate check, review, passes, occupancy, driver guidance</td></tr>
+    <tr><td><b>Strength</b></td><td>No cost; human judgement</td><td>Mature; used by universities</td><td>Purpose-built cameras</td><td>Very low cost; access and guidance in one system</td></tr>
+    <tr><td><b>Limitation</b></td><td>Slow; no record</td><td>Commercial, quote-based price</td><td>Commercial hardware and licences</td><td>Prototype; accuracy on real cars not measured</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h5" class="page"><span class="n">4</span>Feasibility</h2>
+<p>The Task 3 study [10] decided <b>go</b> for the scaled pilot and <b>revise</b> before any real campus gate. The last column compares that judgement with what happened.</p>
+<table class="xs">
+  <thead><tr><th style="width:14%">Dimension</th><th style="width:12%">Rating</th><th style="width:36%">Reasoning in the study</th><th>Outcome at the end of the project</th></tr></thead>
+  <tbody>
+    <tr><td>Technical</td><td><span class="met">High</span></td><td>Core screens and rules already worked; ready-made reading libraries; ESP32-CAM bought</td><td>Built end to end, including the model. Two risks were real: speed (DEF-04) and the camera dropping off the network (HW-D4)</td></tr>
+    <tr><td>Economic</td><td><span class="met">High</span></td><td>USD 40–60 hardware; free software and hosting</td><td>About USD 84–89 plus board cutting; software and hosting stayed free</td></tr>
+    <tr><td>Operational</td><td><span class="part">Medium–high</span></td><td>Officer keeps the final decision; drivers need no app</td><td>Review, manual open and public driver page work; no outside users have tried the system yet</td></tr>
+    <tr><td>Legal and ethical</td><td><span class="part">Medium</span></td><td>Plates are personal data; no automatic photo deletion existed</td><td>Automatic deletion built (NFR-02); a university privacy review is still needed before real use</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h6"><span class="n">5</span>Requirements</h2>
+<p class="small">FR-01 to FR-18 and NFR-01/02 are the Task 3 requirements, unchanged. FR-19 to FR-22 were added from the project brief and recorded as changes 15–18 [11]. Screens S1–S11 are from Task 2; S12 is the new Violations screen. Appendix A traces each requirement to its tests.</p>
+<table class="xs req">
+  <thead><tr><th style="width:9%">ID</th><th>The system shall…</th><th style="width:17%">Use case</th><th style="width:13%">Screen</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>let staff sign in, and refuse wrong details or an inactive profile</td><td>UC-01</td><td>S1</td></tr>
+    <tr><td>FR-02</td><td>show each role only its own screens</td><td>UC-01, UC-03</td><td>S2</td></tr>
+    <tr><td>FR-03</td><td>let a user reset a forgotten password by email</td><td>UC-01</td><td>S1</td></tr>
+    <tr><td>FR-04</td><td>let an administrator manage staff profiles, but never turn off their own access</td><td>UC-12</td><td>S11</td></tr>
+    <tr><td>FR-05</td><td>register a vehicle by normalised plate and refuse duplicates</td><td>UC-04</td><td>S10</td></tr>
+    <tr><td>FR-06</td><td>issue a student, faculty or staff permit with end ≥ start</td><td>UC-05</td><td>S10</td></tr>
+    <tr><td>FR-07</td><td>suspend, reactivate and cancel permits; a cancelled permit stays visible</td><td>UC-05</td><td>S10</td></tr>
+    <tr><td>FR-08</td><td>create a visitor pass with plate, start and end, recording the host</td><td>UC-06</td><td>S9</td></tr>
+    <tr><td>FR-09</td><td>extend a pass only to a later end</td><td>UC-07</td><td>S9</td></tr>
+    <tr><td>FR-10</td><td>take a gate photo, read the plate and return allow, deny, review or inspect with a reason</td><td>UC-08</td><td>S4, S5</td></tr>
+    <tr><td>FR-11</td><td>apply the decision rules in a fixed order (Figure 6)</td><td>UC-08</td><td>S5</td></tr>
+    <tr><td>FR-12</td><td>list open review and inspect cases, oldest first, with photo and reason</td><td>UC-09</td><td>S6</td></tr>
+    <tr><td>FR-13</td><td>let an officer correct the plate, add a note and decide a case once</td><td>UC-09</td><td>S7</td></tr>
+    <tr><td>FR-14</td><td>save every gate decision and filter by decision and period</td><td>UC-08, UC-10</td><td>S8</td></tr>
+    <tr><td>FR-15</td><td>show drivers the free spaces and recommended lot without sign-in or personal data</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+    <tr><td>FR-16</td><td>update lot counts from sensors</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+    <tr><td>FR-17</td><td>let an administrator delete test gate records and their photos</td><td>UC-11</td><td>S6, S7</td></tr>
+    <tr><td>FR-18</td><td>keep review photos private and never keep allow or deny photos</td><td>UC-08, UC-09</td><td>S7</td></tr>
+    <tr><td>NFR-01</td><td>return a gate decision in under 3 seconds</td><td>UC-08</td><td>S5</td></tr>
+    <tr><td>NFR-02</td><td>delete review photos after the decision, or after 30 days at most</td><td>UC-08, 09, 11</td><td>–</td></tr>
+    <tr><td><b>FR-19</b></td><td>apply permit rules by lot and hour, and send the driver to an allowed lot with space</td><td>UC-05, UC-08</td><td>S10, LCD</td></tr>
+    <tr><td><b>FR-20</b></td><td>let security open the barrier by hand with a recorded reason</td><td>UC-13</td><td>S4, S6</td></tr>
+    <tr><td><b>FR-21</b></td><td>let security record a violation with a photo, in their own name</td><td>UC-14</td><td>S12</td></tr>
+    <tr><td><b>FR-22</b></td><td>forecast each lot's occupancy by hour (objective O6)</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h7" class="page"><span class="n">6</span>Use cases</h2>
+<p>Figure 1 shows the actors and their use cases; the table below describes the main one in full.</p>
+<img class="figure uc" src="figs/use_cases.svg" alt="UML use-case diagram">
+<p class="fig">Figure 1. Use-case diagram: UC-01 to UC-12 from Task 3, with UC-13 and UC-14 added on 18 December. Security officers inherit the staff use cases and administrators inherit the security ones.</p>
+<h3>Main use case: UC-08 Check vehicle at gate</h3>
+<table class="xs">
+  <tbody>
+    <tr><th style="width:18%">Goal and actor</th><td>Decide whether a car may enter and record why. Actor: gate camera (or an administrator on the Gate screen).</td></tr>
+    <tr><th>Precondition</th><td>The gate service is running and the camera answers.</td></tr>
+    <tr><th>Main flow</th><td>1. The car breaks the entry beam. 2. The service takes the photo, finds and reads the plate. 3. It applies the rules in order. 4. It saves the event with plate, confidence, decision and reason. 5. For <i>allow</i>, the barrier opens and the display names the lot. 6. The first bay taken within 60 s records the car's lot.</td></tr>
+    <tr><th>Exceptions</th><td>Read below 70 % or no plate: <i>review</i>, PLEASE WAIT until an officer decides (UC-09). Suspended or expired permit: <i>inspect</i>. One character away from a known plate: <i>review</i>. Revoked or not yet valid permit, unknown plate, wrong hour or full lots: <i>deny</i>. Service not reachable: NO CONNECTION, barrier stays down.</td></tr>
+    <tr><th>Postcondition</th><td>One saved gate event; for review and inspect, an open case with a private photo.</td></tr>
+  </tbody>
+</table>
+<p class="small">Full flows, messages and exceptions for UC-01 to UC-12 are in the Task 3 document [10]. <b>UC-13 Open barrier by hand:</b> an officer enters a reason (3–200 characters) and optionally a plate; the event is saved as <i>allow</i> with the officer's name and the model's barrier opens. <b>UC-14 Report violation:</b> an officer enters plate, type, lot and note, and may add a photo; the report is saved in the officer's own name.</p>
+
+<h2 id="h8" class="page"><span class="n">7</span>Storyboard and screens</h2>
+<p>Figure 2 shows the screens. Each role signs in to the Overview and sees only its own tabs; a typed link to another role's screen returns to the Overview. Drivers use one public page. The Gate result (S5) leads to the Review queue (S6) when a person must decide, and the decision then appears in Gate activity (S8). The full storyboard, wireframes and navigation map are in the Task 2 document [27].</p>
+<div class="shots">
+  <figure class="phone"><img src="../task2/shots/s1_signin.jpg"><figcaption><b>S1</b> Sign in · all staff</figcaption></figure>
+  <figure><img src="../task2/shots/s2_overview.jpg"><figcaption><b>S2</b> Overview · all staff</figcaption></figure>
+  <figure><img src="../task2/shots/s4_gate.jpg"><figcaption><b>S4</b> Gate camera · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s5_result.jpg"><figcaption><b>S5</b> Gate result · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s6_reviews.jpg"><figcaption><b>S6</b> Review queue · admin, security</figcaption></figure>
+  <figure><img src="../task2/shots/s7_decision.png"><figcaption><b>S7</b> Review decision · admin, security</figcaption></figure>
+  <figure><img src="../task2/shots/s8_activity.jpg"><figcaption><b>S8</b> Gate activity · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s9_passes.jpg"><figcaption><b>S9</b> Visitor passes · all staff</figcaption></figure>
+  <figure><img src="figs/s10_permits.jpg"><figcaption><b>S10</b> Parking permits · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s11_staff.jpg"><figcaption><b>S11</b> Staff accounts · admin</figcaption></figure>
+  <figure class="phone"><img src="../report/shots/driver_forecast.png"><figcaption><b>S3</b> Driver page with forecast · public (18 Dec)</figcaption></figure>
+</div>
+<p class="fig">Figure 2. Screens of the web app. All except S3 were captured on 30 November; since then S4 and S6 gained the "Open barrier" card, S10 the lot and hour rules, S2 the forecast, and the tab bar the Violations screen (S12: report form with photo, and the list of reports; admin and security), which is not pictured. All data shown is test data; one plate is covered.</p>
+
+<h2 id="h9" class="page"><span class="n">8</span>Data design</h2>
+<p>Figure 3 shows the ten project tables and Supabase's own table of logins.</p>
+<img class="figure erd" src="figs/erd.svg" alt="Entity-relationship diagram">
+<p class="fig">Figure 3. Entity-relationship diagram: the Task 5 design [28] plus <code>permit_type_lots</code> and <code>violations</code>, both added on 18 December. Appendix B is the data dictionary.</p>
+<ul class="small">
+  <li><b>One event, one review.</b> Each gate check is one <code>gate_events</code> row; a review or inspect adds exactly one <code>security_reviews</code> row, so a case can be decided only once.</li>
+  <li><b>History survives deletion.</b> Links from events to vehicles, permits and passes become empty when the record is deleted; the event keeps its plate and reason.</li>
+  <li><b>Rules are data.</b> Lot and hour rules are rows in <code>permit_type_lots</code>, so they can change without new code.</li>
+  <li><b>The database enforces validity.</b> Unique plates, end after start, counts between 0 and capacity, and confidence between 0 and 1 are constraints, not only screen checks.</li>
+</ul>
+
+<h2 id="h10" class="page"><span class="n">9</span>Architecture</h2>
+<p>Figure 4 shows the parts and how they talk to each other; Figure 5 shows the data that crosses the system's boundary.</p>
+<img class="figure" src="figs/architecture.svg" alt="System architecture">
+<p class="fig">Figure 4. System architecture. Only the gate service holds the database service key; the browser uses each user's own token, so row-level security applies.</p>
+<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" class="dfd"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d2b24"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 z" fill="#1d2b24"/></marker></defs><style>.et{font:700 15px 'Segoe UI',Arial;fill:#0c3324;text-anchor:middle}.es{font:12px 'Segoe UI',Arial;fill:#5b6b63;text-anchor:middle}.pid{font:700 13px 'Segoe UI',Arial;text-anchor:middle}.pt{font:600 14.5px 'Segoe UI',Arial;fill:#1d2b24;text-anchor:middle}.sid{font:700 13px 'Segoe UI',Arial;fill:#0c3324;text-anchor:middle}.sn{font:13.5px Consolas,monospace;fill:#1d2b24}.fl{font:12.2px 'Segoe UI',Arial;fill:#24453a;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style><path d="M380 290 L215 114" fill="none" stroke="#fff" stroke-width="7"/><path d="M240 362 L370 340" fill="none" stroke="#fff" stroke-width="7"/><path d="M370 410 L240 390" fill="none" stroke="#fff" stroke-width="7"/><path d="M370 445 L220 610" fill="none" stroke="#fff" stroke-width="7"/><path d="M240 640 L395 460" fill="none" stroke="#fff" stroke-width="7"/><path d="M800 114 L630 292" fill="none" stroke="#fff" stroke-width="7"/><path d="M612 272 L772 114" fill="none" stroke="#fff" stroke-width="7"/><path d="M760 360 L630 345" fill="none" stroke="#fff" stroke-width="7"/><path d="M630 400 L760 390" fill="none" stroke="#fff" stroke-width="7"/><path d="M630 440 L780 610" fill="none" stroke="#fff" stroke-width="7"/><path d="M760 640 L600 460" fill="none" stroke="#fff" stroke-width="7"/><path d="M470 660 L470 460" fill="none" stroke="#fff" stroke-width="7"/><path d="M530 460 L530 660" fill="none" stroke="#fff" stroke-width="7"/><path d="M380 290 L215 114" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M240 362 L370 340" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M370 410 L240 390" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M370 445 L220 610" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M240 640 L395 460" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M800 114 L630 292" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M612 272 L772 114" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M760 360 L630 345" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M630 400 L760 390" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M630 440 L780 610" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M760 640 L600 460" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M470 660 L470 460" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><path d="M530 460 L530 660" fill="none" stroke="#1d2b24" stroke-width="1.5" marker-end="url(#ah)"/><rect x="370" y="270" width="260" height="190" rx="14" fill="#ffffff" stroke="#17734f" stroke-width="2"/><line x1="370" y1="296" x2="630" y2="296" stroke="#17734f" stroke-width="1.3"/><text x="500.0" y="288" class="pid" fill="#17734f">0</text><text x="500.0" y="356.0" class="pt">Smart Campus</text><text x="500.0" y="374.0" class="pt">Parking System</text><text x="500.0" y="392.0" class="pt">(gate service, web app,</text><text x="500.0" y="410.0" class="pt">database)</text><rect x="34" y="54" width="210" height="64" fill="#cfe0d6"/><rect x="30" y="50" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="135.0" y="79.0" class="et">Driver</text><text x="135.0" y="96.0" class="es">no account</text><rect x="34" y="344" width="210" height="64" fill="#cfe0d6"/><rect x="30" y="340" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="135.0" y="369.0" class="et">Staff member</text><text x="135.0" y="386.0" class="es">host of a visitor</text><rect x="34" y="614" width="210" height="64" fill="#cfe0d6"/><rect x="30" y="610" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="135.0" y="639.0" class="et">ESP32-CAM</text><text x="135.0" y="656.0" class="es">gate camera</text><rect x="764" y="54" width="210" height="64" fill="#cfe0d6"/><rect x="760" y="50" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="865.0" y="88.0" class="et">Security officer</text><rect x="764" y="344" width="210" height="64" fill="#cfe0d6"/><rect x="760" y="340" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="865.0" y="378.0" class="et">Administrator</text><rect x="764" y="614" width="210" height="64" fill="#cfe0d6"/><rect x="760" y="610" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="865.0" y="639.0" class="et">Supabase Auth</text><text x="865.0" y="656.0" class="es">sign-in service</text><rect x="399" y="664" width="210" height="64" fill="#cfe0d6"/><rect x="395" y="660" width="210" height="64" fill="#eef5f1" stroke="#0c3324" stroke-width="1.6"/><text x="500.0" y="689.0" class="et">Lot controller</text><text x="500.0" y="706.0" class="es">sensors, barrier, LCD</text><text x="250" y="175" class="fl" text-anchor="middle">free spaces, recommended</text><text x="250" y="190" class="fl" text-anchor="middle">lot, forecast</text><text x="300" y="300" class="fl" text-anchor="middle">visitor pass:</text><text x="300" y="315" class="fl" text-anchor="middle">plate, valid times</text><text x="300" y="428" class="fl" text-anchor="middle">lot counts, passes</text><text x="262" y="520" class="fl" text-anchor="middle">photo request</text><text x="345" y="580" class="fl" text-anchor="middle">photo (JPEG)</text><text x="775" y="175" class="fl" text-anchor="start">manual open,</text><text x="775" y="190" class="fl" text-anchor="start">review decision,</text><text x="775" y="205" class="fl" text-anchor="start">violation report</text><text x="672" y="160" class="fl" text-anchor="end">gate results,</text><text x="672" y="175" class="fl" text-anchor="end">open cases, photo</text><text x="722" y="290" class="fl" text-anchor="middle">Gate tab capture, vehicles,</text><text x="722" y="305" class="fl" text-anchor="middle">permits, staff, violations,</text><text x="722" y="320" class="fl" text-anchor="middle">deletions</text><text x="700" y="428" class="fl" text-anchor="middle">activity log, violations</text><text x="730" y="520" class="fl" text-anchor="start">sign-in</text><text x="700" y="548" class="fl" text-anchor="end">user ID</text><text x="462" y="560" class="fl" text-anchor="end">entry request,</text><text x="462" y="575" class="fl" text-anchor="end">bay counts,</text><text x="462" y="590" class="fl" text-anchor="end">parked lot</text><text x="538" y="560" class="fl" text-anchor="start">decision, lot,</text><text x="538" y="575" class="fl" text-anchor="start">review outcome</text><text x="538" y="590" class="fl" text-anchor="start">(never the plate)</text></svg>
+<p class="fig">Figure 5. Context data flow diagram (Gane-Sarson). The level 1 diagrams are in the Data Flow Diagrams document [14].</p>
+<h3>Main technical choices</h3>
+<table class="xs">
+  <thead><tr><th style="width:27%">Choice</th><th style="width:25%">Alternative</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td>Supabase PostgreSQL</td><td>MySQL (October proposal)</td><td>Sign-in, role security and photo storage are built in: less custom code for one person</td></tr>
+    <tr><td>HTTP/JSON with a device key</td><td>MQTT (brief)</td><td>No broker to run; the service already validates and writes the data</td></tr>
+    <tr><td>ESP32-CAM, reading on the laptop</td><td>Raspberry Pi</td><td>The brief's lower-cost option; no image code on the device</td></tr>
+    <tr><td>8 bay sensors and a beam each way</td><td>4 entry/exit counters</td><td>One gate serves both lots, so an entry beam cannot tell which lot a car used</td></tr>
+    <tr><td>Human review below 70 %</td><td>Automatic deny</td><td>A misread must not lock anyone out [23]</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h11"><span class="n">10</span>Implementation</h2>
+<table class="tight">
+  <thead><tr><th style="width:20%">Part</th><th>What was built</th></tr></thead>
+  <tbody>
+    <tr><td>Gate service</td><td>Python 3.12, FastAPI [2]. Plate reading: YOLO licence-plate detector run with ONNX Runtime [5], EasyOCR [6], OpenCV [7]. Decision rules (permit, visitor pass, lot and hour rules), staff REST API, device routes with a device key, public forecast, photo retention sweep.</td></tr>
+    <tr><td>Database</td><td>Supabase PostgreSQL [3] with row-level security on every table, Supabase Auth and a private photo bucket. 10 tables live (<code>violations</code> added 18 Dec), functions <code>record_gate_check</code>, <code>decide_review</code>, <code>delete_gate_events</code>, <code>lot_availability</code>.</td></tr>
+    <tr><td>Web app</td><td>React [4] with Vite on Vercel: public driver page (free spaces, recommended lot, forecast) and staff screens by role: Overview, Gate, Reviews, Activity, Visitor passes, Violations, Permits, Staff.</td></tr>
+    <tr><td>Physical model</td><td>ESP32-S3 lot controller (Arduino core [8]): 8 IR bay sensors, entry and exit beams, SG90 servo barrier, 16×2 I²C LCD, 9 RGB lights; ESP32-CAM gate camera. HTTP/JSON over Wi-Fi.</td></tr>
+    <tr><td>Forecast</td><td>Ridge regression in NumPy on lot, day, hour and scheduled students; trained on ten weeks of <b>synthetic</b> history generated from a class timetable (the brief's stated fallback [1]).</td></tr>
+  </tbody>
+</table>
+
+<img class="figure flow-svg" src="figs/gate_flow.svg" alt="Gate decision flowchart">
+<p class="fig">Figure 6. Order of the gate rules, as coded in <code>python/app/rules.py</code> (FR-11, FR-19).</p>
+<h3>How the code is organised</h3>
+<table class="xs">
+  <thead><tr><th style="width:32%">Module</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>python/app/rules.py</code></td><td>Decision rules as a pure function: no network or database, so every rule can be tested directly</td></tr>
+    <tr><td><code>plate_reader.py</code>, <code>gate.py</code></td><td>Find and read the plate; run one check: look up, decide, save</td></tr>
+    <tr><td><code>api.py</code>, <code>auth.py</code>, <code>userdb.py</code></td><td>Staff routes under <code>/api</code>; role check, then the user's own token to the database</td></tr>
+    <tr><td><code>device.py</code></td><td>Routes under <code>/device</code> for the model: gate entry, signal, parked lot, lot counts</td></tr>
+    <tr><td><code>forecast.py</code>, <code>retention.py</code></td><td>Hourly forecast; automatic photo deletion</td></tr>
+    <tr><td><code>app/src/screens/</code></td><td>One React file per screen, shown by role</td></tr>
+    <tr><td><code>database/*.sql</code></td><td>Tables, security policies, functions and numbered migrations</td></tr>
+    <tr><td><code>hardware/lot_controller/</code>, <code>gate_camera/</code></td><td>Firmware for the two boards</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Forecast.</b> A ridge regression on lot, weekday, hour and scheduled students predicts the share of each lot taken. It was trained on 2,688 lot-hours and tested on the 672 lot-hours of the last 14 days. The history is generated from a made-up timetable because there is not enough real sensor history; the brief allows this fallback [1].</p>
+
+<h2 id="h12" class="page"><span class="n">11</span>Testing</h2>
+<p>Testing had four levels: automated tests of rules and routes, live API and end-to-end checks for release v1.0.0, acceptance tests by hand, and tests on the physical model. Appendix C lists the files and cases.</p>
+<table class="tight">
+  <thead><tr><th style="width:34%">Level</th><th style="width:22%">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Automated tests (pytest, 22 Dec)</td><td><span class="met">125 / 125 pass</span></td><td>Rules 34, staff API 40, device 15, gate API 10, forecast 9, retention 9, plate reader 5, visitor pass window 3</td></tr>
+    <tr><td>Live API checks (v1.0.0)</td><td><span class="met">23 / 23 pass</span></td><td>Against the real database with test accounts</td></tr>
+    <tr><td>End-to-end and security (v1.0.0)</td><td><span class="part">20 / 21 pass</span></td><td>The failure is DEF-03: a correct read at 60 % confidence went to review</td></tr>
+    <tr><td>Acceptance tests by hand (v1.0.0)</td><td><span class="part">6 / 9 run, 6 pass</span></td><td>UAT-07 and UAT-08 not run; UAT-09 covered later by HW-13</td></tr>
+    <tr><td>Physical model, parts</td><td><span class="met">7 / 7 pass</span></td><td>HW-01 to HW-07</td></tr>
+    <tr><td>Physical model, system</td><td><span class="part">6 / 15 run, 6 pass</span></td><td>HW-08 to HW-13 pass; HW-14 to HW-22 not yet run</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Defects.</b> Testing found and fixed DEF-01 (note length), DEF-02 (review order) and model defects HW-D1 to HW-D3. DEF-03 to DEF-06 and HW-D4 are still open (section 15). All four model defects appeared only on the physical model; the automated tests use synthetic photos and no hardware, and did not show them.</p>
+
+<h2 id="h13"><span class="n">12</span>Deployment</h2>
+<table class="tight">
+  <thead><tr><th style="width:30%">Component</th><th style="width:22%">Status</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Web app</td><td><span class="met">Deployed</span></td><td>smart-campus-parking-topaz.vercel.app; includes the 18 Dec features.</td></tr>
+    <tr><td>Database and lot/hour rules</td><td><span class="met">Applied</span></td><td>Migration 11 <code>permit_type_lots</code> applied 18 Dec; lots set to 4 spaces for model demos (50 otherwise).</td></tr>
+    <tr><td>Violations table</td><td><span class="met">Applied</span></td><td>Migration 12 <code>violations</code> applied 18 Dec; no live report filed yet.</td></tr>
+    <tr><td>Gate service</td><td><span class="part">Local</span></td><td>Runs on the student's laptop (port 8000); the live site's Gate tab cannot drive the model (L-09).</td></tr>
+    <tr><td>Physical model</td><td><span class="part">Breadboard</span></td><td>All parts working; board cut, not glued. Firmware with "Go to Lot …" compiles; re-upload pending.</td></tr>
+    <tr><td>Release</td><td><span class="met">v1.0.0 tagged</span></td><td>13 Dec [12]; v1.1 addendum for the model [13].</td></tr>
+  </tbody>
+</table>
+
+
+<p class="small">Installation, configuration, operation, troubleshooting, backup and recovery are in Part II.</p>
+
+<h2 id="h14" class="page"><span class="n">13</span>Evaluation</h2>
+<p class="small"><b>Decisions.</b> <span class="met">Met</span>: target reached, evidence cited. <span class="part">Partly met</span>: reached in part, only under a stated condition, or shown by automated tests while its model or live test is still open. <span class="not">Not met</span>: measured and missed. <span class="nyt">Not yet tested</span>: built, but not measured. Test IDs: <code>test_*</code> are automated tests in <code>python/tests/</code>; TC-, API- and UAT- are release v1.0.0 cases [12]; HW- are model tests [13].</p>
+<h3>13.1 Charter objectives</h3>
+<table class="xs">
+  <thead><tr><th style="width:12%">Objective</th><th style="width:17%">Target</th><th style="width:35%">Observed</th><th style="width:10%">Decision</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>O1 Fast gate decision</td><td>Median photo → decision &lt; 3 s over 20 checks</td><td>Service log, 17 Dec: 77 model checks with the camera photo, median 4.2 s (2.8 to 11.3 s), 4 of them under 3 s; 4 more ended in a camera timeout. v1.0.0: about 4.3 s. A change on 18 Dec cut the database time before saving from 746 to 336 ms; the one check logged after it took 4.25 s</td><td><span class="not">Not met</span></td><td>DEF-04 [12]; service log (on the laptop, not in Git); re-test HW-22 [13]</td></tr>
+    <tr><td>O2 Reliable plate reading</td><td>≥ 100 photos; daylight and low light reported apart; unreadable → review</td><td>Accuracy run not done. Unreadable → review: met (3 model events <code>review UNREADABLE</code>). Tool ready; synthetic dry run only</td><td><span class="part">Partly met</span></td><td>HW-11; test_no_plate_is_review, test_low_confidence_is_review_even_with_a_permit; <code>python/accuracy/</code></td></tr>
+    <tr><td>O3 Every rule correct</td><td>One allowed and one refused test per rule; tests pass</td><td>34 rule tests incl. valid, expired, suspended, revoked, unknown, not-yet-valid, visitor pass, unclear read and 10 lot/hour cases; visitor pass inside, before and after its window; all pass</td><td><span class="met">Met</span></td><td>test_rules.py; test_pass_counts_only_inside_its_window; TC-E2E-02b/03/04; HW-09/10</td></tr>
+    <tr><td>O4 Accurate occupancy</td><td>Count within 2 spaces of a manual count over 50 movements</td><td>Counts follow bays on the model (HW-08); 50-movement count not done</td><td><span class="nyt">Not yet tested</span></td><td>HW-08; test_lot_counts_update_occupancy_and_add_events</td></tr>
+    <tr><td>O5 Personal data protected</td><td>Photos only for review/inspect; staff screens need sign-in; security cannot change permits or staff</td><td>All shown by tests</td><td><span class="met">Met</span></td><td>TC-SEC-01…05; test_wrong_role_is_403, test_no_sign_in_is_401, test_photo_is_kept_only_for_a_review, test_retention.py (9)</td></tr>
+    <tr><td>O6 Hourly forecast</td><td>Held-out error below same-hour-last-week baseline</td><td>MAE 1.72 spaces of 50 (Lot A 1.90, Lot B 1.53) vs 2.05 baseline, 14 held-out days</td><td><span class="part">Met on synthetic data only</span></td><td><code>python/forecast/EVALUATION.md</code>; test_forecast.py (9)</td></tr>
+  </tbody>
+</table>
+
+<h3>13.2 Functional and non-functional requirements</h3>
+<table class="xs">
+  <thead><tr><th style="width:9%">ID</th><th style="width:27%">Requirement</th><th style="width:36%">Evidence</th><th style="width:15%">Result</th><th>Decision</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>Staff sign in; wrong details or inactive refused</td><td>test_bad_token_is_401, test_missing_token_is_401; UAT [12]</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-02</td><td>Each role sees only its screens; device key</td><td>test_wrong_role_is_403, TC-SEC-03/04, test_wrong_key_is_401</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-03</td><td>Password reset by email</td><td>"Forgot password?" link added 22 Dec (the form, error and sent message checked in the browser with the email call intercepted); new-password screen built. No real email sent yet (UAT-07)</td><td>–</td><td><span class="nyt">Not yet tested</span></td></tr>
+    <tr><td>FR-04</td><td>Admin manages staff; not own access</td><td>test_admin_adds_staff_and_changes_role_and_access, test_admin_cannot_change_own_access, API-21/22/23</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-05–07</td><td>Vehicles, permits, suspend/cancel</td><td>test_admin_adds_vehicle_and_permit, test_duplicate_vehicle_is_409, test_cancelled_permit_stays_cancelled</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-08/09</td><td>Visitor pass; extend only later</td><td>test_create_pass_is_201_and_saved, test_extend_pass_only_to_a_later_end</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-10</td><td>Photo → decision with reason</td><td>test_reads_synthetic_photos, TC-E2E-03/04, HW-09–13; TC-E2E-02 failed (DEF-03)</td><td>pass, except DEF-03</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-11</td><td>Decision rules in order</td><td>test_rules.py (34); real plates checked without saving (18 Dec)</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-12/13</td><td>Review queue; correct, note, decide once</td><td>test_review_queue_is_oldest_first, test_security_decides_review_once, TC-E2E-05–07, HW-10</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-14</td><td>Save decisions; filters; parked lot</td><td>TC-E2E-08; test_parked_lot_saved_only_for_allowed_cars; HW-17 not run</td><td>pass; filters not re-run</td><td><span class="part">Partly met</span></td></tr>
+    <tr><td>FR-15</td><td>Driver page, no sign-in</td><td>TC-E2E-01, UAT-01; screenshot 18 Dec</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-16</td><td>Lot counts from sensors</td><td>HW-02/03/08, test_lot_counts_update_occupancy_and_add_events, test_count_above_capacity_is_capped</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-17</td><td>Admin deletes test records and photos</td><td>TC-E2E-09</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-18</td><td>Review photos private; no allow/deny photos</td><td>TC-SEC-01/02; test_photo_is_kept_only_for_a_review, test_no_photo_is_kept_for_an_allowed_car</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>NFR-01</td><td>Gate decision &lt; 3 s</td><td>DEF-04; HW-22 pending</td><td>median 4.2 s, 77 checks (17 Dec)</td><td><span class="not">Not met</span></td></tr>
+    <tr><td>NFR-02</td><td>Review photos deleted after decision or 30 days</td><td>test_retention.py (9)</td><td>pass</td><td><span class="met">Met</span></td></tr>
+    <tr><td>FR-19</td><td>Permit rules by lot and hour</td><td>10 lot and hour tests in test_rules.py; real plates checked without saving (18 Dec); HW-19/20 on the model not run</td><td>pass (automated)</td><td><span class="part">Partly met</span></td></tr>
+    <tr><td>FR-20</td><td>Manual barrier open with reason</td><td>test_security_opens_barrier_by_hand, test_manual_open_needs_a_reason_and_the_right_role; HW-21 on the model not run</td><td>pass (automated)</td><td><span class="part">Partly met</span></td></tr>
+    <tr><td>FR-21</td><td>Violation report with photo</td><td>test_security_reports_violation_in_own_name, test_violation_rules, test_violation_photo_is_shrunk_and_saved, test_old_violation_photo_is_deleted_after_the_limit; table live since 18 Dec</td><td>pass (automated); no live report yet</td><td><span class="part">Partly met</span></td></tr>
+    <tr><td>FR-22</td><td>Hourly forecast per lot</td><td>test_forecast.py (9), test_forecast_is_public_and_within_capacity; EVALUATION.md</td><td>1.72 vs 2.05, synthetic data</td><td><span class="part">Partly met</span></td></tr>
+  </tbody>
+</table>
+
+<h3>13.3 The brief's acceptance list</h3>
+<table class="xs">
+  <thead><tr><th style="width:27%">Target</th><th style="width:30%">Observed</th><th style="width:14%">Decision</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Plate accuracy on ≥ 100 photos, daylight and low light apart</td><td>Not run; tool works on synthetic photos</td><td><span class="nyt">Not yet tested</span></td><td><code>python/tools/plate_accuracy.py</code></td></tr>
+    <tr><td>Each permit rule: an allowed and a refused case</td><td>Pairs for every rule, incl. student → Lot B (allow) vs Lot B full / 23:30 (deny)</td><td><span class="met">Met</span></td><td>test_student_is_sent_to_lot_b, test_student_refused_when_lot_b_is_full, test_student_refused_outside_hours, test_hours_end_is_exclusive</td></tr>
+    <tr><td>An expired visitor pass is refused</td><td>A pass is accepted inside its window and refused after it ends or before it starts</td><td><span class="met">Met</span></td><td>test_pass_counts_only_inside_its_window (3 cases)</td></tr>
+    <tr><td>Forecast vs same-hour-last-week</td><td>1.72 vs 2.05 MAE</td><td><span class="part">Met on synthetic data</span></td><td>EVALUATION.md</td></tr>
+    <tr><td>Counted occupancy vs manual count, 50 movements</td><td>Not done</td><td><span class="nyt">Not yet tested</span></td><td>O4</td></tr>
+  </tbody>
+</table>
+<div class="callout"><b>Summary.</b> Of the 6 objectives, 2 are met (O3, O5), 2 are met in part or on synthetic data only (O2, O6), 1 is not met (O1) and 1 is not yet tested (O4). Of the 24 requirements, 17 are met, 5 partly met (FR-14, FR-19 to FR-22), 1 not met (NFR-01) and 1 not yet tested (FR-03). The charter asked for O1 to O5 to be met, so its acceptance criteria are <b>not fully satisfied</b>; the open actions in section 15 are what remains.</div>
+
+
+
+<h2 id="h15" class="page"><span class="n">14</span>Impact and implications</h2>
+<table class="xs">
+  <thead><tr><th style="width:12%">Area</th><th style="width:36%">Implication for this system</th><th>Project-specific mitigation (and where it is shown)</th></tr></thead>
+  <tbody>
+    <tr><td><b>Ethical</b></td><td>Automated gate decisions affect people's access to campus; a wrong "deny" is a real harm; photos of cars can include bystanders.</td><td>Uncertain reads go to an officer, never auto-denied (O2, test_low_confidence_is_review_even_with_a_permit); suspended or expired permits get <i>inspect</i>, not deny; security can open the barrier by hand with a logged reason; camera aimed at the plate only; no faces in project documents or videos.</td></tr>
+    <tr><td><b>Legal</b></td><td>A plate linked to a vehicle and owner is personal data. Lebanon's Law No. 81 of 2018 on electronic transactions and personal data [15] limits processing to the declared purpose, makes the controller responsible for data security and has declaration rules for controllers. The EU GDPR [16] is a useful reference for telling people about the processing and for limiting how long data is kept.</td><td>Purpose limited to admission and security review; minimised fields (no names on gate events, no movement history); review photos deleted after decision or 30 days (NFR-02); allow/deny photos never kept; a gate sign stating the purpose and telling visitors their plate is recorded is planned (action R9). Demo data uses made-up <code>TST-</code> plates. A real deployment would need the university's data-protection review.</td></tr>
+    <tr><td><b>Privacy</b></td><td>Gate log, review photos and violation photos reveal who came, when and where they parked.</td><td>Row-level security: log and photos only for admin and security (TC-SEC-03); photos in a private bucket via 10-minute links (TC-SEC-02); review photos re-encoded to drop EXIF/GPS; the plate is never sent to the device or shown on the LCD; only the lot (not the bay) of an allowed car is recorded; forecast uses counts only; request logs carry no plate or token (test_log_has_no_token_or_plate).</td></tr>
+    <tr><td><b>Security</b></td><td>Forged device calls could open the barrier; leaked keys expose the database; staff could exceed their role.</td><td>Device routes need <code>X-Device-Key</code> compared in constant time (test_wrong_key_is_401, test_routes_off_without_a_key); the Supabase service key lives only in <code>python/.env</code>, never in Git or the browser; staff API uses each user's own token so RLS applies; manual opens and review decisions record who acted (audit trail); admins cannot remove their own access. Open: Supabase leaked-password protection off (DEF-06); device traffic on the local network is plain HTTP.</td></tr>
+    <tr><td><b>Professional</b></td><td>The ACM Code [17] and IEEE Code of Ethics [18] ask for honesty about capabilities and limits, avoiding harm, respecting privacy and crediting others' work.</td><td>Results reported as measured, including failures (NFR-01) and synthetic-only evidence (forecast); every library cited (section 17); AI assistance disclosed (Appendix F); changes from the charter documented in CR-01 and the Record of Changes [11] rather than silently made.</td></tr>
+    <tr><td><b>Societal</b></td><td>Fairness: OCR may read some plate styles worse; visitors and occasional users must not be disadvantaged.</td><td>A misread never locks anyone out (review + manual open); visitor passes admit in any lot; lot rules are explicit and shown on the Permits screen; drivers need no account or app install (web page + QR sign). Plate accuracy by condition is still to be measured (action R1).</td></tr>
+    <tr><td><b>Environmental</b></td><td>Electronics and servers use power and create e-waste; less circling could cut fuel use and emissions.</td><td>Low-power microcontrollers instead of a Raspberry Pi; reusable breadboard, sensors and tools (CR-01); cardboard board; free-tier hosted services rather than dedicated servers. Reduced circling is a <i>possible</i> benefit of the recommended lot and forecast, but it was <b>not measured</b>; no energy or emission figures are claimed.</td></tr>
+  </tbody>
+</table>
+
+
+
+<h2 id="h16" class="page"><span class="n">15</span>Limitations and future work</h2>
+<h3>15.1 Planned vs delivered</h3>
+<table class="xs">
+  <thead><tr><th style="width:23%">Planned (charter / brief)</th><th style="width:30%">Delivered</th><th>Why (Record of Changes [11], CR-01)</th></tr></thead>
+  <tbody>
+    <tr><td>4 entry/exit counters, ESP32, LED sign; USD 40–60</td><td>8 bay sensors + entry/exit beams, ESP32-S3, 16×2 LCD, 9 lights; about USD 84–89 + board cutting</td><td>One gate for both lots cannot tell the lot from an entry beam; bay sensors give the lot directly and make the demo visible. Tools and wire were not in the estimate (CR-01).</td></tr>
+    <tr><td>Raspberry Pi camera</td><td>ESP32-CAM; service takes the photo</td><td>The brief's lower-cost option; no image code on the device.</td></tr>
+    <tr><td>MQTT for counts</td><td>HTTP JSON with a device key</td><td>No broker to run; the service already validates and writes.</td></tr>
+    <tr><td>MySQL</td><td>Supabase PostgreSQL with RLS</td><td>Hosted, free tier, auth and storage included.</td></tr>
+    <tr><td>Allow / deny / review</td><td>Adds <i>inspect</i></td><td>An expired or suspended permit is not always a refusal.</td></tr>
+    <tr><td>Lots of 50 on the model</td><td>4 per lot during demos</td><td>Web app counts match the physical bays; reset to 50 after.</td></tr>
+    <tr><td>Rules by role, lot, time</td><td>Built 18 Dec (<code>permit_type_lots</code>)</td><td>Added from the brief; gate directs the driver to a lot.</td></tr>
+    <tr><td>Forecast from history and timetable</td><td>Built on synthetic history</td><td>Too little real history (brief's main risk; fallback used).</td></tr>
+    <tr><td>Violations with photo</td><td>Built; table applied 18 Dec</td><td>Added from the brief; fines stay out of scope.</td></tr>
+    <tr><td>Manual open, security screen</td><td>On Reviews (security) and Gate (admin)</td><td>Gate tab stays admin-only.</td></tr>
+  </tbody>
+</table>
+<h3>15.2 Technical shortcomings and unresolved defects</h3>
+<table class="xs">
+  <thead><tr><th style="width:10%">ID</th><th>Problem</th><th style="width:30%">Status / next action</th></tr></thead>
+  <tbody>
+    <tr><td>DEF-04</td><td>Gate decision over 3 s (median 4.2 s on the model); each database call ~0.3 s to the Tokyo region; reading the whole photo, when no plate is detected, is slower still</td><td>Partly addressed 18 Dec; re-time (HW-22); host service and database in one region</td></tr>
+    <tr><td>DEF-03</td><td>Clean synthetic photo read correctly at 60 % confidence → review</td><td>Open; real photos needed (R1)</td></tr>
+    <tr><td>DEF-05</td><td>Older use-case numbers in some early documents</td><td>Open (minor); numbering map in the appendix</td></tr>
+    <tr><td>DEF-06</td><td>Supabase leaked-password protection off</td><td>Open; turn on (needs approval)</td></tr>
+    <tr><td>HW-D4</td><td>ESP32-CAM dropped off the network twice</td><td>Open; workaround RST; separate 5 V supply planned</td></tr>
+    <tr><td>L-02/L-03</td><td>Automated tests use synthetic photos; no automated front-end tests</td><td>Accuracy set (R1); add UI tests</td></tr>
+    <tr><td>L-04/L-09</td><td>Gate service local; live site's Gate tab cannot drive the model</td><td>Deploy the service</td></tr>
+    <tr><td>L-08</td><td>Parked lot is a guess when two cars arrive within 60 s</td><td>Documented limitation</td></tr>
+    <tr><td>L-06</td><td>One tester</td><td>Ask peers to run UAT</td></tr>
+  </tbody>
+</table>
+<h3>15.3 Lessons and future improvements</h3>
+<p class="small">Testing on the physical model found four defects that the automated tests did not (HW-D1–D4); building the model earlier would have left more time for the acceptance measurements that are still open. Keeping the rules as a pure, tested module made the late lot and hour rules a small change. Future work: deploy the gate service next to the database; train the forecast on real <code>sensor_events</code>; edit lot rules in the app; automatic "wrong lot" violations from the parked lot; an exit gate; front-end tests.</p>
+
+
+<h3>Open actions</h3>
+<table class="xs">
+  <thead><tr><th style="width:7%">#</th><th>Action</th><th style="width:30%">Closes</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Take at least 100 plate photos (daylight and low light) and run the accuracy tool</td><td>O2, DEF-03</td></tr>
+    <tr><td>R2</td><td>Time 20 gate checks on the model after the speed change</td><td>O1, NFR-01, DEF-04, HW-22</td></tr>
+    <tr><td>R3</td><td>Upload the current firmware and run HW-14 to HW-21</td><td>FR-13, FR-14, FR-19, FR-20</td></tr>
+    <tr><td>R4</td><td>Compare the count with a manual count over 50 movements</td><td>O4</td></tr>
+    <tr><td>R5</td><td>File one live violation report with a photo</td><td>FR-21</td></tr>
+    <tr><td>R6</td><td>Request a password-reset email on the live site and set a new password (UAT-07)</td><td>FR-03</td></tr>
+    <tr><td>R7</td><td>Collect real counts, retrain and re-evaluate the forecast</td><td>O6, FR-22</td></tr>
+    <tr><td>R8</td><td>Turn on leaked-password protection; host the gate service near the database</td><td>DEF-06, L-04</td></tr>
+    <tr><td>R9</td><td>Post a gate sign stating the purpose and that plates are recorded</td><td>Legal, privacy</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h17"><span class="n">16</span>Conclusion</h2>
+<p>The project delivered the system the charter described: a car is recognised at the gate, a recorded rule decides, a person handles doubt, and drivers can see where to park. The rules, roles and privacy controls are supported by repeatable tests. The system is ready as a demonstration pilot, not for a real gate: the decision is still slower than its target, reading accuracy on real photos is unknown and the forecast has only seen synthetic data. The open actions above say what evidence would change that.</p>
+<p class="small">Configuration management (repository, tag, history, approved changes, unresolved issues) is in Appendix E; individual contributions, the reflection and the AI-use statement are in Appendix F.</p>
+
+<h2 id="h18" class="page"><span class="n">17</span>References</h2>
+<ol class="refs">
+  <li>CSCI490 project brief, "Project 4: Smart campus parking system," and the CSCI490 Semester Project Guide, Session 1.</li>
+  <li>S. Ramírez, FastAPI (v0.115), https://fastapi.tiangolo.com; with Pydantic, Uvicorn and HTTPX.</li>
+  <li>Supabase, documentation: Database, Row Level Security, Auth, Storage, https://supabase.com/docs; supabase-js 2.118.</li>
+  <li>Meta, React 19, https://react.dev; Vite 8, https://vitejs.dev; hosted on Vercel.</li>
+  <li>Ultralytics, YOLO (≥ 8.3), https://docs.ultralytics.com; YOLOv11 licence-plate detector by morsetechlab (Hugging Face); ONNX Runtime, https://onnxruntime.ai.</li>
+  <li>JaidedAI, EasyOCR (≥ 1.7.2), https://github.com/JaidedAI/EasyOCR.</li>
+  <li>OpenCV (opencv-python-headless ≥ 4.10), https://opencv.org; NumPy, https://numpy.org; pytest 8.4.</li>
+  <li>Espressif Systems, Arduino core for ESP32 (v4.0.0); Adafruit NeoPixel library; LiquidCrystal_I2C library; ESP32-CAM CameraWebServer example.</li>
+  <li>M. Abdelhadi, Project Charter v2.0 and Proposal (Task 1), CSCI490, 2026.</li>
+  <li>M. Abdelhadi, Requirements, Use Cases and Feasibility (Task 3), CSCI490, 2026.</li>
+  <li>M. Abdelhadi, Change Request CR-01 (14 Dec 2026) and Record of Changes (18 Dec 2026).</li>
+  <li>M. Abdelhadi, Release v1.0.0 with traceability matrix and defect log (Task 8), 13 Dec 2026.</li>
+  <li>M. Abdelhadi, Release v1.1 Addendum and <code>hardware/tests/TEST_RECORDS.md</code>, 17–18 Dec 2026.</li>
+  <li>M. Abdelhadi, Data Flow Diagrams, 18 Dec 2026; API v1.1 device-routes note (Task 7).</li>
+  <li>Republic of Lebanon, Law No. 81 of 10 October 2018 on Electronic Transactions and Personal Data.</li>
+  <li>European Union, Regulation (EU) 2016/679 (General Data Protection Regulation).</li>
+  <li>ACM, ACM Code of Ethics and Professional Conduct, 2018, https://www.acm.org/code-of-ethics.</li>
+  <li>IEEE, IEEE Code of Ethics, https://www.ieee.org/about/corporate/governance/p7-8.html.</li>
+  <li>D. C. Shoup, "Cruising for parking," Transport Policy, 13(6), 479–486, 2006. https://doi.org/10.1016/j.tranpol.2006.05.005</li>
+  <li>T. Lin, H. Rivano and F. Le Mouël, "A survey of smart parking solutions," IEEE Trans. Intelligent Transportation Systems, 18(12), 3229–3253, 2017. https://doi.org/10.1109/TITS.2017.2685143</li>
+  <li>F. Al-Turjman and A. Malekloo, "Smart parking in IoT-enabled cities: A survey," Sustainable Cities and Society, 49, 101608, 2019. https://doi.org/10.1016/j.scs.2019.101608</li>
+  <li>S. Du, M. Ibrahim, M. Shehata and W. Badawy, "Automatic license plate recognition (ALPR): A state-of-the-art review," IEEE Trans. Circuits and Systems for Video Technology, 23(2), 311–325, 2013. https://doi.org/10.1109/TCSVT.2012.2203741</li>
+  <li>R. Laroca et al., "A robust real-time automatic license plate recognition based on the YOLO detector," Int. Joint Conf. on Neural Networks (IJCNN), 2018. https://doi.org/10.1109/IJCNN.2018.8489629</li>
+  <li>European Data Protection Board, Guidelines 3/2019 on processing of personal data through video devices, version 2.0, 2020. https://www.edpb.europa.eu</li>
+  <li>T2 Systems, Permits &amp; enforcement (T2 Flex), https://www.t2systems.com/flex/ (retrieved 30 Nov 2026).</li>
+  <li>Genetec, AutoVu automatic license plate recognition, https://www.genetec.com/products/unified-security/autovu (retrieved 30 Nov 2026).</li>
+  <li>M. Abdelhadi, Storyboard, wireframes and navigation map (Task 2), CSCI490, 2026.</li>
+  <li>M. Abdelhadi, Database design and ERD (Task 5), CSCI490, 2026.</li>
+</ol>
+<p class="small"><b>Third-party licences.</b> React, Vite, FastAPI and Supabase JS: MIT. OpenCV and EasyOCR: Apache 2.0. Ultralytics YOLO and the licence-plate detector: AGPL-3.0, which suits an open academic project but would need another licence or detector in a closed commercial product.</p>
+<section id="h19" class="part-page"><p>Part II</p><h1>Installation, configuration and operating guide</h1><p class="d">How to set up, run, use, troubleshoot, back up and recover the system. No password or secret key appears in this guide.</p></section>
+<div class="guide">
+
+<h2 id="h20" class="first"><span class="n">G1</span>Prerequisites</h2>
+<table class="tight">
+  <thead><tr><th style="width:24%">Item</th><th>Version or detail</th></tr></thead>
+  <tbody>
+    <tr><td>Computer</td><td>Windows 11 laptop (development and gate service). The gate service must run on a computer on the same 2.4 GHz Wi-Fi as the model.</td></tr>
+    <tr><td>Python</td><td>3.12 in a virtual environment <code>python/.venv</code> (made with <code>uv</code>; 3.15 is too new for the vision libraries).</td></tr>
+    <tr><td>Node.js and npm</td><td>Node 20.19 or later (<code>app/package.json</code> "engines"); React 19, Vite 8, supabase-js 2.</td></tr>
+    <tr><td>Arduino</td><td>Arduino IDE 2 (or its bundled arduino-cli) with the <b>esp32 by Espressif</b> core 4.0.0; libraries Adafruit NeoPixel 1.16.0 and LiquidCrystal_I2C 1.1.2 (the lot controller also uses WiFi, HTTPClient and Wire from the core).</td></tr>
+    <tr><td>Accounts</td><td>A Supabase project (database, sign-in, storage); a Vercel account linked to the GitHub repository for the live web app.</td></tr>
+    <tr><td>Hardware</td><td>ESP32-S3-N16R8, AI-Thinker ESP32-CAM with MB programmer board, 10 IR obstacle sensors, SG90 servo, 16×2 I2C LCD with level shifter, 9 RGB lights, 5 V 3 A adapter, LD1117V33 regulator (parts list: <code>hardware/model/parts_checklist.pdf</code>).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h21"><span class="n">G2</span>Database (Supabase)</h2>
+<p class="small">Every script is plain SQL, run in the Supabase dashboard: <b>SQL Editor → New query → paste → Run</b>. Order for a new, empty project (from <code>database/README.md</code>). The order was checked by reading the scripts; it has not been run on a new project yet.</p>
+<table class="tight">
+  <thead><tr><th style="width:6%">#</th><th style="width:34%">File</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>schema.sql</code></td><td>Enum types, tables, keys, indexes and constraints (Task 5 ERD).</td></tr>
+    <tr><td>2</td><td><code>security.sql</code>, then <code>tighten_vehicle_policies.sql</code></td><td>Row-level security on every table, <code>private.has_role</code>, all policies; vehicles and permits admin-only.</td></tr>
+    <tr><td>3</td><td><code>record_gate_check.sql</code></td><td>Function the gate service uses to save a check (and open a review).</td></tr>
+    <tr><td>4</td><td><code>review_plate_correction.sql</code></td><td><code>decide_review</code>: allow or deny a review, correct the plate.</td></tr>
+    <tr><td>5</td><td><code>review_photos_and_delete.sql</code></td><td>Private <code>gate-photos</code> bucket, its policies, <code>delete_gate_events</code>.</td></tr>
+    <tr><td>6</td><td><code>driver_lot_availability.sql</code></td><td><code>lot_availability()</code> for the public driver page.</td></tr>
+    <tr><td>7</td><td><code>python/tools/seed_test_accounts.py</code></td><td>Three synthetic logins (see section G6). Set up <code>python/.env</code> first (see section G3); the sample visitor passes need a host account.</td></tr>
+    <tr><td>8</td><td><code>seed_sample_data.sql</code></td><td>Lot A and Lot B, and made-up sample data (plates start with <code>TST-</code>).</td></tr>
+    <tr><td>9</td><td><code>permit_type_lots.sql</code> (migration 11)</td><td>Permit rules by lot and hour with 5 starting rules. Applied to the live project 18 Dec 2026.</td></tr>
+    <tr><td>10</td><td><code>violations.sql</code> (migration 12)</td><td>Violation reports table and policies. Applied to the live project 18 Dec 2026.</td></tr>
+    <tr><td>11</td><td><code>model_lot_capacity.sql</code> / <code>demo_lot_capacity.sql</code></td><td>Optional: lots at 4 spaces for the model demos / back to 50.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h22"><span class="n">G3</span>Gate service (python/)</h2>
+<ol class="steps">
+  <li>Create the environment and install (from <code>python/</code>):
+<pre>uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv\Scripts\python.exe -r requirements-vision.txt</pre>
+  The plate detector file goes in <code>python/models/plate_detector.onnx</code> (download link, licence and SHA-256 in <code>requirements-vision.txt</code>). Without it the service reads the whole photo, which is slower.</li>
+  <li>Copy <code>.env.example</code> to <code>.env</code> and fill in (names only here; the file is private and ignored by Git): <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_KEY</code>, <code>SUPABASE_PUBLISHABLE_KEY</code>, <code>CORS_ORIGINS</code>, <code>CONFIDENCE_THRESHOLD</code>, <code>SPOT_CHECK_RATE</code>, <code>PLATE_READER</code>, <code>MOCK_CAMERA</code>, <code>PHOTO_RETENTION_DAYS</code>, <code>PHOTO_CLEANUP_MINUTES</code>, <code>LOG_FILE</code>, <code>DEVICE_KEY</code>, <code>CAMERA_URL</code>, <code>GATE_LOT_NAME</code>. Optional: <code>CAMPUS_TIMEZONE</code> (default Asia/Beirut, used by the lot hours).</li>
+  <li>Check and start:
+<pre>.venv\Scripts\python -m pytest
+.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000</pre>
+  Use <code>--host 0.0.0.0</code> so the model can reach it over Wi-Fi (<code>--reload --port 8000</code> is enough without the model). Pages: <code>/health</code>, <code>/docs</code>, <code>/forecast</code>. The first start downloads EasyOCR's models.</li>
+</ol>
+<div class="warn">The secret key bypasses row-level security: it stays in <code>python/.env</code> on the laptop, never in the web app, a document, a screenshot or Git.</div>
+
+<h2 id="h23"><span class="n">G4</span>Web app (app/)</h2>
+<ol class="steps">
+  <li>Copy <code>app/.env.example</code> to <code>app/.env.local</code> and set <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (public key) and <code>VITE_PERMISSION_CHECK_URL</code>.</li>
+  <li><code>npm install</code> once, then <code>npm start</code> (or <code>npm run dev</code>); it opens http://localhost:3000. <code>npm run build</code> makes <code>app/dist/</code>.</li>
+  <li>Live site: Vercel builds the <code>app</code> folder from the GitHub <code>main</code> branch on every push, with the same <code>VITE_</code> variables set in the Vercel project. The driver view opens by default; staff sign in at <code>#/signin</code>.</li>
+  <li>In the Gate tab's Camera settings set the permission check URL to <code>http://localhost:8000/check-permission</code> and the snapshot URL to the camera's <code>/capture</code> address (or <code>http://localhost:8000/mock-camera/capture</code> with <code>MOCK_CAMERA=true</code>).</li>
+</ol>
+
+<h2 id="h24" class="page"><span class="n">G5</span>Physical model</h2>
+<table class="tight">
+  <thead><tr><th style="width:22%">Part</th><th>Connection (ESP32-S3; full list in hardware/model/README.md)</th></tr></thead>
+  <tbody>
+    <tr><td>Bay sensors A1–A4, B1–B4</td><td>GPIO 4, 5, 6, 7 and 15, 16, 17, 18; powered at 3.3 V from the LD1117V33 regulator on the 5 V adapter.</td></tr>
+    <tr><td>Entry and exit beams</td><td>Entry GPIO 2, exit GPIO 1 (as wired, commit 1e62f25).</td></tr>
+    <tr><td>Servo barrier</td><td>GPIO 12, 5 V; down 90°, up 0°.</td></tr>
+    <tr><td>16×2 LCD (I2C 0x27)</td><td>SDA GPIO 8, SCL GPIO 9 through the HW-024 level shifter, 5 V.</td></tr>
+    <tr><td>9 RGB lights</td><td>Data GPIO 13 through 330 Ω; powered from the ESP32's 3V3 pin (on 5 V they show white, defect HW-D3). Order A1–A4, gate, B4–B1; colour order RGB.</td></tr>
+    <tr><td>Power</td><td>5 V 3 A adapter to the power strip; every 5 V, 3.3 V and GND wire goes to the strip, except the lights, which take 3.3 V from the ESP32's 3V3 pin.</td></tr>
+  </tbody>
+</table>
+<p><b>Lot controller.</b> Copy <code>hardware/lot_controller/wifi_secrets.example.h</code> to <code>wifi_secrets.h</code> and fill in <code>WIFI_NAME</code>, <code>WIFI_PASSWORD</code>, <code>SERVICE_URL</code> (the laptop's address on that Wi-Fi with port 8000) and <code>DEVICE_KEY</code> (same value as in <code>python/.env</code>). Board <b>ESP32S3 Dev Module</b>, USB CDC On Boot <b>Enabled</b>, Flash 16 MB, PSRAM OPI. Command-line build and upload:</p>
+<pre>arduino-cli compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi" hardware/lot_controller
+arduino-cli upload  --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi" -p COM6 hardware/lot_controller</pre>
+<p class="small">COM6 is the port on the development laptop; use the port shown under Tools → Port. The part test sketches in <code>hardware/tests/</code> (t1–t6) check each part before the full firmware.</p>
+<p><b>ESP32-CAM.</b> Upload <code>hardware/gate_camera/gate_camera.ino</code> (board "ESP32 Dev Module", PSRAM Enabled, Partition "Huge APP"; hold IO0 while plugging in, then replug without it), with its own <code>wifi_secrets.h</code>. Read the address in the Serial Monitor and put <code>http://&lt;camera-ip&gt;/capture</code> in <code>CAMERA_URL</code>. Background steps: <code>hardware/ESP32_CAM_SETUP.md</code>.</p>
+<p class="small"><b>Network:</b> the laptop, the controller and the camera must be on the same 2.4 GHz network (a phone hotspot works; a campus network with a sign-in page does not). If the laptop's address changes, update <code>SERVICE_URL</code> and upload again.</p>
+
+<h2 id="h25"><span class="n">G6</span>Test users</h2>
+<table class="tight">
+  <thead><tr><th style="width:30%">Account</th><th style="width:16%">Role</th><th>Can use</th></tr></thead>
+  <tbody>
+    <tr><td><code>test.admin</code> (@example.com)</td><td>admin</td><td>All tabs: Overview, Gate, Reviews, Activity, Visitor passes, Violations, Permits, Staff.</td></tr>
+    <tr><td><code>test.security</code> (@example.com)</td><td>security</td><td>Overview, Reviews (with manual open), Visitor passes, Violations.</td></tr>
+    <tr><td><code>test.staff</code> (@example.com)</td><td>staff</td><td>Overview, Visitor passes.</td></tr>
+  </tbody>
+</table>
+<p class="small"><code>python/tools/seed_test_accounts.py</code> creates or resets them with new random passwords, written only to <code>python/.env</code> (never printed). A forgotten password: <b>Forgot password?</b> on the sign-in page emails a reset link; the site's address must be listed in Supabase under Authentication → URL Configuration. Sample plates for demos are in <code>seed_sample_data.sql</code> (for example TST-1685 faculty, TST-1274 staff, TST-1411 student, TST-2644 expired).</p>
+
+<h2 id="h26" class="page"><span class="n">G7</span>Operating the system</h2>
+<table class="tight">
+  <thead><tr><th style="width:15%">Who</th><th>What they do</th></tr></thead>
+  <tbody>
+    <tr><td>Driver</td><td>Opens the live site (or the sign's QR code): recommended lot, free spaces per lot and a 6-hour forecast of free spaces. No account.</td></tr>
+    <tr><td>Staff</td><td>Issues a visitor pass for a plate and time window; extends it to a later end.</td></tr>
+    <tr><td>Security officer</td><td>Reviews: open review and inspect cases, oldest first, with the photo; corrects the plate and allows or denies once. <b>Open barrier by hand</b> with a reason (saved in Activity as "Manual open by &lt;name&gt;: &lt;reason&gt;"). <b>Violations</b>: plate, type, lot, note and photo; photos deleted after 30 days.</td></tr>
+    <tr><td>Administrator</td><td>Everything above, plus Gate (Capture and check), Activity filters, Permits (vehicles, permits, and the read-only lot and hour rules), Staff (roles and access), deleting test gate records.</td></tr>
+  </tbody>
+</table>
+<p><b>The model's gate.</b> A car in the entry beam turns the gate light amber; after 1.5 s the service takes the photo, reads the plate and applies the rules. The LCD never shows the plate.</p>
+<ul class="sm">
+  <li><b>allow:</b> APPROVED and, with lot rules, "Go to Lot A/B"; barrier up until the car has passed. The first bay taken within 60 s records that lot on the check.</li>
+  <li><b>deny:</b> DENIED, barrier down (no permit, revoked, outside the permit's hours, or its allowed lots full).</li>
+  <li><b>review / inspect:</b> PLEASE WAIT with a blinking light until security decides; a Gate tab photo retakes the check; deleting the review releases the gate.</li>
+  <li><b>no answer:</b> NO CONNECTION, barrier down.</li>
+</ul>
+<p><b>Lot and hour rules</b> (<code>permit_type_lots</code>, campus time): faculty Lot A and B all day; staff both lots 06:00–20:00; students Lot B 07:00–22:00. A valid permit is sent to the open allowed lot with the most free spaces; visitor passes may use any lot. Change rules in Supabase (Table Editor); the Permits screen shows them.</p>
+<p><b>Forecast:</b> <code>GET /forecast</code> (public, counts only) predicts each lot by hour from synthetic history built from the class timetable, corrected by the current count. Re-run its evaluation with <code>.venv\Scripts\python -c "from app.forecast import evaluate; print(evaluate())"</code>.</p>
+
+<h2 id="h27"><span class="n">G8</span>Troubleshooting (problems met during the project)</h2>
+<table class="tight">
+  <thead><tr><th style="width:32%">Symptom</th><th>Cause and fix</th></tr></thead>
+  <tbody>
+    <tr><td>Arduino IDE upload fails with a <code>{build.mcu}</code> esptool error</td><td>IDE board state lost: restart the IDE and reselect <b>ESP32S3 Dev Module</b>.</td></tr>
+    <tr><td>Serial Monitor shows nothing from the ESP32-S3</td><td>Set Tools → USB CDC On Boot to <b>Enabled</b> (HW-01).</td></tr>
+    <tr><td>LCD shows NO CONNECTION</td><td>(a) The ESP32-CAM dropped off the network (HW-D4): press its RST and wait for it to rejoin. (b) The laptop's address changed (e.g. Ethernet to Wi-Fi): update <code>SERVICE_URL</code> and upload again. (c) The gate service is not running with <code>--host 0.0.0.0</code>.</td></tr>
+    <tr><td>Bay lights slow to change</td><td>The controller is calling an old service address; fixed in firmware by a 1 s connect limit and 10 s back-off (HW-D2); update <code>SERVICE_URL</code>.</td></tr>
+    <tr><td>All lights white</td><td>Lights powered from the 5 V rail with 3.3 V data: power them from the ESP32's 3V3 pin (HW-D3).</td></tr>
+    <tr><td>Device routes answer 503 "device routes are off"</td><td><code>DEVICE_KEY</code> is empty in <code>python/.env</code>: set it (and the same value in <code>wifi_secrets.h</code>), restart the service. 401 means the keys differ.</td></tr>
+    <tr><td>Web app says "This part of the database is not set up yet" (PGRST205)</td><td>The table's script has not been run (e.g. <code>violations.sql</code>): run it in the SQL Editor.</td></tr>
+    <tr><td>Gate tab check: 503 "Plate reading is not installed"</td><td>Install <code>requirements-vision.txt</code> and restart; check <code>PLATE_READER</code>.</td></tr>
+    <tr><td>A staff car is refused at night</td><td>Expected: staff hours are 06:00–20:00 (students 07:00–22:00). Use a faculty plate or change the rule.</td></tr>
+    <tr><td>"The server … could not be reached" in the web app</td><td>Start the gate service; check <code>VITE_PERMISSION_CHECK_URL</code> and <code>CORS_ORIGINS</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h28"><span class="n">G9</span>Backup and recovery</h2>
+<ul class="sm">
+  <li><b>Data backup:</b> <code>.venv\Scripts\python tools\backup_data.py</code> exports all 10 tables to <code>python/backups/&lt;date-time&gt;/</code> (ignored by Git) with row counts and checksums; <code>--check</code> checks that every file reads back with the same row count. Last run 22 Dec 2026: every table complete. Logins and photos are not included.</li>
+  <li><b>Restore</b> (planned steps, not rehearsed): 1) create a new Supabase project; 2) run the SQL files in the order of section G2, without the sample data; 3) recreate the accounts; 4) import the JSON files, lots and profiles first; 5) put the new address and keys in <code>app/.env.local</code>, <code>python/.env</code> and Vercel, then redeploy.</li>
+  <li><b>Lot sizes:</b> <code>model_lot_capacity.sql</code> sets 4 spaces for the model demos; <code>demo_lot_capacity.sql</code> sets 50 again.</li>
+  <li><b>Web app rollback:</b> Vercel → Deployments → promote the previous deployment.</li>
+  <li><b>Gate service rollback:</b> <code>git checkout v1.0.0</code> and restart the service. That tag is older than the device routes, forecast and violations, so the model stops working with it; to keep them, go back to commit <code>1025329</code> (18 Dec) instead.</li>
+  <li><b>Database:</b> run the opposite migration or restore the last backup; the full deployment and recovery plan is section 07 of <code>submissions/task8/release_v1.0.0.pdf</code>.</li>
+  <li><b>Firmware:</b> re-upload from the repository version; secrets are re-entered from the example files.</li>
+</ul>
+
+
+
+</div>
+<section id="h29" class="part-page"><p>Part III</p><h1>Appendices</h1><p class="d">A Requirements traceability matrix · B Data dictionary · C Test summary · D Release notes · E Configuration management · F Contributions, reflection and AI use</p></section>
+<div class="appx">
+
+<h2 id="h30" class="first"><span class="n">A</span>Requirements traceability matrix</h2>
+<p class="small">Requirement and use-case IDs are Task 3's (UC-01 Sign in … UC-12 Manage staff accounts). Test IDs: <code>test_…</code> automated (python/tests), API-nn live API checks, TC-… end-to-end and security checks, UAT-nn acceptance tests (all in the Task 8 release PDF), HW-nn model tests (<code>hardware/tests/TEST_RECORDS.md</code>). FR-19 to FR-22, UC-13 (Open barrier by hand) and UC-14 (Report violation) were added after Task 3 from the project brief (Record of Changes rows 15–18).</p>
+<table class="tight">
+  <thead><tr><th style="width:8%">Req.</th><th style="width:17%">Requirement (short)</th><th style="width:8%">Use case</th><th style="width:7%">Screen</th><th style="width:18%">API route / function</th><th>Tests</th><th style="width:14%">Result</th></tr></thead>
+  <tbody>
+    <tr><td style="white-space:nowrap">FR-01</td><td>Staff sign in; wrong details or inactive profile refused</td><td style="white-space:nowrap">UC-01</td><td>S1</td><td>Supabase Auth; GET /api/me</td><td>test_missing_token_is_401, test_bad_token_is_401, test_wrong_role_is_403, API-07/08, TC-RBAC-03, UAT-02/03</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-02</td><td>Each role sees only its screens</td><td style="white-space:nowrap">UC-01,<br>UC-03</td><td>S2</td><td>role check on every /api route; RLS policies</td><td>test_wrong_role_is_403 (7), test_non_admin_is_403, API-11/16/19/21, TC-RBAC-01/02, TC-SEC-03/04/05, UAT-02/04</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-03</td><td>Password reset by email</td><td style="white-space:nowrap">UC-01</td><td>S1</td><td>Supabase Auth: resetPasswordForEmail, updateUser</td><td>Link and form checked in the browser 22 Dec; UAT-07 (real email) not run</td><td class="open">Not yet tested</td></tr>
+    <tr><td style="white-space:nowrap">FR-04</td><td>Admin manages staff; never turns off own access</td><td style="white-space:nowrap">UC-12</td><td>S11</td><td>GET, POST /api/staff; PATCH /api/staff/{id}</td><td>test_admin_adds_staff_and_changes_role_and_access, test_admin_cannot_change_own_access, API-21/22/23, UAT-06</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-05</td><td>Register vehicle; plate normalised; no duplicates</td><td style="white-space:nowrap">UC-04</td><td>S10</td><td>POST /api/vehicles</td><td>test_admin_adds_vehicle_and_permit, test_duplicate_vehicle_is_409, API-12/13, TC-E2E-02b</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-06</td><td>Permit type; end ≥ start</td><td style="white-space:nowrap">UC-05</td><td>S10</td><td>POST /api/vehicles/{id}/permits</td><td>test_permit_with_unknown_type_is_400, test_permit_ending_before_it_starts_is_400, API-14/15</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-07</td><td>Suspend, reactivate, cancel</td><td style="white-space:nowrap">UC-05</td><td>S10</td><td>PATCH /api/permits/{id}</td><td>test_cancelled_permit_stays_cancelled, API-16/17/18, UAT-06</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-08</td><td>Visitor pass; end &gt; start; host recorded</td><td style="white-space:nowrap">UC-06</td><td>S9</td><td>POST /api/passes</td><td>test_create_pass_is_201_and_saved, test_bad_pass_is_400 (5), test_second_current_pass_is_409, API-03 to 07/09, UAT-03</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-09</td><td>Extend only to a later end</td><td style="white-space:nowrap">UC-07</td><td>S9</td><td>PATCH /api/passes/{id}</td><td>test_extend_pass_only_to_a_later_end, API-10</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-10</td><td>Photo in → allow/deny/review/inspect with reason</td><td style="white-space:nowrap">UC-08</td><td>S4, S5</td><td>POST /check-permission; POST /device/gate/entry</td><td>test_reads_synthetic_photos, TC-E2E-03/04; TC-E2E-02 failed (DEF-03); UAT-09 not run at v1.0.0, covered later by HW-13; model: HW-09, HW-10, HW-11, HW-12, HW-13</td><td class="pass">Pass, except DEF-03 (open)</td></tr>
+    <tr><td style="white-space:nowrap">FR-11</td><td>Decision rules in order</td><td style="white-space:nowrap">UC-08</td><td>S5</td><td>decide() in rules.py</td><td>test_rules.py (34 tests, 24 at v1.0.0), test_pass_counts_only_inside_its_window (3), TC-E2E-02b/03/04</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-12</td><td>Open cases oldest first with photo</td><td style="white-space:nowrap">UC-09</td><td>S6</td><td>GET /api/reviews</td><td>test_review_queue_is_oldest_first, TC-E2E-05, UAT-05</td><td class="pass">Pass (DEF-02 fixed)</td></tr>
+    <tr><td style="white-space:nowrap">FR-13</td><td>Correct plate, note ≤ 2,000, decide once</td><td style="white-space:nowrap">UC-09</td><td>S7</td><td>POST /api/reviews/{id}/decision</td><td>test_security_decides_review_once, test_review_note_up_to_2000_characters, TC-E2E-06/07, UAT-05; model gate waits: HW-14, HW-16</td><td class="pass">Pass (DEF-01 fixed); HW-14/16 not yet run</td></tr>
+    <tr><td style="white-space:nowrap">FR-14</td><td>Save every decision; filter by decision and period</td><td style="white-space:nowrap">UC-08,<br>UC-10</td><td>S8</td><td>record_gate_check(); POST /device/gate/{id}/parked</td><td>TC-E2E-08, TC-SEC-03, UAT-08; HW-17 (lot recorded)</td><td class="open">Saving pass; filters and HW-17 not re-run</td></tr>
+    <tr><td style="white-space:nowrap">FR-15</td><td>Driver: free spaces and recommended lot</td><td style="white-space:nowrap">UC-02,<br>UC-03</td><td>S2, S3</td><td>lot_availability()</td><td>TC-E2E-01, UAT-01; HW-18 (live update)</td><td class="pass">Pass; HW-18 not yet run</td></tr>
+    <tr><td style="white-space:nowrap">FR-16</td><td>Lot counts from sensors</td><td style="white-space:nowrap">UC-02,<br>UC-03</td><td>S2, S3</td><td>POST /device/lots</td><td>Built on the model (CR-01): HW-02, HW-03, HW-07, HW-08; test_lot_counts_update_occupancy_and_add_events</td><td class="pass">Pass (was Not built at v1.0.0)</td></tr>
+    <tr><td style="white-space:nowrap">FR-17</td><td>Admin deletes test records and photos</td><td style="white-space:nowrap">UC-11</td><td>S6, S7</td><td>delete_gate_events()</td><td>TC-E2E-09</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">FR-18</td><td>Review photos private</td><td style="white-space:nowrap">UC-08,<br>UC-09</td><td>S7</td><td>keep_review_photo(); private bucket</td><td>TC-SEC-01, TC-SEC-02, test_photo_is_kept_only_for_a_review (2), test_no_photo_is_kept_for_an_allowed_car</td><td class="pass">Pass</td></tr>
+    <tr><td style="white-space:nowrap">NFR-01</td><td>Gate decision under 3 s</td><td style="white-space:nowrap">UC-08</td><td>S5</td><td>POST /device/gate/entry</td><td>TC-E2E timings 4.1–4.4 s; model: median 4.2 s over 77 logged checks (17 Dec); database time cut 18 Dec; HW-22</td><td class="fail">Fail (DEF-04); re-time HW-22 not yet run</td></tr>
+    <tr><td style="white-space:nowrap">NFR-02</td><td>Review photos deleted after decision or 30 days</td><td style="white-space:nowrap">UC-08,<br>UC-09,<br>UC-11</td><td>–</td><td>retention.sweep()</td><td>test_retention.py (9)</td><td class="pass">Pass (unit level)</td></tr>
+    <tr><td style="white-space:nowrap"><b>FR-19</b><br>(RoC-15)</td><td>Permit rules by lot and hour (permit_type_lots)</td><td style="white-space:nowrap">UC-05,<br>UC-08</td><td>S10, LCD</td><td>choose_lot() in rules.py; permit_type_lots</td><td>test_rules.py lot tests (10), rules read back from the live table (5 rows); HW-19, HW-20</td><td class="open">Automated pass; HW-19/20 not yet run</td></tr>
+    <tr><td style="white-space:nowrap"><b>FR-20</b><br>(RoC-16)</td><td>Manual barrier open with reason</td><td style="white-space:nowrap">UC-13</td><td>S4, S6</td><td>POST /api/gate/manual-open</td><td>test_rest_api.py manual-open tests; HW-21</td><td class="open">Automated pass; HW-21 not yet run</td></tr>
+    <tr><td style="white-space:nowrap"><b>FR-21</b><br>(RoC-17)</td><td>Violation reports with photo</td><td style="white-space:nowrap">UC-14</td><td>S12</td><td>POST /api/violations; …/{id}/photo</td><td>test_rest_api.py violation tests; live table answers (18 Dec)</td><td class="open">Automated pass; no live report filed yet</td></tr>
+    <tr><td style="white-space:nowrap"><b>FR-22</b><br>(RoC-18)</td><td>Occupancy forecast</td><td style="white-space:nowrap">UC-02,<br>UC-03</td><td>S2, S3</td><td>GET /forecast</td><td>test_forecast.py (9); MAE 1.72 vs baseline 2.05 on synthetic history (python/forecast/EVALUATION.md)</td><td class="open">Pass on synthetic data only</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Use-case numbering map.</b> The first Deliverables file and the hardware test records use older numbers: its UC-04 Process gate entry and UC-05 Capture plate image = Task 3 UC-08; UC-06 Review uncertain read = UC-09; UC-07 Update lot occupancy = UC-02/03 (FR-16); UC-08 Issue visitor pass = UC-06/07; UC-09 Manage permits = UC-04/05; UC-10 Manage staff = UC-12; UC-11 Configure gate camera = Gate tab (UC-08); UC-12 Monitor gate activity = UC-10. This is DEF-05.</p>
+
+<h2 id="h31" class="page"><span class="n">B</span>Data dictionary</h2>
+<p class="small">Supabase Postgres, schema <code>public</code>. Every table has row-level security; roles come from <code>profiles.role</code> through <code>private.has_role</code>. Source: <code>database/schema.sql</code>, <code>hardening_constraints.sql</code>, <code>task5_feedback.sql</code>, <code>permit_type_lots.sql</code>, <code>violations.sql</code>.</p>
+<h3>Enum types</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:22%"><code>staff_role</code></td><td>admin, staff, security</td><td style="width:22%"><code>permit_status</code></td><td>active, suspended, revoked</td></tr>
+    <tr><td><code>gate_decision</code></td><td>allow, deny, review, inspect</td><td><code>review_outcome</code></td><td>allow, deny</td></tr>
+    <tr><td><code>sensor_direction</code></td><td>entry, exit</td><td><code>permit_type</code></td><td>student, faculty, staff</td></tr>
+    <tr><td><code>violation_type</code></td><td colspan="3">no_permit, wrong_lot, outside_hours, blocking, other</td></tr>
+  </tbody>
+</table>
+<h3>Tables</h3>
+<table class="tight">
+  <thead><tr><th style="width:15%">Table</th><th>Columns (type; key or rule)</th><th style="width:20%">Who may use it</th></tr></thead>
+  <tbody>
+    <tr><td><code>profiles</code></td><td>user_id uuid PK → auth.users; display_name text ≤ 120; role staff_role; is_active boolean (true)</td><td>Read own / admin; admin manages</td></tr>
+    <tr><td><code>vehicles</code></td><td>id uuid PK; plate_number text <b>unique</b>; owner_id → profiles; created_at</td><td>Admin only</td></tr>
+    <tr><td><code>vehicle_permits</code></td><td>id PK; vehicle_id → vehicles; permit_type; status permit_status (active); valid_from, valid_until date, until ≥ from</td><td>Admin only</td></tr>
+    <tr><td><code>visitor_passes</code></td><td>id PK; plate_number; valid_from, valid_until timestamptz, until &gt; from; host_id → profiles</td><td>All staff roles; host recorded</td></tr>
+    <tr><td><code>parking_lots</code></td><td>id PK; name <b>unique</b>; capacity ≥ 0; occupied_count 0..capacity; is_active</td><td>Staff read; drivers through <code>lot_availability()</code></td></tr>
+    <tr><td><code>sensor_events</code></td><td>id PK; lot_id → parking_lots; event_type sensor_direction; created_at</td><td>Written by the gate service</td></tr>
+    <tr><td><code>gate_events</code></td><td>id PK; plate_number; lot_id; decision gate_decision; confidence 0..1; decision_reason; occurred_at; vehicle_id, permit_id, visitor_pass_id (set null on delete); photo_path</td><td>Admin and security read; admin deletes</td></tr>
+    <tr><td><code>security_reviews</code></td><td>id PK; gate_event_id → gate_events <b>unique</b>; reviewer_id; final_decision review_outcome; notes ≤ 2,000; reviewed_at</td><td>Admin and security</td></tr>
+    <tr><td><code>permit_type_lots</code></td><td>PK (permit_type, lot_id → parking_lots, cascade); allowed_from time (00:00); allowed_to time (24:00); from &lt; to. 5 rows: faculty A+B 00–24, staff A+B 06–20, student B 07–22</td><td>Admin, staff, security read; admin writes</td></tr>
+    <tr><td><code>violations</code></td><td>id PK; plate_number 2–32; vehicle_id, lot_id (set null); violation_type; note ≤ 500; photo_path; reported_by → profiles (= signed-in user); occurred_at</td><td>Admin and security read and add; admin deletes</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Functions:</b> <code>record_gate_check</code> (save a check, open a review), <code>decide_review</code> (decide once, correct plate), <code>delete_gate_events</code> (admin), <code>lot_availability()</code> (public counts). <b>Storage:</b> private bucket <code>gate-photos</code> (review photos; violation photos under <code>violations/</code>), signed links only. <b>Files outside the database:</b> <code>python/forecast/timetable.csv</code> and <code>history.csv</code> (synthetic forecast data).</p>
+
+<h2 id="h32" class="page"><span class="n">C</span>Test summary</h2>
+<h3>Automated tests (run 22 Dec 2026: 125 passed, 0 failed)</h3>
+<table class="tight">
+  <thead><tr><th style="width:28%">File</th><th style="width:9%">Tests</th><th>Covers</th></tr></thead>
+  <tbody>
+    <tr><td><code>test_rules.py</code></td><td>34</td><td>Decision order, plates, permits, passes, spot checks, lot and hour rules</td></tr>
+    <tr><td><code>test_rest_api.py</code></td><td>40</td><td>/api routes: roles, passes, vehicles, permits, reviews, staff, manual open, violations, forecast</td></tr>
+    <tr><td><code>test_device.py</code></td><td>15</td><td>Model routes: device key, which photos are kept, lot counts, gate entry, review wait, parked, retake</td></tr>
+    <tr><td><code>test_api.py</code></td><td>10</td><td>/check-plate and /check-permission, sign-in, CORS</td></tr>
+    <tr><td><code>test_forecast.py</code></td><td>9</td><td>Timetable, capacity limits, hourly steps, beats the baseline</td></tr>
+    <tr><td><code>test_retention.py</code></td><td>9</td><td>Review and violation photo deletion</td></tr>
+    <tr><td><code>test_plate_reader.py</code></td><td>5</td><td>Plate reading on synthetic photos, bad input</td></tr>
+    <tr><td><code>test_visitor_pass_window.py</code></td><td>3</td><td>Visitor pass accepted only inside its time window</td></tr>
+    <tr><td colspan="2"><b>Total 125</b></td><td>No automated front-end tests (known gap).</td></tr>
+  </tbody>
+</table>
+<h3>Task 8 release testing (13 Dec 2026, v1.0.0)</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:40%">Automated tests at the time</td><td>79 / 79 passed</td></tr>
+    <tr><td>Live API checks (<code>tools/api_demo.py</code>)</td><td>23 / 23 passed</td></tr>
+    <tr><td>End-to-end and security checks (<code>tools/e2e_check.py</code>)</td><td>20 / 21 passed (the remaining failure is DEF-03; every check was also slower than NFR-01, DEF-04)</td></tr>
+    <tr><td>Acceptance tests by hand</td><td>UAT-01 to UAT-06 passed; UAT-07 (reset email), UAT-08 (Activity filters) and UAT-09 (Gate tab with the ESP32-CAM) not run. UAT-09 was later covered on the model by HW-13</td></tr>
+  </tbody>
+</table>
+<h3>Physical model tests (hardware/tests/TEST_RECORDS.md)</h3>
+<table class="tight">
+  <thead><tr><th style="width:22%">Tests</th><th style="width:16%">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>HW-01 to HW-07 (parts)</td><td class="pass">7 pass</td><td>HW-04 after the lights moved to the 3V3 pin</td></tr>
+    <tr><td>HW-08 to HW-13 (system)</td><td class="pass">6 pass</td><td>Bay sensor, allowed, expired, bad read, camera off, Gate tab (after fix)</td></tr>
+    <tr><td>HW-14 to HW-22</td><td class="open">9 not yet run</td><td>Fixes and features of 17–18 Dec: review delete, address change, retake, parked lot, live update, lot rules (2), manual open, gate time</td></tr>
+    <tr><td>Model defects</td><td>HW-D1–D3 fixed; HW-D4 open</td><td>HW-D4: the ESP32-CAM dropped off the network twice</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Not tested:</b> password-reset email (FR-03), plate accuracy on 100+ real photos (tools ready: <code>tools/capture_accuracy_photos.py</code>, <code>tools/plate_accuracy.py</code>), forecast on real history, restore into a fresh project.</p>
+
+<h2 id="h33"><span class="n">D</span>Release notes</h2>
+<p class="small"><b>v1.0.0 (13 Dec 2026, tagged).</b> Integrated web app, gate service and database; driver view, gate check from a photo, review, activity, visitor passes, permits, staff. Fixed DEF-01 and DEF-02. Known issues DEF-03 to DEF-06. Full notes: <code>RELEASE_NOTES.md</code>.</p>
+<p class="small keep"><b>Changes since v1.0.0 (42 commits, 13–18 Dec 2026, up to commit 1025329, and the work of 22 Dec; not tagged yet).</b></p>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:20%">Physical model</td><td>ESP32-S3 pin plan and parts; laser-cut board; part test sketches t0–t6; lot controller firmware (bay lights, LCD free spaces, APPROVED/DENIED/PLEASE WAIT, barrier on allow only, 1 s connect limit); ESP32-CAM gate camera sketch; LCD shows the lot to use.</td></tr>
+    <tr><td>Gate service</td><td>Device routes (<code>/device/lots</code>, <code>/device/gate/…</code>); review wait and retake; lot recorded when the car parks; lot and hour rules; manual open; violation routes; public <code>/forecast</code>; plates and lot fetched while the photo is taken (DEF-04 work); 9 more tests and a backup of all 10 tables (22 Dec).</td></tr>
+    <tr><td>Web app</td><td>Live refresh of reviews and lot counts; Gate tab drives the model; lot rules on Permits; Open barrier card; Violations tab; forecast panels on Driver and Overview; "Forgot password?" on the sign-in page (22 Dec).</td></tr>
+    <tr><td>Database</td><td>Lots at 4 spaces for the model (approved 17 Dec); <code>permit_type_lots</code> applied 18 Dec; <code>violations.sql</code> applied 18 Dec.</td></tr>
+    <tr><td>Documents</td><td>CR-01, release v1.1 addendum, Record of Changes (18 rows), Task 7 device routes note, DFD, hardware test records.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h34"><span class="n">E</span>Configuration management</h2>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:28%">Repository</td><td>github.com/majedahadi2004-cmyk/smart-campus-parking (Git, one branch <code>main</code>)</td></tr>
+    <tr><td>Release tag</td><td><code>v1.0.0</code>, 13 Dec 2026 (Task 8). The next tag is planned after the model tests.</td></tr>
+    <tr><td>History</td><td>72 commits from 30 Nov to 18 Dec 2026; 30 up to v1.0.0, 42 after, up to commit 1025329; the work of 22 Dec is in the commits after it. Commits per day: 30 Nov 7, 1 Dec 1, 8 Dec 15, 13 Dec 12, 14 Dec 5, 15 Dec 2, 16 Dec 1, 17 Dec 17, 18 Dec 12.</td></tr>
+    <tr><td>Commits since v1.0.0 by folder</td><td>hardware 29, python 11, submissions 7, app 5, database 3 (a commit may touch several folders)</td></tr>
+    <tr><td>Pushed</td><td>Those 72 commits are on GitHub; the live site has the 18 Dec features (checked 22 Dec).</td></tr>
+    <tr><td>Deployment</td><td>Vercel builds <code>app/</code> from <code>main</code> on every push; the gate service runs on the laptop; firmware is uploaded by USB.</td></tr>
+    <tr><td>Kept out of Git</td><td><code>.env</code> files (except <code>.env.example</code>), both <code>wifi_secrets.h</code>, <code>python/backups/</code>, <code>python/logs/</code>, <code>python/accuracy/photos/</code>, <code>node_modules/</code>, <code>.venv/</code>, <code>dist/</code></td></tr>
+    <tr><td>Database changes</td><td>Plain SQL scripts in <code>database/</code>, numbered in <code>database/README.md</code>; applied by hand in the SQL Editor only after the sponsor's or student's approval.</td></tr>
+  </tbody>
+</table>
+<h3>Recorded changes</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:22%">CR-01 (14 Dec)</td><td>Hardware model: sensors, parts, budget. Submitted to the sponsor; the decision and signature boxes in the file are still blank</td></tr>
+    <tr><td>17 Dec</td><td>Approved by the student: lots set to 4 spaces each for the model demos (to be set back to 50 after)</td></tr>
+    <tr><td>18 Dec</td><td>Approved by the student: permit rules by lot and hour (<code>permit_type_lots</code>) and violation reports (<code>violations</code>)</td></tr>
+    <tr><td>Record of Changes</td><td>18 rows with reason and impact, including HTTP instead of MQTT (row 5): <code>submissions/change_requests/record_of_changes.pdf</code></td></tr>
+  </tbody>
+</table>
+<h3>Unresolved issues</h3>
+<table class="tight">
+  <tbody>
+    <tr><td style="width:14%">DEF-03</td><td>Clean synthetic photo reads at 60% and goes to review (minor; safe failure)</td></tr>
+    <tr><td>DEF-04</td><td>Gate check over 3 s (major, NFR-01); 18 Dec change not yet timed over 20 checks</td></tr>
+    <tr><td>DEF-05</td><td>Older use-case numbers in some documents (map in appendix A)</td></tr>
+    <tr><td>DEF-06</td><td>Supabase leaked-password protection off</td></tr>
+    <tr><td>HW-D4</td><td>ESP32-CAM can drop off the network; press RST</td></tr>
+    <tr><td>Pending</td><td>No live violation report filed yet; FR-03 email not tested; fresh database setup and restore not rehearsed; no real-photo accuracy result; HW-14 to HW-22 not run</td></tr>
+  </tbody>
+</table>
+
+<h2 id="h35" class="page"><span class="n">F</span>Contributions and reflection</h2>
+<p class="small">The project has one member, so every contribution is the student's. Evidence is the Git history (author on every commit) and the task deliverables.</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Area</th><th>Work</th><th style="width:28%">Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Planning and analysis</td><td>Proposal, charter, stakeholders, requirements, use cases, feasibility</td><td>Tasks 1–3 PDFs</td></tr>
+    <tr><td>Design</td><td>ERD, screens and storyboard, architecture, API, DFD</td><td>Task 2, 5, 6 and 7 PDFs, <code>submissions/dfd/</code></td></tr>
+    <tr><td>Database</td><td>Schema, security policies, functions, migrations</td><td><code>database/</code> (9 commits)</td></tr>
+    <tr><td>Gate service</td><td>FastAPI service, rules, plate reading, device routes, forecast</td><td><code>python/</code> (15 commits)</td></tr>
+    <tr><td>Web app</td><td>React screens for every role</td><td><code>app/</code> (9 commits)</td></tr>
+    <tr><td>Physical model</td><td>Parts, wiring, board, firmware, tests on the model</td><td><code>hardware/</code> (34 commits), HW-01 to HW-13</td></tr>
+    <tr><td>Testing and release</td><td>Test plan, results, defects, release v1.0.0</td><td>Task 8 PDF, tag v1.0.0</td></tr>
+  </tbody>
+</table>
+<p class="small">Commit counts are over the whole history; a commit may touch several folders.</p>
+
+<h3>Individual reflection (to be written by the student)</h3>
+<div class="template">
+  <b>1. What went well</b><p>…</p>
+  <b>2. What was hard and how it was solved</b><p>…</p>
+  <b>3. What I would do differently</b><p>…</p>
+  <b>4. Skills learned (technical and professional)</b><p>…</p>
+  <b>5. How the sponsor's feedback changed the project</b><p>…</p>
+</div>
+
+<div class="callout"><strong>AI use.</strong> The project idea, the features, the screens, the permit and review rules, and the fixes and extensions made along the way are the student's. Claude (Anthropic) was used as a coding and writing assistant: it turned the student's instructions into code, ran the screens in a browser to take the screenshots, and laid out the documents. The student directed and reviewed every change, tested the app and is responsible for the content.</div>
+
+</div>
+
+</body></html>

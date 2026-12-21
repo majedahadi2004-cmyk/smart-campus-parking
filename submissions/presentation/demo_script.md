@@ -28,7 +28,7 @@ Lots are set to 4 spaces each for the model, and both read 0 taken on 18 Dec.
       - Tab 1: admin or security account (Gate, Reviews, Activity, Violations).
       - Tab 2: staff account, to act as the visitor's host (Visitor passes).
       - Phone or a narrow window: the Driver page, no sign-in.
-- [ ] **Violations step only:** `database/violations.sql` must already be applied in Supabase. It is not applied yet and needs your approval. If it is not applied, skip step B4 and say the table is waiting for approval.
+- [ ] **Violations step only:** `database/violations.sql` was applied on 18 Dec. File one test report before the demo to check it, then delete it.
 - [ ] Plate cards printed: TST-1685, TST-1411, TST-2644 and one visitor plate. Plus a blank or bent card for the "unreadable" case.
 - [ ] Bay cars: 4 toy cars ready to fill Lot B.
 - [ ] Browser zoom set so the audience can read it. Close other tabs. Hide the bookmarks bar and the email address (see section 5).
@@ -87,7 +87,7 @@ Lots are set to 4 spaces each for the model, and both read 0 taken on 18 Dec.
 3. **Or manual open:** on Gate or Reviews, use Manual open and type a reason, for example "Visitor card damaged, checked by hand". The barrier lifts.
 4. Activity shows "Manual open by <officer name>: <reason>". That is the audit trail.
 
-**B4. Violation report.** Only if `violations.sql` has been applied.
+**B4. Violation report.**
 1. Open Violations and enter the plate, type *wrong_lot*, the lot and a note. Attach a photo of the toy car, with no people in it.
 2. The list shows the report with the officer's name.
 3. Say: the database only accepts a report filed in your own name, and the photo is deleted after 30 days.

@@ -1,0 +1,259 @@
+<section class="cover-page">
+  <p class="cover-kicker">CSCI490 · Week 15 · Final report · CLO 4, CLO 5</p>
+  <h1 class="cover-title">Smart Campus<br><span>Parking System</span></h1>
+  <p class="cover-sub">Final technical report, with the installation and operating guide (Part II) and appendices (Part III).</p>
+  <div class="plate"><div class="flag"></div><div class="num">FINAL</div></div>
+  <p class="plate-cap">Live: smart-campus-parking-topaz.vercel.app · Repository: github.com/majedahadi2004-cmyk/smart-campus-parking (tag v1.0.0; later work on main)</p>
+  <div class="cover-points">
+    <div><b>24</b>requirements traced to tests</div>
+    <div><b>17</b>requirements met</div>
+    <div><b>125</b>automated tests passing (22 Dec)</div>
+    <div><b>13 / 22</b>model tests run, all passed</div>
+  </div>
+  <div class="cover-meta">
+    <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
+    <div><small>Prepared by</small>Majed Abdelhadi · 12234947 (sole member)</div>
+    <div><small>Course</small>CSCI490 Information System Development</div>
+    <div><small>Date</small>22 December 2026</div>
+  </div>
+</section>
+
+<h2 class="first">Abstract</h2>
+<p>By informal observation it takes about ten minutes to find a parking space on campus at peak hours [9]; permits are checked by eye and no gate record is kept. This project built a low-cost information system that reads a plate at the gate, applies permit, visitor, lot and hour rules, records every decision with its reason, sends unclear cases to a security officer, and shows drivers the free spaces, a recommended lot and an hourly forecast. It consists of a React web app, a Python (FastAPI) gate service with YOLO and EasyOCR plate reading, a Supabase PostgreSQL database with row-level security, and a physical model with an ESP32-S3 lot controller and an ESP32-CAM.</p>
+<p>Of 24 traced requirements, 17 are met, 5 are partly met, 1 is not met and 1 is not yet tested. All 125 automated tests pass, and all 13 model tests run so far passed. The main shortfall is speed: a gate check on the model takes 4.2 s (median of 77 logged checks) against the 3 s target, and an improvement made on 18 December still has to be timed over 20 checks. Plate accuracy on at least 100 photos and the 50-movement count check have not been measured. The forecast beats its baseline (mean error 1.72 against 2.05 spaces on 50-space lots), but only on synthetic history.</p>
+<h3>Contents</h3>
+<div class="toc">%%TOC%%</div>
+<p class="abbr"><b>Identifiers and abbreviations.</b> FR / NFR: functional / non-functional requirement. UC: use case. S: screen. O: charter objective. DEF, HW-D: defect in the software, on the model. L: known limitation in the v1.0.0 release document [12]. R: open action (section 15). CR: change request. RoC: row in the Record of Changes. UAT: user acceptance test. MAE: mean absolute error. OCR: optical character recognition. RLS: row-level security. RTM: requirements traceability matrix.</p>
+
+<h2 class="page"><span class="n">1</span>Problem and stakeholders</h2>
+<p>Drivers go from lot to lot without knowing where spaces are left. Security officers check stickers by eye, so an expired or cancelled permit can pass, and visitors are written in a paper notebook. The evidence comes from direct observation of the main campus lot and gate on two to three weekday mornings (08:00–10:00, more than 100 vehicles, no plates or names recorded) [10], and agrees with published search times of 3.5 to 14 minutes across 16 studies [19].</p>
+<table class="tight">
+  <thead><tr><th style="width:24%">Stakeholder</th><th style="width:36%">Need</th><th>What the system gives</th></tr></thead>
+  <tbody>
+    <tr><td>Drivers</td><td>Find a space quickly</td><td>Public page: free spaces, recommended lot, forecast; no account</td></tr>
+    <tr><td>Security officers</td><td>Faster entry, control of unclear cases</td><td>Review queue with photo, manual barrier open, violation reports</td></tr>
+    <tr><td>Staff hosts and visitors</td><td>Approve a visit in advance</td><td>Time-limited visitor passes checked at the gate</td></tr>
+    <tr><td>Parking administration</td><td>Correct permits, records</td><td>Vehicles, permits, staff roles, searchable gate activity</td></tr>
+    <tr><td>University IT</td><td>Protect plate photos</td><td>Role security, private storage, automatic photo deletion</td></tr>
+    <tr><td>Sponsor (Dr. Haydar Moussalem)</td><td>Course outcomes met</td><td>Tested release, this report and the demonstration</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">2</span>Objectives and charter summary</h2>
+<p>The charter (version 2.0, 30 November 2026 [9]) set six measurable objectives. Section 13 evaluates each one.</p>
+<table class="tight">
+  <thead><tr><th style="width:26%">Objective</th><th>Success measure</th></tr></thead>
+  <tbody>
+    <tr><td>O1 Fast gate decision</td><td>Median photo-to-decision time under 3 s over 20 checks</td></tr>
+    <tr><td>O2 Reliable plate reading</td><td>At least 100 photos, daylight and low light reported apart; unreadable plates go to review</td></tr>
+    <tr><td>O3 Every rule applied correctly</td><td>One allowed and one refused test for each rule</td></tr>
+    <tr><td>O4 Accurate occupancy</td><td>Within 2 spaces of a manual count over 50 movements</td></tr>
+    <tr><td>O5 Personal data protected</td><td>Photos only for review and inspect; staff screens need sign-in; officers cannot change permits or staff</td></tr>
+    <tr><td>O6 Hourly forecast (should-have)</td><td>Lower error than a same-hour-last-week baseline on held-out days</td></tr>
+  </tbody>
+</table>
+<div class="two">
+  <div class="box"><b>In scope.</b> One model gate, two model lots, web app by role, gate service with plate reading and rules, database with role security, testing, demonstration and report.</div>
+  <div class="box"><b>Out of scope.</b> Payments and fines, links to real student or HR systems, installation at a real gate, per-space navigation, native mobile apps, tracking individual drivers. The charter also excluded per-space sensors; change request CR-01 added one sensor per bay on the model.</div>
+</div>
+<p class="small" style="margin-top:3mm"><b>Schedule and budget.</b> One student over 14 weeks and 12 milestones. The hardware estimate was USD 40–60; the actual cost was about USD 84–89 plus board cutting, explained in change request CR-01 [11]. Software and hosting cost nothing (open source and free tiers). <b>Main risks:</b> plate reading accuracy, demo Wi-Fi, hardware failure, leaked photos and a one-person team; each had a planned response in the charter.</p>
+
+<h2 class="page"><span class="n">3</span>Literature review</h2>
+<p>Six sources shaped the design. They cover the problem (why drivers search), the structure of smart parking systems, the plate-reading technique and the privacy duties that come with it.</p>
+<table class="xs">
+  <thead><tr><th style="width:19%">Source</th><th style="width:30%">Key finding</th><th style="width:22%">Limitation</th><th>Effect on this project</th></tr></thead>
+  <tbody>
+    <tr><td>Shoup (2006) [19]</td><td>Drivers who cannot see free spaces cruise; 3.5–14 minutes across 16 studies</td><td>City streets, priced parking, older data</td><td>Show availability before arrival: public driver page</td></tr>
+    <tr><td>Lin, Rivano and Le Mouël (2017) [20]</td><td>Smart parking has three layers: collecting information, deploying the system, delivering the service</td><td>City scale; no campus design</td><td>Devices, gate service and database, and web app are separate parts, tested separately</td></tr>
+    <tr><td>Al-Turjman and Malekloo (2019) [21]</td><td>Classifies IoT parking systems; stresses interoperable data</td><td>Survey; measures no single system</td><td>Simple HTTP/JSON messages, so a device can be replaced</td></tr>
+    <tr><td>Du et al. (2013) [22]</td><td>Plate recognition is a pipeline: capture, find, separate, recognise</td><td>Before modern deep-learning detectors</td><td>The gate service follows the pipeline; accuracy must be measured on our own photos</td></tr>
+    <tr><td>Laroca et al. (2018) [23]</td><td>YOLO-based reading reached a 78.33 % recognition rate on a hard dataset, better than the commercial systems tested</td><td>About 1 in 5 plates misread; needed a GPU for real time</td><td>A YOLO detector before OCR, and a human review for doubtful reads</td></tr>
+    <tr><td>EDPB Guidelines 3/2019 [24]</td><td>Video that can identify people is personal data: state the purpose, inform people, limit storage</td><td>EU guidance, not Lebanese law</td><td>Photos kept only for review cases and deleted automatically; a gate notice is planned</td></tr>
+  </tbody>
+</table>
+<p><b>Synthesis.</b> The sources agree that showing availability reduces searching and that plate reading is mature but imperfect. They leave a gap: surveys describe city systems, recognition papers stop at the read, and neither covers what a small campus should do when the read is wrong. This project joins the two and treats a doubtful read as a normal case that a person decides, not an error.</p>
+<h3>Existing products</h3>
+<table class="xs">
+  <thead><tr><th style="width:18%"></th><th>Manual stickers (today)</th><th>T2 Systems Flex [25]</th><th>Genetec AutoVu [26]</th><th>This project</th></tr></thead>
+  <tbody>
+    <tr><td><b>Main function</b></td><td>Look at the sticker, open the barrier</td><td>Permit sales, virtual permits, enforcement</td><td>Fixed cameras; plate as access credential</td><td>Plate check, review, passes, occupancy, driver guidance</td></tr>
+    <tr><td><b>Strength</b></td><td>No cost; human judgement</td><td>Mature; used by universities</td><td>Purpose-built cameras</td><td>Very low cost; access and guidance in one system</td></tr>
+    <tr><td><b>Limitation</b></td><td>Slow; no record</td><td>Commercial, quote-based price</td><td>Commercial hardware and licences</td><td>Prototype; accuracy on real cars not measured</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page"><span class="n">4</span>Feasibility</h2>
+<p>The Task 3 study [10] decided <b>go</b> for the scaled pilot and <b>revise</b> before any real campus gate. The last column compares that judgement with what happened.</p>
+<table class="xs">
+  <thead><tr><th style="width:14%">Dimension</th><th style="width:12%">Rating</th><th style="width:36%">Reasoning in the study</th><th>Outcome at the end of the project</th></tr></thead>
+  <tbody>
+    <tr><td>Technical</td><td><span class="met">High</span></td><td>Core screens and rules already worked; ready-made reading libraries; ESP32-CAM bought</td><td>Built end to end, including the model. Two risks were real: speed (DEF-04) and the camera dropping off the network (HW-D4)</td></tr>
+    <tr><td>Economic</td><td><span class="met">High</span></td><td>USD 40–60 hardware; free software and hosting</td><td>About USD 84–89 plus board cutting; software and hosting stayed free</td></tr>
+    <tr><td>Operational</td><td><span class="part">Medium–high</span></td><td>Officer keeps the final decision; drivers need no app</td><td>Review, manual open and public driver page work; no outside users have tried the system yet</td></tr>
+    <tr><td>Legal and ethical</td><td><span class="part">Medium</span></td><td>Plates are personal data; no automatic photo deletion existed</td><td>Automatic deletion built (NFR-02); a university privacy review is still needed before real use</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">5</span>Requirements</h2>
+<p class="small">FR-01 to FR-18 and NFR-01/02 are the Task 3 requirements, unchanged. FR-19 to FR-22 were added from the project brief and recorded as changes 15–18 [11]. Screens S1–S11 are from Task 2; S12 is the new Violations screen. Appendix A traces each requirement to its tests.</p>
+<table class="xs req">
+  <thead><tr><th style="width:9%">ID</th><th>The system shall…</th><th style="width:17%">Use case</th><th style="width:13%">Screen</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>let staff sign in, and refuse wrong details or an inactive profile</td><td>UC-01</td><td>S1</td></tr>
+    <tr><td>FR-02</td><td>show each role only its own screens</td><td>UC-01, UC-03</td><td>S2</td></tr>
+    <tr><td>FR-03</td><td>let a user reset a forgotten password by email</td><td>UC-01</td><td>S1</td></tr>
+    <tr><td>FR-04</td><td>let an administrator manage staff profiles, but never turn off their own access</td><td>UC-12</td><td>S11</td></tr>
+    <tr><td>FR-05</td><td>register a vehicle by normalised plate and refuse duplicates</td><td>UC-04</td><td>S10</td></tr>
+    <tr><td>FR-06</td><td>issue a student, faculty or staff permit with end ≥ start</td><td>UC-05</td><td>S10</td></tr>
+    <tr><td>FR-07</td><td>suspend, reactivate and cancel permits; a cancelled permit stays visible</td><td>UC-05</td><td>S10</td></tr>
+    <tr><td>FR-08</td><td>create a visitor pass with plate, start and end, recording the host</td><td>UC-06</td><td>S9</td></tr>
+    <tr><td>FR-09</td><td>extend a pass only to a later end</td><td>UC-07</td><td>S9</td></tr>
+    <tr><td>FR-10</td><td>take a gate photo, read the plate and return allow, deny, review or inspect with a reason</td><td>UC-08</td><td>S4, S5</td></tr>
+    <tr><td>FR-11</td><td>apply the decision rules in a fixed order (Figure 7)</td><td>UC-08</td><td>S5</td></tr>
+    <tr><td>FR-12</td><td>list open review and inspect cases, oldest first, with photo and reason</td><td>UC-09</td><td>S6</td></tr>
+    <tr><td>FR-13</td><td>let an officer correct the plate, add a note and decide a case once</td><td>UC-09</td><td>S7</td></tr>
+    <tr><td>FR-14</td><td>save every gate decision and filter by decision and period</td><td>UC-08, UC-10</td><td>S8</td></tr>
+    <tr><td>FR-15</td><td>show drivers the free spaces and recommended lot without sign-in or personal data</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+    <tr><td>FR-16</td><td>update lot counts from sensors</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+    <tr><td>FR-17</td><td>let an administrator delete test gate records and their photos</td><td>UC-11</td><td>S6, S7</td></tr>
+    <tr><td>FR-18</td><td>keep review photos private and never keep allow or deny photos</td><td>UC-08, UC-09</td><td>S7</td></tr>
+    <tr><td>NFR-01</td><td>return a gate decision in under 3 seconds</td><td>UC-08</td><td>S5</td></tr>
+    <tr><td>NFR-02</td><td>delete review photos after the decision, or after 30 days at most</td><td>UC-08, 09, 11</td><td>–</td></tr>
+    <tr><td><b>FR-19</b></td><td>apply permit rules by lot and hour, and send the driver to an allowed lot with space</td><td>UC-05, UC-08</td><td>S10, LCD</td></tr>
+    <tr><td><b>FR-20</b></td><td>let security open the barrier by hand with a recorded reason</td><td>UC-13</td><td>S4, S6</td></tr>
+    <tr><td><b>FR-21</b></td><td>let security record a violation with a photo, in their own name</td><td>UC-14</td><td>S12</td></tr>
+    <tr><td><b>FR-22</b></td><td>forecast each lot's occupancy by hour (objective O6)</td><td>UC-02, UC-03</td><td>S2, S3</td></tr>
+  </tbody>
+</table>
+
+<h2 class="page"><span class="n">6</span>Use cases</h2>
+<p>Figure 1 shows the actors and their use cases; the table below describes the main one in full.</p>
+<img class="figure uc" src="figs/use_cases.svg" alt="UML use-case diagram">
+<p class="fig">Figure 1. Use-case diagram: UC-01 to UC-12 from Task 3, with UC-13 and UC-14 added on 18 December. Security officers inherit the staff use cases and administrators inherit the security ones.</p>
+<h3>Main use case: UC-08 Check vehicle at gate</h3>
+<table class="xs">
+  <tbody>
+    <tr><th style="width:18%">Goal and actor</th><td>Decide whether a car may enter and record why. Actor: gate camera (or an administrator on the Gate screen).</td></tr>
+    <tr><th>Precondition</th><td>The gate service is running and the camera answers.</td></tr>
+    <tr><th>Main flow</th><td>1. The car breaks the entry beam. 2. The service takes the photo, finds and reads the plate. 3. It applies the rules in order. 4. It saves the event with plate, confidence, decision and reason. 5. For <i>allow</i>, the barrier opens and the display names the lot. 6. The first bay taken within 60 s records the car's lot.</td></tr>
+    <tr><th>Exceptions</th><td>Read below 70 % or no plate: <i>review</i>, PLEASE WAIT until an officer decides (UC-09). Suspended or expired permit: <i>inspect</i>. One character away from a known plate: <i>review</i>. Revoked or not yet valid permit, unknown plate, wrong hour or full lots: <i>deny</i>. Service not reachable: NO CONNECTION, barrier stays down.</td></tr>
+    <tr><th>Postcondition</th><td>One saved gate event; for review and inspect, an open case with a private photo.</td></tr>
+  </tbody>
+</table>
+<p class="small">Full flows, messages and exceptions for UC-01 to UC-12 are in the Task 3 document [10]. <b>UC-13 Open barrier by hand:</b> an officer enters a reason (3–200 characters) and optionally a plate; the event is saved as <i>allow</i> with the officer's name and the model's barrier opens. <b>UC-14 Report violation:</b> an officer enters plate, type, lot and note, and may add a photo; the report is saved in the officer's own name.</p>
+
+<h2 class="page"><span class="n">7</span>Storyboard and screens</h2>
+<p>Figure 2 shows the screens. Each role signs in to the Overview and sees only its own tabs; a typed link to another role's screen returns to the Overview. Drivers use one public page. The Gate result (S5) leads to the Review queue (S6) when a person must decide, and the decision then appears in Gate activity (S8). The full storyboard, wireframes and navigation map are in the Task 2 document [27].</p>
+<div class="shots">
+  <figure class="phone"><img src="../task2/shots/s1_signin.jpg"><figcaption><b>S1</b> Sign in · all staff</figcaption></figure>
+  <figure><img src="../task2/shots/s2_overview.jpg"><figcaption><b>S2</b> Overview · all staff</figcaption></figure>
+  <figure><img src="../task2/shots/s4_gate.jpg"><figcaption><b>S4</b> Gate camera · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s5_result.jpg"><figcaption><b>S5</b> Gate result · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s6_reviews.jpg"><figcaption><b>S6</b> Review queue · admin, security</figcaption></figure>
+  <figure><img src="../task2/shots/s7_decision.png"><figcaption><b>S7</b> Review decision · admin, security</figcaption></figure>
+  <figure><img src="../task2/shots/s8_activity.jpg"><figcaption><b>S8</b> Gate activity · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s9_passes.jpg"><figcaption><b>S9</b> Visitor passes · all staff</figcaption></figure>
+  <figure><img src="figs/s10_permits.jpg"><figcaption><b>S10</b> Parking permits · admin</figcaption></figure>
+  <figure><img src="../task2/shots/s11_staff.jpg"><figcaption><b>S11</b> Staff accounts · admin</figcaption></figure>
+  <figure class="phone"><img src="../report/shots/driver_forecast.png"><figcaption><b>S3</b> Driver page with forecast · public (18 Dec)</figcaption></figure>
+</div>
+<p class="fig">Figure 2. Screens of the web app. All except S3 were captured on 30 November; since then S4 and S6 gained the "Open barrier" card, S10 the lot and hour rules, S2 the forecast, and the tab bar the Violations screen (S12: report form with photo, and the list of reports; admin and security), which is not pictured. All data shown is test data; one plate is covered.</p>
+
+<h2 class="page"><span class="n">8</span>Data design</h2>
+<p>Figure 3 shows the ten project tables and Supabase's own table of logins.</p>
+<img class="figure erd" src="figs/erd.svg" alt="Entity-relationship diagram">
+<p class="fig">Figure 3. Entity-relationship diagram: the Task 5 design [28] plus <code>permit_type_lots</code> and <code>violations</code>, both added on 18 December. Appendix B is the data dictionary.</p>
+<ul class="small">
+  <li><b>One event, one review.</b> Each gate check is one <code>gate_events</code> row; a review or inspect adds exactly one <code>security_reviews</code> row, so a case can be decided only once.</li>
+  <li><b>History survives deletion.</b> Links from events to vehicles, permits and passes become empty when the record is deleted; the event keeps its plate and reason.</li>
+  <li><b>Rules are data.</b> Lot and hour rules are rows in <code>permit_type_lots</code>, so they can change without new code.</li>
+  <li><b>The database enforces validity.</b> Unique plates, end after start, counts between 0 and capacity, and confidence between 0 and 1 are constraints, not only screen checks.</li>
+</ul>
+
+<h2 class="page"><span class="n">9</span>Architecture</h2>
+<p>Figure 4 shows the parts and how they talk to each other; Figure 5 shows the data that crosses the system's boundary.</p>
+<img class="figure" src="figs/architecture.svg" alt="System architecture">
+<p class="fig">Figure 4. System architecture. Only the gate service holds the database service key; the browser uses each user's own token, so row-level security applies.</p>
+%%DFD%%
+<p class="fig">Figure 5. Context data flow diagram (Gane-Sarson). The level 1 diagrams are in the Data Flow Diagrams document [14].</p>
+<h3>Main technical choices</h3>
+<table class="xs">
+  <thead><tr><th style="width:27%">Choice</th><th style="width:25%">Alternative</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td>Supabase PostgreSQL</td><td>MySQL (October proposal)</td><td>Sign-in, role security and photo storage are built in: less custom code for one person</td></tr>
+    <tr><td>HTTP/JSON with a device key</td><td>MQTT (brief)</td><td>No broker to run; the service already validates and writes the data</td></tr>
+    <tr><td>ESP32-CAM, reading on the laptop</td><td>Raspberry Pi</td><td>The brief's lower-cost option; no image code on the device</td></tr>
+    <tr><td>8 bay sensors and a beam each way</td><td>4 entry/exit counters</td><td>One gate serves both lots, so an entry beam cannot tell which lot a car used</td></tr>
+    <tr><td>Human review below 70 %</td><td>Automatic deny</td><td>A misread must not lock anyone out [23]</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">10</span>Implementation</h2>
+%%IMPL%%
+<img class="figure flow-svg" src="figs/gate_flow.svg" alt="Gate decision flowchart">
+<p class="fig">Figure 6. Order of the gate rules, as coded in <code>python/app/rules.py</code> (FR-11, FR-19).</p>
+<h3>How the code is organised</h3>
+<table class="xs">
+  <thead><tr><th style="width:32%">Module</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td><code>python/app/rules.py</code></td><td>Decision rules as a pure function: no network or database, so every rule can be tested directly</td></tr>
+    <tr><td><code>plate_reader.py</code>, <code>gate.py</code></td><td>Find and read the plate; run one check: look up, decide, save</td></tr>
+    <tr><td><code>api.py</code>, <code>auth.py</code>, <code>userdb.py</code></td><td>Staff routes under <code>/api</code>; role check, then the user's own token to the database</td></tr>
+    <tr><td><code>device.py</code></td><td>Routes under <code>/device</code> for the model: gate entry, signal, parked lot, lot counts</td></tr>
+    <tr><td><code>forecast.py</code>, <code>retention.py</code></td><td>Hourly forecast; automatic photo deletion</td></tr>
+    <tr><td><code>app/src/screens/</code></td><td>One React file per screen, shown by role</td></tr>
+    <tr><td><code>database/*.sql</code></td><td>Tables, security policies, functions and numbered migrations</td></tr>
+    <tr><td><code>hardware/lot_controller/</code>, <code>gate_camera/</code></td><td>Firmware for the two boards</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Forecast.</b> A ridge regression on lot, weekday, hour and scheduled students predicts the share of each lot taken. It was trained on 2,688 lot-hours and tested on the 672 lot-hours of the last 14 days. The history is generated from a made-up timetable because there is not enough real sensor history; the brief allows this fallback [1].</p>
+
+<h2 class="page"><span class="n">11</span>Testing</h2>
+<p>Testing had four levels: automated tests of rules and routes, live API and end-to-end checks for release v1.0.0, acceptance tests by hand, and tests on the physical model. Appendix C lists the files and cases.</p>
+<table class="tight">
+  <thead><tr><th style="width:34%">Level</th><th style="width:22%">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Automated tests (pytest, 22 Dec)</td><td><span class="met">125 / 125 pass</span></td><td>Rules 34, staff API 40, device 15, gate API 10, forecast 9, retention 9, plate reader 5, visitor pass window 3</td></tr>
+    <tr><td>Live API checks (v1.0.0)</td><td><span class="met">23 / 23 pass</span></td><td>Against the real database with test accounts</td></tr>
+    <tr><td>End-to-end and security (v1.0.0)</td><td><span class="part">20 / 21 pass</span></td><td>The failure is DEF-03: a correct read at 60 % confidence went to review</td></tr>
+    <tr><td>Acceptance tests by hand (v1.0.0)</td><td><span class="part">6 / 9 run, 6 pass</span></td><td>UAT-07 and UAT-08 not run; UAT-09 covered later by HW-13</td></tr>
+    <tr><td>Physical model, parts</td><td><span class="met">7 / 7 pass</span></td><td>HW-01 to HW-07</td></tr>
+    <tr><td>Physical model, system</td><td><span class="part">6 / 15 run, 6 pass</span></td><td>HW-08 to HW-13 pass; HW-14 to HW-22 not yet run</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Defects.</b> Testing found and fixed DEF-01 (note length), DEF-02 (review order) and model defects HW-D1 to HW-D3. DEF-03 to DEF-06 and HW-D4 are still open (section 15). All four model defects appeared only on the physical model; the automated tests use synthetic photos and no hardware, and did not show them.</p>
+
+<h2><span class="n">12</span>Deployment</h2>
+%%DEPLOY%%
+<p class="small">Installation, configuration, operation, troubleshooting, backup and recovery are in Part II.</p>
+
+<h2 class="page"><span class="n">13</span>Evaluation</h2>
+%%EVAL%%
+
+<h2 class="page"><span class="n">14</span>Impact and implications</h2>
+%%IMPACT%%
+
+<h2 class="page"><span class="n">15</span>Limitations and future work</h2>
+%%LIMITS%%
+<h3>Open actions</h3>
+<table class="xs">
+  <thead><tr><th style="width:7%">#</th><th>Action</th><th style="width:30%">Closes</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Take at least 100 plate photos (daylight and low light) and run the accuracy tool</td><td>O2, DEF-03</td></tr>
+    <tr><td>R2</td><td>Time 20 gate checks on the model after the speed change</td><td>O1, NFR-01, DEF-04, HW-22</td></tr>
+    <tr><td>R3</td><td>Upload the current firmware and run HW-14 to HW-21</td><td>FR-13, FR-14, FR-19, FR-20</td></tr>
+    <tr><td>R4</td><td>Compare the count with a manual count over 50 movements</td><td>O4</td></tr>
+    <tr><td>R5</td><td>File one live violation report with a photo</td><td>FR-21</td></tr>
+    <tr><td>R6</td><td>Request a password-reset email on the live site and set a new password (UAT-07)</td><td>FR-03</td></tr>
+    <tr><td>R7</td><td>Collect real counts, retrain and re-evaluate the forecast</td><td>O6, FR-22</td></tr>
+    <tr><td>R8</td><td>Turn on leaked-password protection; host the gate service near the database</td><td>DEF-06, L-04</td></tr>
+    <tr><td>R9</td><td>Post a gate sign stating the purpose and that plates are recorded</td><td>Legal, privacy</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">16</span>Conclusion</h2>
+<p>The project delivered the system the charter described: a car is recognised at the gate, a recorded rule decides, a person handles doubt, and drivers can see where to park. The rules, roles and privacy controls are supported by repeatable tests. The system is ready as a demonstration pilot, not for a real gate: the decision is still slower than its target, reading accuracy on real photos is unknown and the forecast has only seen synthetic data. The open actions above say what evidence would change that.</p>
+<p class="small">Configuration management (repository, tag, history, approved changes, unresolved issues) is in Appendix E; individual contributions, the reflection and the AI-use statement are in Appendix F.</p>
+
+<h2 class="page"><span class="n">17</span>References</h2>
+%%REFS%%

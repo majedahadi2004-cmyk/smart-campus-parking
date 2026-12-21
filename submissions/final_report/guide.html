@@ -27,13 +27,13 @@
     <div><b>4</b>parts to install</div>
     <div><b>3</b>test accounts (roles only here)</div>
     <div><b>11</b>database setup steps</div>
-    <div><b>116</b>automated tests to check the install</div>
+    <div><b>125</b>automated tests to check the install</div>
   </div>
   <div class="cover-meta">
     <div><small>Prepared for</small>Dr. Haydar Moussalem</div>
     <div><small>Prepared by</small>Majed Abdelhadi · 12234947</div>
     <div><small>Course</small>CSCI490 Information System Development</div>
-    <div><small>Date</small>18 December 2026</div>
+    <div><small>Date</small>22 December 2026</div>
   </div>
 </section>
 
@@ -51,7 +51,7 @@
 </table>
 
 <h2><span class="n">02</span>Database (Supabase)</h2>
-<p class="small">Every script is plain SQL, run in the Supabase dashboard: <b>SQL Editor → New query → paste → Run</b>. Order for a new, empty project (from <code>database/README.md</code>):</p>
+<p class="small">Every script is plain SQL, run in the Supabase dashboard: <b>SQL Editor → New query → paste → Run</b>. Order for a new, empty project (from <code>database/README.md</code>). The order was checked by reading the scripts; it has not been run on a new project yet.</p>
 <table class="tight">
   <thead><tr><th style="width:6%">#</th><th style="width:34%">File</th><th>What it does</th></tr></thead>
   <tbody>
@@ -61,10 +61,10 @@
     <tr><td>4</td><td><code>review_plate_correction.sql</code></td><td><code>decide_review</code>: allow or deny a review, correct the plate.</td></tr>
     <tr><td>5</td><td><code>review_photos_and_delete.sql</code></td><td>Private <code>gate-photos</code> bucket, its policies, <code>delete_gate_events</code>.</td></tr>
     <tr><td>6</td><td><code>driver_lot_availability.sql</code></td><td><code>lot_availability()</code> for the public driver page.</td></tr>
-    <tr><td>7</td><td><code>seed_sample_data.sql</code></td><td>Made-up sample data (plates start with <code>TST-</code>).</td></tr>
-    <tr><td>8</td><td><code>python/tools/seed_test_accounts.py</code></td><td>Three synthetic logins (see section 06).</td></tr>
+    <tr><td>7</td><td><code>python/tools/seed_test_accounts.py</code></td><td>Three synthetic logins (see section 06). Set up <code>python/.env</code> first (see section 03); the sample visitor passes need a host account.</td></tr>
+    <tr><td>8</td><td><code>seed_sample_data.sql</code></td><td>Lot A and Lot B, and made-up sample data (plates start with <code>TST-</code>).</td></tr>
     <tr><td>9</td><td><code>permit_type_lots.sql</code> (migration 11)</td><td>Permit rules by lot and hour with 5 starting rules. Applied to the live project 18 Dec 2026.</td></tr>
-    <tr><td>10</td><td><code>violations.sql</code> (migration 12)</td><td>Violation reports table and policies. <b>Written, not yet applied</b> (waiting for approval); until then the Violations tab reports that the table is not set up.</td></tr>
+    <tr><td>10</td><td><code>violations.sql</code> (migration 12)</td><td>Violation reports table and policies. Applied to the live project 18 Dec 2026.</td></tr>
     <tr><td>11</td><td><code>model_lot_capacity.sql</code> / <code>demo_lot_capacity.sql</code></td><td>Optional: lots at 4 spaces for the model demos / back to 50.</td></tr>
   </tbody>
 </table>
@@ -95,14 +95,14 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-vision.txt</pre
 
 <h2 class="page"><span class="n">05</span>Physical model</h2>
 <table class="tight">
-  <thead><tr><th style="width:22%">Part</th><th>Connection (ESP32-S3; full list in hardware/model/wiring.md and README.md)</th></tr></thead>
+  <thead><tr><th style="width:22%">Part</th><th>Connection (ESP32-S3; full list in hardware/model/README.md)</th></tr></thead>
   <tbody>
     <tr><td>Bay sensors A1–A4, B1–B4</td><td>GPIO 4, 5, 6, 7 and 15, 16, 17, 18; powered at 3.3 V from the LD1117V33 regulator on the 5 V adapter.</td></tr>
     <tr><td>Entry and exit beams</td><td>Entry GPIO 2, exit GPIO 1 (as wired, commit 1e62f25).</td></tr>
     <tr><td>Servo barrier</td><td>GPIO 12, 5 V; down 90°, up 0°.</td></tr>
     <tr><td>16×2 LCD (I2C 0x27)</td><td>SDA GPIO 8, SCL GPIO 9 through the HW-024 level shifter, 5 V.</td></tr>
     <tr><td>9 RGB lights</td><td>Data GPIO 13 through 330 Ω; powered from the ESP32's 3V3 pin (on 5 V they show white, defect HW-D3). Order A1–A4, gate, B4–B1; colour order RGB.</td></tr>
-    <tr><td>Power</td><td>5 V 3 A adapter to the power strip; every 5 V, 3.3 V and GND wire goes to the strip, not to ESP32 pins.</td></tr>
+    <tr><td>Power</td><td>5 V 3 A adapter to the power strip; every 5 V, 3.3 V and GND wire goes to the strip, except the lights, which take 3.3 V from the ESP32's 3V3 pin.</td></tr>
   </tbody>
 </table>
 <p><b>Lot controller.</b> Copy <code>hardware/lot_controller/wifi_secrets.example.h</code> to <code>wifi_secrets.h</code> and fill in <code>WIFI_NAME</code>, <code>WIFI_PASSWORD</code>, <code>SERVICE_URL</code> (the laptop's address on that Wi-Fi with port 8000) and <code>DEVICE_KEY</code> (same value as in <code>python/.env</code>). Board <b>ESP32S3 Dev Module</b>, USB CDC On Boot <b>Enabled</b>, Flash 16 MB, PSRAM OPI. Command-line build and upload:</p>
@@ -121,7 +121,7 @@ arduino-cli upload  --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRA
     <tr><td><code>test.staff</code> (@example.com)</td><td>staff</td><td>Overview, Visitor passes.</td></tr>
   </tbody>
 </table>
-<p class="small"><code>python/tools/seed_test_accounts.py</code> creates or resets them with new random passwords, written only to <code>python/.env</code> (never printed). Sample plates for demos are in <code>seed_sample_data.sql</code> (for example TST-1685 faculty, TST-1274 staff, TST-1411 student, TST-2644 expired).</p>
+<p class="small"><code>python/tools/seed_test_accounts.py</code> creates or resets them with new random passwords, written only to <code>python/.env</code> (never printed). A forgotten password: <b>Forgot password?</b> on the sign-in page emails a reset link; the site's address must be listed in Supabase under Authentication → URL Configuration. Sample plates for demos are in <code>seed_sample_data.sql</code> (for example TST-1685 faculty, TST-1274 staff, TST-1411 student, TST-2644 expired).</p>
 
 <h2 class="page"><span class="n">07</span>Operating the system</h2>
 <table class="tight">
@@ -162,11 +162,12 @@ arduino-cli upload  --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRA
 
 <h2><span class="n">09</span>Backup and recovery</h2>
 <ul class="sm">
-  <li><b>Data backup:</b> <code>.venv\Scripts\python tools\backup_data.py</code> exports every table to <code>python/backups/&lt;date-time&gt;/</code> (ignored by Git) with row counts and checksums; <code>--check</code> compares row counts after the backup.</li>
+  <li><b>Data backup:</b> <code>.venv\Scripts\python tools\backup_data.py</code> exports all 10 tables to <code>python/backups/&lt;date-time&gt;/</code> (ignored by Git) with row counts and checksums; <code>--check</code> checks that every file reads back with the same row count. Last run 22 Dec 2026: every table complete. Logins and photos are not included.</li>
+  <li><b>Restore</b> (planned steps, not rehearsed): 1) create a new Supabase project; 2) run the SQL files in the order of section 02, without the sample data; 3) recreate the accounts; 4) import the JSON files, lots and profiles first; 5) put the new address and keys in <code>app/.env.local</code>, <code>python/.env</code> and Vercel, then redeploy.</li>
   <li><b>Lot sizes:</b> <code>model_lot_capacity.sql</code> sets 4 spaces for the model demos; <code>demo_lot_capacity.sql</code> sets 50 again.</li>
   <li><b>Web app rollback:</b> Vercel → Deployments → promote the previous deployment.</li>
-  <li><b>Gate service rollback:</b> <code>git checkout v1.0.0</code> (or a later tag) and restart the service.</li>
-  <li><b>Database:</b> run the opposite migration or restore the last backup; the full deployment and recovery plan is section 08 of <code>submissions/task8/release_v1.0.0.pdf</code>.</li>
+  <li><b>Gate service rollback:</b> <code>git checkout v1.0.0</code> and restart the service. That tag is older than the device routes, forecast and violations, so the model stops working with it; to keep them, go back to commit <code>1025329</code> (18 Dec) instead.</li>
+  <li><b>Database:</b> run the opposite migration or restore the last backup; the full deployment and recovery plan is section 07 of <code>submissions/task8/release_v1.0.0.pdf</code>.</li>
   <li><b>Firmware:</b> re-upload from the repository version; secrets are re-entered from the example files.</li>
 </ul>
 

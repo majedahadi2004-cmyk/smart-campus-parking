@@ -125,14 +125,14 @@ Each answer is short. Use the document named in brackets if they ask for evidenc
 ### Testing, defects and results
 
 **How many tests, and what do they cover?**
-- 116 automated tests pass (pytest, 18 Dec). They cover the rules (including lot and hour rules), the REST API with role checks, the device routes and the forecast.
+- 125 automated tests pass (pytest, 22 Dec). They cover the rules (including lot and hour rules), the REST API with role checks, the device routes and the forecast.
 - Release v1.0.0 passed 122 of 123 automated and live checks (13 Dec).
 - Hardware: 7/7 part tests pass, and 6 model system tests pass. HW-14 to HW-22 are not run yet.
 
 **Why does the gate fail NFR-01 (under 3 s)?**
-- It measured 4.6 s on the model on 17 Dec, including the ESP32-CAM photo and reading on a laptop CPU.
+- Median 4.2 s over 77 logged checks on the model on 17 Dec (2.8 to 11.3 s; 4 were under 3 s), including the ESP32-CAM photo and reading on a laptop CPU.
 - Each database call to the Supabase region costs about 0.33 s.
-- On 18 Dec the plate list and lot lookup were moved to run during the photo. Database time before saving fell from 746 to 336 ms in a measurement, but the full check has not been re-timed (HW-22).
+- On 18 Dec the plate list and lot lookup were moved to run during the photo. Database time before saving fell from 746 to 336 ms in a measurement, but only one full check is logged since then (4.25 s); 20 are needed (HW-22).
 - Next: caching or a closer region. It is logged as DEF-04, open.
 
 **What defects did you find on the hardware?**
@@ -154,7 +154,7 @@ Each answer is short. Use the document named in brackets if they ask for evidenc
 **Why add violations after the charter excluded fines and citations?**
 - The Project 4 brief's final demo asks for security to record a violation with a photo. Fines stay out of scope: there is no money and no citation, just a report.
 - It is recorded as Record of Changes #17 on 18 Dec.
-- Impact: one new screen, three API routes and one new table, which waits for approval before it is created. The schedule is unchanged because it reuses the photo and role code.
+- Impact: one new screen, three API routes and one new table, applied on 18 Dec after approval. The schedule is unchanged because it reuses the photo and role code.
 
 **Why add lot and hour rules late?**
 - The brief asks for rules by role, lot and time (PermitTypeLot), and the built system allowed any lot at any hour.
