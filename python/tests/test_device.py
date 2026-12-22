@@ -42,7 +42,7 @@ class FakeDB:
     async def set_parked_lot(self, event_id, lot_id):
         self.parked[event_id] = lot_id
 
-    async def remove_unreadable_check(self, event_id):
+    async def remove_unclear_check(self, event_id):
         self.removed.append(event_id)
         return True
 
@@ -159,7 +159,7 @@ def test_gate_signal_follows_web_app_checks():
     assert signal.as_dict()["state"] == "idle"
     signal.checking()
     assert signal.as_dict()["seq"] == 1 and signal.as_dict()["state"] == "checking"
-    signal.decided(CheckResult.model_construct(decision="allow", gate_event_id="abc"))
+    signal.decided(CheckResult.model_construct(decision="allow", confidence=0.97, gate_event_id="abc"))
     data = signal.as_dict()
     assert (data["seq"], data["state"], data["decision"], data["gate_event_id"]) == (1, "decided", "allow", "abc")
     signal.checking()
@@ -183,8 +183,9 @@ def test_parked_lot_saved_only_for_allowed_cars(setup):
     assert denied not in db.parked
 
 
-def test_replaced_check_is_passed_to_the_database(setup):
+def test_replaced_check_is_passed_to_the_database(setup, monkeypatch):
     client, db, _ = setup
+    monkeypatch.setattr(device.gate_signal, "clear_read", True)
     event = str(uuid.uuid4())
     assert client.post(f"/device/gate/{event}/replaced", headers=KEY).json() == {"removed": True}
     assert db.removed == [event]
@@ -227,3 +228,51 @@ def test_no_photo_is_kept_for_an_allowed_car(setup, monkeypatch):
     db.lookups = lookups
     assert client.post("/device/gate/entry", headers=KEY).json()["decision"] == "allow"
     assert saved == []
+
+
+@pytest.mark.parametrize("decision,final,removed", [
+    ("review", None, True),       # unclear or misread plate, still open: the retake replaces it
+    ("review", "allow", False),   # an officer already decided it
+    ("inspect", None, False),     # expired or suspended permit: always left for security
+])
+def test_retake_removes_only_an_open_unclear_check(decision, final, removed):
+    import asyncio
+
+    import httpx
+
+    from app.db import Database
+
+    deleted = []
+
+    def rest(request):
+        if request.method == "DELETE":
+            deleted.append(request.url.path.rsplit("/", 1)[-1])
+            return httpx.Response(204)
+        return httpx.Response(200, json=[{"decision": decision, "photo_path": None, "security_reviews": {"final_decision": final}}])
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(rest)) as client:
+            return await Database(SimpleNamespace(supabase_url="http://test", supabase_service_key="test"), client).remove_unclear_check(EVENT)
+
+    assert asyncio.run(run()) is removed
+    assert deleted == (["security_reviews", "gate_events"] if removed else [])
+
+
+@pytest.mark.parametrize("decision,confidence,removed", [
+    ("allow", 0.97, True),
+    ("deny", 0.90, True),
+    ("inspect", 0.95, True),    # clear read of an expired permit: its own case takes over
+    ("review", 0.40, False),    # the second photo was unclear too
+    ("allow", None, False),     # manual open: no plate was read
+])
+def test_first_check_goes_only_after_a_clear_retake(setup, monkeypatch, decision, confidence, removed):
+    from app.gate import CheckResult, GateSignal
+
+    client, db, _ = setup
+    signal = GateSignal()
+    monkeypatch.setattr(device, "gate_signal", signal)
+    signal.checking()
+    signal.decided(CheckResult(decision=decision, plate_number="TST-1234", confidence=confidence, decision_reason="test", gate_event_id=str(uuid.uuid4())))
+    event = str(uuid.uuid4())
+    assert client.post(f"/device/gate/{event}/replaced", headers=KEY).json() == {"removed": removed}
+    assert db.removed == ([event] if removed else [])

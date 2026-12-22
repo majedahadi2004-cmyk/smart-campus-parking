@@ -315,12 +315,13 @@ class Database:
             {"photo_path": "not.is.null", "select": "id,photo_path,occurred_at,security_reviews(reviewed_at)"},
         )
 
-    async def remove_unreadable_check(self, event_id: str) -> bool:
-        """Removes a gate check that a retake from the Gate tab replaced: only if its
-        plate was unreadable and its review is still open. Returns True if removed."""
+    async def remove_unclear_check(self, event_id: str) -> bool:
+        """Removes a gate check that a new photo from the Gate tab replaced: only an unclear
+        read ("review") nobody has decided yet. An "inspect" case (expired or suspended
+        permit, spot check) always stays for security. Returns True if removed."""
         rows = await self._get("gate_events", {"id": f"eq.{event_id}",
-                                               "select": "plate_number,photo_path,security_reviews(final_decision)"})
-        if not rows or rows[0]["plate_number"] != "UNREADABLE":
+                                               "select": "decision,photo_path,security_reviews(final_decision)"})
+        if not rows or rows[0]["decision"] != "review":
             return False
         reviews = rows[0].get("security_reviews") or []
         if isinstance(reviews, dict):

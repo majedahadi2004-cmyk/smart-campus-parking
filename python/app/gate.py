@@ -101,15 +101,19 @@ class GateSignal:
         self.decision: str | None = None
         self.gate_event_id: str | None = None
         self.lot: str | None = None
+        self.clear_read = False  # the latest result came from a photo whose plate was read clearly
         self.at = 0.0
 
     def checking(self) -> None:
         self.seq += 1
         self.state, self.decision, self.gate_event_id, self.lot, self.at = "checking", None, None, None, time.time()
+        self.clear_read = False
 
     def decided(self, result: CheckResult) -> None:
         self.state, self.decision, self.gate_event_id, self.at = "decided", result.decision, result.gate_event_id, time.time()
         self.lot = result.lot
+        # A manual open has no confidence: no plate was read.
+        self.clear_read = result.decision != "review" and result.confidence is not None
 
     def failed(self) -> None:
         self.state, self.at = "failed", time.time()

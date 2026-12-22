@@ -135,7 +135,7 @@ Source files are in `app/src/`:
   - deny → DENIED, barrier stays down;
   - review / inspect → PLEASE WAIT with a blinking light until security decides in the web app (or the review is deleted);
   - camera or network error → NO CONNECTION, barrier stays down.
-- **Gate tab link:** a Capture and check in the web app drives the model's gate the same way. For a car on PLEASE WAIT it is a retake: the new result applies, and a first check with an unreadable plate is removed from the review list.
+- **Gate tab link:** a Capture and check in the web app drives the model's gate the same way. For a car on PLEASE WAIT it is a retake: the new result applies, and if the new photo is read clearly, a first check with an unclear read (decision `review`, still open) is removed from the review list. An `inspect` case always stays, and nothing is removed after a manual open or a second unclear photo.
 - **Where the car parked:** the first bay taken within 60 s of an allow puts that lot on the gate event (Activity's Lot column). A best guess: two cars close together can be swapped.
 - **Device routes** (key in the `X-Device-Key` header, `DEVICE_KEY` in `python/.env` and `wifi_secrets.h`): `POST /device/lots`, `POST /device/gate/entry`, `GET /device/gate/signal`, `GET /device/gate/{id}`, `POST /device/gate/{id}/parked`, `POST /device/gate/{id}/replaced`.
 - **Test records:** `hardware/tests/TEST_RECORDS.md` (part tests HW-01 to HW-07, system tests HW-08 to HW-22, of which HW-14 to HW-22 are not run yet, defects).
