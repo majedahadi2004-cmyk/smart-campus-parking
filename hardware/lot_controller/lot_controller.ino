@@ -5,7 +5,8 @@
 //
 // What it does:
 //  - Bay sensors -> bay lights (green free, red taken) and the LCD's free-space count.
-//    Works without Wi-Fi too.
+//    Works without Wi-Fi too. The bay lights run in their own task, so they
+//    never wait for the gate service.
 //  - Sends the count per lot to the gate service (POST /device/lots) when it
 //    changes and every 30 s.
 //  - Car at the entry beam: gate light amber, asks the gate service
@@ -69,7 +70,7 @@ LiquidCrystal_I2C lcd(LCD_ADDR, 16, 2);
 const uint32_t GREEN = Adafruit_NeoPixel::Color(0, 255, 0), RED = Adafruit_NeoPixel::Color(255, 0, 0),
                AMBER = Adafruit_NeoPixel::Color(255, 120, 0), OFF = 0;
 
-struct Input { int pin; bool raw, stable; unsigned long since; };
+struct Input { int pin; bool raw; volatile bool stable; unsigned long since; };   // stable: also read by the other task
 Input bays[8], entryBeam, exitBeam;
 
 // LOW = something in front; "stable" only changes after it has held for `steady` ms
@@ -85,7 +86,36 @@ void servoTo(int angle) {
   ledcWrite(SERVO_PIN, (uint32_t)us * 16383 / 20000);
 }
 
-void setGateLight(uint32_t c) { strip.setPixelColor(GATE_PIXEL, c); strip.show(); }
+// The gate (main loop) and the bays (their own task) share one light chain: one at a time.
+SemaphoreHandle_t stripLock;
+
+void setLight(int pixel, uint32_t c) {
+  xSemaphoreTake(stripLock, portMAX_DELAY);
+  strip.setPixelColor(pixel, c);
+  strip.show();
+  xSemaphoreGive(stripLock);
+}
+
+void setGateLight(uint32_t c) { setLight(GATE_PIXEL, c); }
+
+// ---- bay sensors and lights: their own task, so a slow gate service never delays them ----
+
+struct BayChange { int bay; bool taken; unsigned long at; };
+QueueHandle_t bayChanges;    // read by the main loop for the LCD, the counts and the parked lot
+
+void bayTask(void*) {
+  for (;;) {
+    for (int i = 0; i < 8; i++) {
+      if (!update(bays[i], BAY_STEADY_MS)) continue;
+      bool taken = bays[i].stable;
+      setLight(BAY_PIXEL[i], taken ? RED : GREEN);
+      BayChange change = {i, taken, millis()};
+      xQueueSend(bayChanges, &change, 0);
+      Serial.printf("Bay %s %s\n", BAY_NAMES[i], taken ? "taken" : "free");
+    }
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}
 
 void lcdLines(const char* top, const char* bottom) {
   char line[17];
@@ -360,6 +390,9 @@ void setup() {
   for (int i = 0; i < 8; i++) strip.setPixelColor(BAY_PIXEL[i], GREEN);
   strip.setPixelColor(GATE_PIXEL, RED);
   strip.show();
+  stripLock = xSemaphoreCreateMutex();
+  bayChanges = xQueueCreate(32, sizeof(BayChange));
+  xTaskCreatePinnedToCore(bayTask, "bays", 4096, nullptr, 2, nullptr, 1);   // from here on, change lights only with setLight()
 
   Wire.begin(SDA_PIN, SCL_PIN);
   lcd.init(); lcd.backlight();
@@ -382,18 +415,19 @@ bool wasOnline = false;
 
 void loop() {
   bool changed = false;
-  for (int i = 0; i < 8; i++) {
-    if (update(bays[i], BAY_STEADY_MS)) {
-      strip.setPixelColor(BAY_PIXEL[i], bays[i].stable ? RED : GREEN);
-      Serial.printf("Bay %s %s\n", BAY_NAMES[i], bays[i].stable ? "taken" : "free");
-      if (bays[i].stable && parkId.length()) {                  // an allowed car just parked
-        if (millis() - parkSince < PARK_WINDOW_MS) reportParked(i < 4 ? 0 : 1);
-        parkId = "";
-      }
-      changed = true;
+  int parkedLot = -1;
+  BayChange change;
+  while (xQueueReceive(bayChanges, &change, 0) == pdTRUE) {
+    changed = true;
+    // An allowed car just parked. A bay taken before the "allow" (while the plate was
+    // being checked) belongs to another car.
+    if (change.taken && parkId.length() && parkedLot < 0 && (long)(change.at - parkSince) >= 0) {
+      if (change.at - parkSince < PARK_WINDOW_MS) parkedLot = change.bay < 4 ? 0 : 1;
+      else parkId = "";
     }
   }
-  if (changed) { strip.show(); if (gate == IDLE) showCounts(); }
+  if (changed && gate == IDLE) showCounts();
+  if (parkedLot >= 0) { reportParked(parkedLot); parkId = ""; }
 
   update(entryBeam, BEAM_STEADY_MS);
   if (update(exitBeam, BEAM_STEADY_MS) && exitBeam.stable) Serial.println("Car at the exit beam");

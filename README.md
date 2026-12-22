@@ -349,6 +349,7 @@ Design choices to keep consistent in code:
 
 ## Change log
 
+- 22 Dec 2026: Lot controller: the bay sensors and lights run in their own task, so a light no longer waits for the gate service (HW-D6). Upload the firmware again; not yet run on the model.
 - 22 Dec 2026: Cut-off plates go to security: a read that is only a piece (3 or more characters) of a registered plate is `review`, not `deny` (`partial_matches` in `python/app/rules.py`). Found on the model: `TST-2644` was read as `2644` and `TST-26` and refused (HW-D5). A clear Gate tab retake now removes the car's unclear first check. The final report and slides still show the earlier rule and test count; update them at the next rebuild.
 - 22 Dec 2026: Week 15 final report built (`submissions/final_report/final_report.pdf`: report, operating guide, appendices A–F) and checked against the rubric and the repository. FR-19 to FR-22, UC-13 and UC-14 added to the requirements. The reflection is left blank for the student.
 - 22 Dec 2026: "Forgot password?" on the sign-in page. Checked in the browser with the email call intercepted; no real email sent yet.
