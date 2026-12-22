@@ -119,7 +119,7 @@ Each answer is short. Use the document named in brackets if they ask for evidenc
 
 **What happens with a misread plate?**
 - A misread never locks anyone out.
-- An unclear read, or one character away from a known plate, goes to review.
+- An unclear read, only part of a known plate, or one character away from a known plate, goes to review.
 - The driver sees PLEASE WAIT while security decides, retakes the photo or opens the barrier by hand.
 
 ### Testing, defects and results

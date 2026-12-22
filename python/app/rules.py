@@ -21,6 +21,7 @@ REASON_SUSPENDED = "Permit is suspended - security check required"
 REASON_EXPIRED = "Permit has expired - security check required"
 REASON_NOT_YET = "Permit is not valid yet"
 REASON_SPOT = "Random security spot check"
+REASON_PARTIAL = "Only part of a plate was read"
 REASON_NOT_FOUND = "No permit or visitor pass found"
 REASON_NO_LOT = "No lot allows {type} permits"
 REASON_HOURS = "{type} permits may not park at this hour ({hours})"
@@ -181,6 +182,18 @@ def near_match(plate: str, known_plates: list[str]) -> str | None:
     return hits.pop() if len(hits) == 1 else None
 
 
+PARTIAL_MIN = 3  # shorter pieces say too little about which plate it was
+
+
+def partial_matches(plate: str, known_plates: list[str]) -> list[str]:
+    """Registered plates that contain this read as one piece ("2644" or "TST-26" for
+    TST-2644): the photo probably cut the plate off. Spaces and dashes are ignored."""
+    piece = compact(plate)
+    if len(piece) < PARTIAL_MIN:
+        return []
+    return sorted({normalize_plate(k) for k in known_plates if piece in compact(k) and len(piece) < len(compact(k))})
+
+
 def decide(
     plate: str,
     confidence: float | None,
@@ -235,6 +248,11 @@ def decide(
         close = near_match(plate, lookups.known_plates)
         if close:
             return Decision(REVIEW, f"No clear match - possible plate {close}")
+        # Only a piece of one or more registered plates (cut off in the photo).
+        whole = partial_matches(plate, lookups.known_plates)
+        if whole:
+            hint = f" - possible plate {whole[0]}" if len(whole) == 1 else ""
+            return Decision(REVIEW, REASON_PARTIAL + hint)
 
     # 8. Nothing matches (or a registered vehicle with no permit at all).
     return Decision(DENY, REASON_NOT_FOUND)

@@ -25,7 +25,7 @@ The prototype has one model gate and two parking lots, **Lot A** and **Lot B**, 
 
 - **Drivers** see how many spaces are free in each lot and which lot is recommended.
 - **At the gate**, the ESP32-CAM captures the license plate. The system checks it against permits and visitor passes and records **allow**, **deny**, **review** (unclear plate) or **inspect** (officer checks the car). The barrier opens only after an allow.
-- **Security officers** decide the review cases (unclear plate or no clear match).
+- **Security officers** decide the review cases (unclear plate, only part of a plate read, or no clear match).
 - **Administrators** manage staff accounts and permits, set up the gate camera, and watch gate activity.
 - **Bay sensors** on the physical model keep each lot's count up to date.
 
@@ -349,6 +349,7 @@ Design choices to keep consistent in code:
 
 ## Change log
 
+- 22 Dec 2026: Cut-off plates go to security: a read that is only a piece (3 or more characters) of a registered plate is `review`, not `deny` (`partial_matches` in `python/app/rules.py`). Found on the model: `TST-2644` was read as `2644` and `TST-26` and refused (HW-D5). A clear Gate tab retake now removes the car's unclear first check. The final report and slides still show the earlier rule and test count; update them at the next rebuild.
 - 22 Dec 2026: Week 15 final report built (`submissions/final_report/final_report.pdf`: report, operating guide, appendices A–F) and checked against the rubric and the repository. FR-19 to FR-22, UC-13 and UC-14 added to the requirements. The reflection is left blank for the student.
 - 22 Dec 2026: "Forgot password?" on the sign-in page. Checked in the browser with the email call intercepted; no real email sent yet.
 - 22 Dec 2026: 9 new tests (125 pass): visitor pass before, inside and after its window; photos kept only for reviews; violation photo upload and deletion; admin adds staff and changes roles.

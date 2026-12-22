@@ -3,6 +3,8 @@
 import random
 from datetime import date, datetime, timedelta, timezone
 
+import pytest
+
 from app.rules import (
     ALLOW, DENY, INSPECT, REVIEW,
     Lookups, Permit, Vehicle, VisitorPass,
@@ -96,6 +98,22 @@ def test_one_character_off_is_review_with_the_possible_plate():
 
 def test_two_possible_plates_is_not_a_clear_hint():
     assert run(plate="TST-1270", known_plates=["TST-1274", "TST-1275"]).decision == DENY
+
+
+@pytest.mark.parametrize("piece", ["2644", "TST-26", "ST-264", "TST 26"])
+def test_cut_off_plate_is_review_with_the_possible_plate(piece):
+    result = run(plate=piece, known_plates=["TST-2644", "TST-1274"])
+    assert (result.decision, result.reason) == (REVIEW, "Only part of a plate was read - possible plate TST-2644")
+
+
+def test_piece_of_several_plates_is_review_without_a_guess():
+    result = run(plate="TST-", known_plates=["TST-2644", "TST-1274"])
+    assert (result.decision, result.reason) == (REVIEW, "Only part of a plate was read")
+
+
+@pytest.mark.parametrize("plate", ["26", "TST-264477", "9264", "TST-5555"])
+def test_too_short_longer_or_different_reads_still_deny(plate):
+    assert run(plate=plate, known_plates=["TST-2644", "TST-1274"]).decision == DENY
 
 
 # ---- Row 8: nothing ----
